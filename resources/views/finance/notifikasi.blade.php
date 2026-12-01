@@ -133,7 +133,8 @@
         nama_kolektor: '',
         no_kwitansi: '',
         catatan: '',
-        destination_bank: ''
+        destination_bank: '',
+        proof_file: ''
     },
     
     // Data form reject
@@ -152,6 +153,7 @@
         this.approveData.nominal_display = item.nominal_formatted || '';
         this.approveData.nama_kolektor = '';
         this.approveData.no_kwitansi = '';
+        this.approveData.proof_file = item.proof_file || '';
 
         const pType = String(item.payment_type || '2');
         const bankStr = String(item.bank_tujuan || '').trim();
@@ -792,18 +794,21 @@
                             </td>
 
                             <!-- 6. Bukti Transfer -->
+                            @php
+                                $rowPfUrl = '';
+                                if (!empty($item->proof_file)) {
+                                    $rawPf = (string)$item->proof_file;
+                                    if (str_starts_with($rawPf, 'http://') || str_starts_with($rawPf, 'https://') || str_starts_with($rawPf, 'data:')) {
+                                        $rowPfUrl = $rawPf;
+                                    } else {
+                                        $rowPfUrl = asset(ltrim($rawPf, '/'));
+                                    }
+                                }
+                            @endphp
                             <td class="py-2.5 px-2 align-middle text-center whitespace-nowrap">
-                                @if($item->proof_file)
-                                    @php
-                                        $rawPf = (string)$item->proof_file;
-                                        if (str_starts_with($rawPf, 'http://') || str_starts_with($rawPf, 'https://') || str_starts_with($rawPf, 'data:')) {
-                                            $pfUrl = $rawPf;
-                                        } else {
-                                            $pfUrl = asset(ltrim($rawPf, '/'));
-                                        }
-                                    @endphp
+                                @if($rowPfUrl !== '')
                                     <button type="button"
-                                            @click="openPreviewModal('{{ $pfUrl }}', 'Bukti Transfer: {{ $item->kode_billing }}', '{{ $item->id }}', '{{ $item->kode_billing }}', {
+                                            @click="openPreviewModal('{{ $rowPfUrl }}', 'Bukti Transfer: {{ $item->kode_billing }}', '{{ $item->id }}', '{{ $item->kode_billing }}', {
                                                 kode_billing: '{{ $item->kode_billing }}',
                                                 nama_pelanggan: '{{ addslashes($item->nama_pelanggan) }}',
                                                 nomor_internet: '{{ $item->nomor_internet }}',
@@ -811,6 +816,7 @@
                                                 nominal_formatted: '{{ $item->nominal_formatted }}',
                                                 bank_tujuan: '{{ $bankShort }}',
                                                 payment_type: '{{ $item->payment_type ?? '2' }}',
+                                                proof_file: '{{ $rowPfUrl }}',
                                                 is_approved: {{ $item->is_approved ? 'true' : 'false' }}
                                             })"
                                             class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#0891b2] dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-950/40 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 border border-cyan-200/60 dark:border-cyan-800/60 transition cursor-pointer shrink-0">
@@ -843,7 +849,8 @@
                                                     nominal: {{ $item->nominal }},
                                                     nominal_formatted: '{{ $item->nominal_formatted }}',
                                                     bank_tujuan: '{{ $bankShort }}',
-                                                    payment_type: '{{ $item->payment_type ?? '2' }}'
+                                                    payment_type: '{{ $item->payment_type ?? '2' }}',
+                                                    proof_file: '{{ $rowPfUrl }}'
                                                 })"
                                                 class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-2xs transition flex items-center gap-0.5 cursor-pointer shrink-0"
                                                 title="Setujui Pembayaran">
@@ -1043,18 +1050,21 @@
                         <!-- Card Action Footer: Bukti & Approval Buttons -->
                         <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-slate-800/60">
                             <!-- Bukti Button -->
+                            @php
+                                $mobPfUrl = '';
+                                if (!empty($item->proof_file)) {
+                                    $rawPf = (string)$item->proof_file;
+                                    if (str_starts_with($rawPf, 'http://') || str_starts_with($rawPf, 'https://') || str_starts_with($rawPf, 'data:')) {
+                                        $mobPfUrl = $rawPf;
+                                    } else {
+                                        $mobPfUrl = asset(ltrim($rawPf, '/'));
+                                    }
+                                }
+                            @endphp
                             <div>
-                                @if($item->proof_file)
-                                    @php
-                                        $rawPf = (string)$item->proof_file;
-                                        if (str_starts_with($rawPf, 'http://') || str_starts_with($rawPf, 'https://') || str_starts_with($rawPf, 'data:')) {
-                                            $pfUrl = $rawPf;
-                                        } else {
-                                            $pfUrl = asset(ltrim($rawPf, '/'));
-                                        }
-                                    @endphp
+                                @if($mobPfUrl !== '')
                                     <button type="button"
-                                            @click="openPreviewModal('{{ $pfUrl }}', 'Bukti: {{ $item->kode_billing }}', '{{ $item->id }}', '{{ $item->kode_billing }}', {
+                                            @click="openPreviewModal('{{ $mobPfUrl }}', 'Bukti: {{ $item->kode_billing }}', '{{ $item->id }}', '{{ $item->kode_billing }}', {
                                                 kode_billing: '{{ $item->kode_billing }}',
                                                 nama_pelanggan: '{{ addslashes($item->nama_pelanggan) }}',
                                                 nomor_internet: '{{ $item->nomor_internet }}',
@@ -1062,6 +1072,7 @@
                                                 nominal_formatted: '{{ $item->nominal_formatted }}',
                                                 bank_tujuan: '{{ $bankShort }}',
                                                 payment_type: '{{ $item->payment_type ?? '2' }}',
+                                                proof_file: '{{ $mobPfUrl }}',
                                                 is_approved: {{ $item->is_approved ? 'true' : 'false' }}
                                             })"
                                             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#0891b2] dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-950/40 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 border border-cyan-200/60 dark:border-cyan-800/60 transition cursor-pointer">
@@ -1092,7 +1103,8 @@
                                                 nominal: {{ $item->nominal }},
                                                 nominal_formatted: '{{ $item->nominal_formatted }}',
                                                 bank_tujuan: '{{ $bankShort }}',
-                                                payment_type: '{{ $item->payment_type ?? '2' }}'
+                                                payment_type: '{{ $item->payment_type ?? '2' }}',
+                                                proof_file: '{{ $mobPfUrl }}'
                                             })"
                                             class="px-3 py-1 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition flex items-center gap-1 cursor-pointer">
                                         <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
@@ -1297,8 +1309,36 @@
                             <input type="text" name="catatan" x-model="approveData.catatan" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3.5 py-2.5 focus:border-emerald-500">
                         </div>
 
-                        <!-- Foto Bukti Transfer (Upload Bukti Transfer) -->
-                        <div class="space-y-1.5" x-data="{
+                        <!-- Foto Bukti Transfer (Upload Bukti Transfer / Info Sudah Upload Portal) -->
+                        <div>
+                            <template x-if="approveData.proof_file">
+                                <div class="space-y-1.5">
+                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                        Bukti Transfer Pelanggan
+                                    </label>
+                                    <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 min-h-[58px]">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <div class="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                                </svg>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300 truncate">Bukti sudah diupload pelanggan</p>
+                                                <p class="text-[10.5px] text-emerald-700/80 dark:text-emerald-400/80">Tidak perlu upload foto bukti lagi.</p>
+                                            </div>
+                                        </div>
+                                        <a :href="approveData.proof_file" target="_blank" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition shadow-2xs">
+                                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z" />
+                                            </svg>
+                                            <span>Lihat Bukti</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <div x-show="!approveData.proof_file" class="space-y-1.5" x-data="{
                             isDragging: false,
                             fotoBuktiPreview: null,
                             fileName: '',
@@ -1368,6 +1408,7 @@
                                 <input type="file"
                                        x-ref="notifApproveFileInput"
                                        name="foto_bukti"
+                                       :disabled="Boolean(approveData.proof_file)"
                                        accept="image/*,application/pdf"
                                        capture="environment"
                                        @change="handleFile($event.target.files[0])"
@@ -1415,6 +1456,7 @@
                                     </div>
                                 </template>
                             </div>
+                        </div>
                         </div>
                     </div>
                 </div>

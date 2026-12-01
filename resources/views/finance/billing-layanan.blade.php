@@ -595,6 +595,15 @@
 
                             $confirmation = $inv->payment_confirmation ?? null;
                             $hasUploadedProof = ($confirmation && !empty($confirmation->proof_file)) || !empty($inv->has_manual_transfer_proof);
+                            $resolvedProofUrl = '';
+                            if ($confirmation && !empty($confirmation->proof_file)) {
+                                $rawProofRow = (string) $confirmation->proof_file;
+                                if (str_starts_with($rawProofRow, 'http://') || str_starts_with($rawProofRow, 'https://') || str_starts_with($rawProofRow, 'data:')) {
+                                    $resolvedProofUrl = $rawProofRow;
+                                } else {
+                                    $resolvedProofUrl = asset(ltrim($rawProofRow, '/'));
+                                }
+                            }
                         @endphp
 
                         <!-- 5. Status & Wilayah -->
@@ -876,6 +885,8 @@
                                             data-nominal="{{ (float)($inv->total_layanan ?? $inv->harga_bandwith ?? 0) }}"
                                             data-payment-type="{{ $inv->payment_type ?? 2 }}"
                                             data-destination-bank="{{ $inv->destination_bank ?? $inv->merchant_type ?? '' }}"
+                                            data-proof-url="{{ $resolvedProofUrl }}"
+                                            data-has-proof="{{ $hasUploadedProof ? '1' : '0' }}"
                                             title="Approve Pembayaran Lunas"
                                             class="h-6 w-full inline-flex items-center justify-center gap-1 px-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-[10px] font-bold transition shadow-2xs cursor-pointer whitespace-nowrap">
                                         <svg class="w-3 h-3 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
@@ -1030,6 +1041,15 @@
 
                     $confirmation = $inv->payment_confirmation ?? null;
                     $hasUploadedProof = ($confirmation && !empty($confirmation->proof_file)) || !empty($inv->has_manual_transfer_proof);
+                    $resolvedProofMobUrl = '';
+                    if ($confirmation && !empty($confirmation->proof_file)) {
+                        $rawProofMobRow = (string) $confirmation->proof_file;
+                        if (str_starts_with($rawProofMobRow, 'http://') || str_starts_with($rawProofMobRow, 'https://') || str_starts_with($rawProofMobRow, 'data:')) {
+                            $resolvedProofMobUrl = $rawProofMobRow;
+                        } else {
+                            $resolvedProofMobUrl = asset(ltrim($rawProofMobRow, '/'));
+                        }
+                    }
 
                     $merchantRaw = trim((string)($inv->merchant_type ?? ''));
                     $merchantLower = strtolower($merchantRaw);
@@ -1339,6 +1359,8 @@
                                     data-nominal="{{ (float)($inv->total_layanan ?? $inv->harga_bandwith ?? 0) }}"
                                     data-payment-type="{{ $inv->payment_type ?? 2 }}"
                                     data-destination-bank="{{ $inv->destination_bank ?? $inv->merchant_type ?? '' }}"
+                                    data-proof-url="{{ $resolvedProofMobUrl }}"
+                                    data-has-proof="{{ $hasUploadedProof ? '1' : '0' }}"
                                     class="w-full inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
                                 <span>Approve</span>
@@ -2100,8 +2122,38 @@
                             <input type="text" name="catatan" x-model="payCatatan" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs rounded-xl px-3.5 py-2.5 focus:border-emerald-500">
                         </div>
 
-                        <!-- Foto Bukti Transfer (Upload Bukti Transfer) -->
-                        <div class="space-y-1.5" x-data="{
+                        <!-- Foto Bukti Transfer (Upload Bukti Transfer / Info Sudah Upload Portal) -->
+                        <div>
+                            <template x-if="payHasProof">
+                                <div class="space-y-1.5">
+                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                        Bukti Transfer Pelanggan
+                                    </label>
+                                    <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 min-h-[58px]">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <div class="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                                </svg>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300 truncate">Bukti sudah diupload pelanggan</p>
+                                                <p class="text-[10.5px] text-emerald-700/80 dark:text-emerald-400/80">Tidak perlu upload foto bukti lagi.</p>
+                                            </div>
+                                        </div>
+                                        <template x-if="payProofUrl">
+                                            <a :href="payProofUrl" target="_blank" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition shadow-2xs">
+                                                <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Z" />
+                                                </svg>
+                                                <span>Lihat Bukti</span>
+                                            </a>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <div x-show="!payHasProof" class="space-y-1.5" x-data="{
                             isDragging: false,
                             fotoBuktiPreview: null,
                             fileName: '',
@@ -2171,6 +2223,7 @@
                                 <input type="file"
                                        x-ref="payFileInput"
                                        name="foto_bukti"
+                                       :disabled="payHasProof"
                                        accept="image/*,application/pdf"
                                        capture="environment"
                                        @change="handleFile($event.target.files[0])"
@@ -2218,6 +2271,7 @@
                                     </div>
                                 </template>
                             </div>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -2723,7 +2777,7 @@
 
                     <button type="button"
                             x-show="proofStatus !== 'approved'"
-                            @click="proofModalOpen = false; openPayModal(proofKodeBilling, proofInternet, proofNamaPelanggan, proofNominal, '2', proofDestinationBank)"
+                            @click="proofModalOpen = false; openPayModal(proofKodeBilling, proofInternet, proofNamaPelanggan, proofNominal, '2', proofDestinationBank, proofUrl, Boolean(proofUrl))"
                             class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 transition cursor-pointer">
                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -3854,7 +3908,9 @@ function billingLayananPage() {
         payNamaKolektor: '',
         payNoKwitansi: '',
         payCatatan: '',
-        openPayModal(kodeBilling, noInternet, nama, nominal, paymentType = '2', destinationBank = '') {
+        payProofUrl: '',
+        payHasProof: false,
+        openPayModal(kodeBilling, noInternet, nama, nominal, paymentType = '2', destinationBank = '', proofUrl = '', hasProof = false) {
             this.payKodeBilling = kodeBilling;
             this.payNomorInternet = noInternet;
             this.payNamaPelanggan = nama;
@@ -3862,6 +3918,8 @@ function billingLayananPage() {
             this.payNamaKolektor = '';
             this.payNoKwitansi = '';
             this.payDestinationBank = destinationBank ? String(destinationBank).trim() : '';
+            this.payProofUrl = proofUrl ? String(proofUrl).trim() : '';
+            this.payHasProof = Boolean(hasProof || this.payProofUrl);
             const pType = String(paymentType || '2');
             if (pType === '3' || pType === 'cash') {
                 this.payMetode = 'cash';
@@ -3881,7 +3939,9 @@ function billingLayananPage() {
                 el.dataset.nama,
                 el.dataset.nominal,
                 el.dataset.paymentType || '2',
-                el.dataset.destinationBank || ''
+                el.dataset.destinationBank || '',
+                el.dataset.proofUrl || '',
+                el.dataset.hasProof === '1'
             );
         },
 

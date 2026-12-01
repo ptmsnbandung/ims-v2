@@ -269,7 +269,9 @@ class BroadcastController extends Controller
         }
 
         // Status register
-        $statusRegCol = in_array('status_reg', $cols) ? 'c.status_reg' : "''";
+        $statusRegCol = in_array('status_reg', $cols)
+            ? 'c.status_reg'
+            : (($baseTable === 'trx_billing_layanan' && in_array('status_reg', $regCols)) ? 'reg.status_reg' : "''");
 
         // Invoice fields
         $hasInv = !empty($invCols);
@@ -786,7 +788,12 @@ class BroadcastController extends Controller
         $this->ensureSchema();
 
         $search = trim($request->input('search', ''));
+        $selectedStatusPelanggan = $request->input('status_pelanggan', 'all');
         $selectedStatusTagihan = $request->input('status_tagihan', 'all');
+        if ($selectedStatusTagihan === 'isolir') {
+            $selectedStatusPelanggan = 'suspend';
+            $selectedStatusTagihan = 'all';
+        }
         $selectedStatusKirim = $request->input('status_kirim', 'all');
         $selectedJumlahKirim = $request->input('jumlah_kirim', 'all');
 
@@ -841,16 +848,27 @@ class BroadcastController extends Controller
             }
         }
 
-        if ($selectedStatusTagihan === 'unpaid' || $selectedStatusTagihan === 'near_due') {
-            $col = ($baseTable === 'trx_billing_layanan' || $baseTable === 'view_billing_layanan' || in_array('status_bill_lay', $cols)) ? 'c.status_bill_lay' : 'inv.status_bill_lay';
-            $query->whereIn($col, ['13', '14']);
-        } elseif ($selectedStatusTagihan === 'paid') {
-            $col = ($baseTable === 'trx_billing_layanan' || $baseTable === 'view_billing_layanan' || in_array('status_bill_lay', $cols)) ? 'c.status_bill_lay' : 'inv.status_bill_lay';
-            $query->where($col, '15');
-        } elseif ($selectedStatusTagihan === 'isolir') {
-            if (in_array('status_reg', $cols)) {
-                $query->whereIn('c.status_reg', ['23', '23.1']);
-            }
+        // Filter 1: Status Pelanggan (Aktif vs Suspend)
+        $regColsForFilter = $this->hasTableCached('trx_batchjob_register') ? $this->getColumnsCached('trx_batchjob_register') : [];
+        $statusRegFilterCol = in_array('status_reg', $cols)
+            ? 'c.status_reg'
+            : (($baseTable === 'trx_billing_layanan' && in_array('status_reg', $regColsForFilter)) ? 'reg.status_reg' : null);
+
+        if ($selectedStatusPelanggan === 'aktif' && $statusRegFilterCol) {
+            $query->whereIn($statusRegFilterCol, ['20', '20.0', '20.1']);
+        } elseif (in_array($selectedStatusPelanggan, ['suspend', 'isolir'], true) && $statusRegFilterCol) {
+            $query->whereIn($statusRegFilterCol, ['21', '21.1', '22']);
+        }
+
+        // Filter 2: Status Tagihan (Jatuh Tempo vs Lunas)
+        $billStatusCol = ($baseTable === 'trx_billing_layanan' || $baseTable === 'view_billing_layanan' || in_array('status_bill_lay', $cols))
+            ? 'c.status_bill_lay'
+            : 'inv.status_bill_lay';
+
+        if (in_array($selectedStatusTagihan, ['unpaid', 'near_due', 'jatuh_tempo'], true)) {
+            $query->whereIn($billStatusCol, ['13', '14']);
+        } elseif (in_array($selectedStatusTagihan, ['paid', 'lunas'], true)) {
+            $query->where($billStatusCol, '15');
         }
 
         // Filter Status Pengiriman WA (Sudah / Belum)
@@ -1102,6 +1120,7 @@ class BroadcastController extends Controller
             'totalUnpaidCount',
             'totalSentLog',
             'sentTodayCount',
+            'selectedStatusPelanggan',
             'selectedStatusTagihan',
             'selectedStatusKirim',
             'selectedJumlahKirim',

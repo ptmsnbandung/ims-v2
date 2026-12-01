@@ -339,16 +339,25 @@
 
         <!-- Filter Toolbar -->
         <form id="filterBroadcastForm" method="GET" action="{{ route('admin.broadcast') }}" class="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-lg border border-slate-200 dark:border-slate-700/60 space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 
-                <!-- Filter Status Tagihan -->
+                <!-- Filter 1: Status Pelanggan (Aktif / Suspend) -->
                 <div>
                     <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-0.5">Status Pelanggan:</label>
+                    <select name="status_pelanggan" onchange="submitBroadcastFilter(this.form)" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                        <option value="all" {{ ($selectedStatusPelanggan ?? 'all') == 'all' ? 'selected' : '' }}>🌐 Semua Status</option>
+                        <option value="aktif" {{ ($selectedStatusPelanggan ?? '') == 'aktif' ? 'selected' : '' }}>🟢 Aktif</option>
+                        <option value="suspend" {{ ($selectedStatusPelanggan ?? '') == 'suspend' ? 'selected' : '' }}>⛔ Suspend</option>
+                    </select>
+                </div>
+
+                <!-- Filter 2: Status Tagihan (Jatuh Tempo / Lunas) -->
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-0.5">Status Tagihan:</label>
                     <select name="status_tagihan" onchange="submitBroadcastFilter(this.form)" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
-                        <option value="all" {{ $selectedStatusTagihan == 'all' ? 'selected' : '' }}>🌐 Semua Pelanggan</option>
-                        <option value="unpaid" {{ $selectedStatusTagihan == 'unpaid' ? 'selected' : '' }}>⚠️ Belum Lunas / Jatuh Tempo</option>
+                        <option value="all" {{ $selectedStatusTagihan == 'all' ? 'selected' : '' }}>📄 Semua Tagihan</option>
+                        <option value="unpaid" {{ $selectedStatusTagihan == 'unpaid' ? 'selected' : '' }}>⚠️ Jatuh Tempo / Belum Lunas</option>
                         <option value="paid" {{ $selectedStatusTagihan == 'paid' ? 'selected' : '' }}>✅ Lunas (PAID)</option>
-                        <option value="isolir" {{ $selectedStatusTagihan == 'isolir' ? 'selected' : '' }}>⛔ Suspend</option>
                     </select>
                 </div>
 
@@ -473,21 +482,39 @@
                                            class="rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 w-3.5 h-3.5 cursor-pointer">
                                 </td>
 
-                                <!-- 2. Nama Pelanggan & Paket -->
+                                <!-- 2. Nama Pelanggan, Status Layanan & Paket -->
                                 <td class="py-2 px-2.5 align-middle">
                                     <div class="font-bold text-slate-900 dark:text-white text-xs uppercase tracking-tight">
                                         {{ $item->nama_pelanggan }}
                                     </div>
-                                    @if($item->nama_kategori_bandwith || $item->nominal_bandwith)
-                                        <div class="mt-0.5">
+                                    @php
+                                        $stReg = trim((string)($item->status_reg ?? ''));
+                                    @endphp
+                                    <div class="mt-0.5 flex flex-wrap items-center gap-1">
+                                        @if(in_array($stReg, ['20', '20.0', '20.1']))
+                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30 uppercase">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                                Aktif
+                                            </span>
+                                        @elseif(in_array($stReg, ['21', '21.1', '22']))
+                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30 uppercase">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                                Suspend
+                                            </span>
+                                        @elseif(in_array($stReg, ['23', '23.1']))
+                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 text-slate-600 border border-slate-300 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 uppercase">
+                                                Terminasi
+                                            </span>
+                                        @endif
+                                        @if($item->nama_kategori_bandwith || $item->nominal_bandwith)
                                             <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 uppercase">
                                                 {{ $item->nama_kategori_bandwith ?: 'BROADBAND' }}
                                                 @if($item->nominal_bandwith)
                                                     • {{ $item->nominal_bandwith }} Mbps
                                                 @endif
                                             </span>
-                                        </div>
-                                    @endif
+                                        @endif
+                                    </div>
                                 </td>
 
                                 <!-- 3. Nomor Internet & HP -->
@@ -540,23 +567,9 @@
                                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-500/15 dark:text-blue-400 dark:border-blue-500/30">
                                             <span>DRAFT</span>
                                         </span>
-                                    @elseif(in_array($item->status_reg, ['23', '23.1']))
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30">
-                                            <svg class="w-2.5 h-2.5 text-amber-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636" />
-                                            </svg>
-                                            <span>SUSPEND</span>
-                                        </span>
-                                    @elseif(in_array($item->status_reg, ['14', '15', '17', '18', '19', '19.1']))
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-400 dark:border-indigo-500/30">
-                                            <span>PROSES PASANG</span>
-                                        </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30">
-                                            <svg class="w-2.5 h-2.5 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                                            </svg>
-                                            <span>LUNAS</span>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700">
+                                            <span>-</span>
                                         </span>
                                     @endif
                                 </td>
@@ -1236,7 +1249,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const filterForm = document.getElementById('filterBroadcastForm');
     if (filterForm) {
         filterForm.addEventListener('change', function (e) {
-            if (e.target && ['status_tagihan', 'status_kirim', 'bulan', 'tahun', 'per_page'].includes(e.target.name)) {
+            if (e.target && ['status_pelanggan', 'status_tagihan', 'status_kirim', 'jumlah_kirim', 'bulan', 'tahun', 'per_page'].includes(e.target.name)) {
                 sessionStorage.setItem('broadcast_scroll_to_table', '1');
             }
         });

@@ -401,9 +401,14 @@ class FinanceController extends Controller
         $ignoreSequential = $request->boolean('ignore_sequential') || $request->input('ignore_sequential') == '1';
 
         if ($jenisGenerate === 'single' && $nomorInternet) {
-            $p = DB::table('view_batchjob')
-                ->where('nomor_internet', $nomorInternet)
-                ->first();
+            $p = Schema::hasTable('view_batchjob')
+                ? DB::table('view_batchjob')->where('nomor_internet', $nomorInternet)->first()
+                : DB::table('trx_batchjob_register as reg')
+                    ->leftJoin('m_bandwith as b', 'reg.kode_bandwith', '=', 'b.kode_bandwith')
+                    ->leftJoin('m_bandwith_kategori as bk', 'b.kode_kategori_bandwith', '=', 'bk.kode_kategori_bandwith')
+                    ->where('reg.nomor_internet', $nomorInternet)
+                    ->select('reg.*', 'b.nominal_bandwith', 'b.harga_bandwith', 'bk.kode_kategori_bandwith', 'bk.alias_nama_kategori', 'bk.nama_kategori_bandwith')
+                    ->first();
 
             if (!$p) {
                 return redirect()->back()->with('error', "Pelanggan dengan nomor internet {$nomorInternet} tidak ditemukan.");
@@ -3325,36 +3330,54 @@ class FinanceController extends Controller
         $namaBulanShort = Carbon::createFromDate((int)$tahun, (int)$bulanPad, 1)->format('M');
         $periodeStr = "{$namaBulanShort} {$tahun}";
 
-        $query = DB::table('view_batchjob')
-            ->whereIn('status_reg', ['20', '21', '21.1', '22'])
-            ->where('hide', '0')
-            ->whereNotNull('nomor_internet')
-            ->where('nomor_internet', '!=', '');
+        $hasViewBatchjob = Schema::hasTable('view_batchjob');
+        if ($hasViewBatchjob) {
+            $query = DB::table('view_batchjob as reg');
+            $bwAlias = 'reg';
+            $katAlias = 'reg';
+            $hpCol = 'reg.nomor_hp';
+        } else {
+            $query = DB::table('trx_batchjob_register as reg')
+                ->leftJoin('m_bandwith as b', 'reg.kode_bandwith', '=', 'b.kode_bandwith')
+                ->leftJoin('m_bandwith_kategori as bk', 'b.kode_kategori_bandwith', '=', 'bk.kode_kategori_bandwith')
+                ->leftJoin('m_pelanggan as mp', 'reg.nik_penduduk', '=', 'mp.nik_penduduk');
+            $bwAlias = 'b';
+            $katAlias = 'bk';
+            $hpCol = 'mp.nomor_hp';
+        }
 
-        if ($search) {
-            $query->where(function($q) use ($search) {
-                $q->where('nama_pelanggan', 'like', "%{$search}%")
-                  ->orWhere('nomor_internet', 'like', "%{$search}%");
+        $query->whereIn('reg.status_reg', ['20', '20.0', '20.1', '21', '21.1', '22'])
+            ->where(function ($q) {
+                $q->where('reg.hide', '0')->orWhereNull('reg.hide')->orWhere('reg.hide', '');
+            })
+            ->whereNotNull('reg.nomor_internet')
+            ->where('reg.nomor_internet', '!=', '');
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search, $hpCol) {
+                $q->where('reg.nama_pelanggan', 'like', "%{$search}%")
+                  ->orWhere('reg.nomor_internet', 'like', "%{$search}%")
+                  ->orWhere($hpCol, 'like', "%{$search}%");
             });
         }
 
         if ($layanan && $layanan !== 'Semua Layanan') {
-            $query->where('nama_kategori_bandwith', 'like', "%{$layanan}%");
+            $query->where("{$katAlias}.nama_kategori_bandwith", 'like', "%{$layanan}%");
         }
 
         $pelanggans = $query->select([
-            'nomor_internet',
-            'nama_pelanggan',
-            'kode_kategori_bandwith',
-            'alias_nama_kategori',
-            'nama_kategori_bandwith',
-            'nominal_bandwith',
-            'harga_bandwith',
-            'potongan',
-            'status_reg',
-            'last_month_billing',
-            'last_year_billing',
-        ])->orderBy('nama_pelanggan', 'asc')->limit(500)->get()->unique('nomor_internet');
+            'reg.nomor_internet',
+            'reg.nama_pelanggan',
+            "{$katAlias}.kode_kategori_bandwith",
+            "{$katAlias}.alias_nama_kategori",
+            "{$katAlias}.nama_kategori_bandwith",
+            "{$bwAlias}.nominal_bandwith",
+            "{$bwAlias}.harga_bandwith",
+            'reg.potongan',
+            'reg.status_reg',
+            'reg.last_month_billing',
+            'reg.last_year_billing',
+        ])->orderBy('reg.nama_pelanggan', 'asc')->get()->unique('nomor_internet');
 
         // Filter kandidat: Bukan BF dan tagihan > 0
         $pelanggans = $pelanggans->filter(function($p) {
@@ -3371,18 +3394,25 @@ class FinanceController extends Controller
         })->values();
 
         // Check which ones already have invoices generated
-        $existingInvoices = DB::table('trx_billing_layanan')
-            ->where('bulan_tagihan', $bulanPad)
-            ->where('tahun_tagihan', (string)$tahun)
-            ->whereIn('nomor_internet', $pelanggans->pluck('nomor_internet'))
-            ->pluck('status_bill_lay', 'nomor_internet');
+        $noInternets = $pelanggans->pluck('nomor_internet')->filter()->values();
+        $existingInvoices = $noInternets->isNotEmpty()
+            ? DB::table('trx_billing_layanan')
+                ->whereIn('bulan_tagihan', array_unique([$bulanPad, (string)$bulanInt]))
+                ->where('tahun_tagihan', (string)$tahun)
+                ->whereIn('nomor_internet', $noInternets)
+                ->pluck('status_bill_lay', 'nomor_internet')
+            : collect();
 
         // Check which customers have any invoice history ever created
-        $priorInvoices = DB::table('trx_billing_layanan')
-            ->whereIn('nomor_internet', $pelanggans->pluck('nomor_internet'))
-            ->where('hide', 0)
-            ->pluck('nomor_internet')
-            ->flip();
+        $priorInvoices = $noInternets->isNotEmpty()
+            ? DB::table('trx_billing_layanan')
+                ->whereIn('nomor_internet', $noInternets)
+                ->where(function ($q) {
+                    $q->where('hide', 0)->orWhere('hide', '0')->orWhereNull('hide');
+                })
+                ->pluck('nomor_internet')
+                ->flip()
+            : collect();
 
         $expectedPrevStr = Carbon::createFromDate($prevYearInt, $prevMonthInt, 1)->format('M Y');
 

@@ -3653,6 +3653,7 @@ function billingLayananPage() {
         generatePage: 1,
         generateCandidates: [],
         generateLoading: false,
+        _genReqId: 0,
         async openGenerateModal() {
             this.generateModalOpen = true;
             this.ignoreSequential = false;
@@ -3666,6 +3667,7 @@ function billingLayananPage() {
             }
         },
         async fetchGenerateCandidates() {
+            const reqId = ++this._genReqId;
             if (!this.generateLayanan) {
                 this.generateCandidates = [];
                 this.generateLoading = false;
@@ -3681,6 +3683,7 @@ function billingLayananPage() {
                     search: this.generateSearch || '',
                 });
                 const res = await fetch('/finance/billing-layanan/generate-candidates?' + params.toString());
+                if (reqId !== this._genReqId) return;
                 if (res.ok) {
                     const data = await res.json();
                     this.generateCandidates = (data && data.data) ? data.data : (data.candidates || []);
@@ -3688,10 +3691,13 @@ function billingLayananPage() {
                     this.generateCandidates = [];
                 }
             } catch (e) {
+                if (reqId !== this._genReqId) return;
                 console.error('Error fetching candidates:', e);
                 this.generateCandidates = [];
             } finally {
-                this.generateLoading = false;
+                if (reqId === this._genReqId) {
+                    this.generateLoading = false;
+                }
             }
         },
         get paginatedCandidates() {

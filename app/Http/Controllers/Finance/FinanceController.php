@@ -3379,18 +3379,16 @@ class FinanceController extends Controller
             'reg.last_year_billing',
         ])->orderBy('reg.nama_pelanggan', 'asc')->get()->unique('nomor_internet');
 
-        // Filter kandidat: Bukan BF dan tagihan > 0
-        $pelanggans = $pelanggans->filter(function($p) {
+        // Filter kandidat: Hanya kecualikan BROADBAND FREE (BF).
+        // Pelanggan aktif/suspend non-BF tetap ditampilkan meski potongan >= harga_bandwith.
+        $pelanggans = $pelanggans->filter(function ($p) {
             $kodeKategori = strtoupper(trim($p->kode_kategori_bandwith ?? ''));
             $aliasKategori = strtoupper(trim($p->alias_nama_kategori ?? ''));
             $namaKategori = strtoupper(trim($p->nama_kategori_bandwith ?? ''));
             if ($kodeKategori === 'BF' || $aliasKategori === 'BF' || str_contains($namaKategori, 'BROADBAND FREE')) {
                 return false;
             }
-
-            $harga = (float)($p->harga_bandwith ?? $p->nominal_bandwith ?? 0);
-            $pot = (float)($p->potongan ?? 0);
-            return (($harga - $pot) > 0);
+            return true;
         })->values();
 
         // Check which ones already have invoices generated

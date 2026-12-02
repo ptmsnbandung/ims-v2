@@ -453,30 +453,6 @@
          }
      }">
     
-    <!-- Flash Messages (Notifikasi Sukses / Gagal Permintaan) -->
-    @if(session('success'))
-        <div class="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs flex items-center justify-between shadow-xs">
-            <div class="flex items-center gap-2">
-                <svg class="w-4 h-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                </svg>
-                <span class="font-medium">{{ session('success') }}</span>
-            </div>
-            <button @click="$el.parentElement.remove()" class="text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-200 text-base font-bold cursor-pointer">&times;</button>
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-400 text-xs flex items-center justify-between shadow-xs">
-            <div class="flex items-center gap-2">
-                <svg class="w-4 h-4 flex-shrink-0 text-rose-600 dark:text-rose-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-                </svg>
-                <span class="font-medium">{{ session('error') }}</span>
-            </div>
-            <button @click="$el.parentElement.remove()" class="text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 text-base font-bold cursor-pointer">&times;</button>
-        </div>
-    @endif
-
     <!-- Top Header: Breadcrumbs & Total KPI Badges (Deep Oceanic Teal & Cyan Gradient Matching Dashboard) -->
     <div class="ims-banner relative overflow-hidden rounded-xl p-3.5 sm:p-4 shadow-sm border border-teal-500/20"
          style="background: linear-gradient(108deg, #032b35 0%, #043f4e 28%, #065b70 60%, #087d94 85%, #009aa9 100%);">

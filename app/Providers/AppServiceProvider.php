@@ -36,11 +36,12 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.app', function ($view) {
             try {
-                $olts = Cache::remember('global_sidebar_olts_array_v1', 600, function () {
-                    if (Schema::hasTable('gomsn.olt')) {
-                        return DB::table('gomsn.olt')
-                            ->select('olt_id', 'nama_olt')
-                            ->orderBy('olt_id', 'asc')
+                $olts = Cache::remember('global_sidebar_olts_array_v2', 600, function () {
+                    if (Schema::connection('gomsn')->hasTable('olts')) {
+                        return DB::connection('gomsn')->table('olts')
+                            ->select('id as olt_id', 'nama_olt')
+                            ->where('is_active', true)
+                            ->orderBy('id', 'asc')
                             ->get()
                             ->map(function ($item) {
                                 return [

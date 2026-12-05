@@ -20,12 +20,17 @@ class OltExplorerController extends Controller
         $search = trim((string) $request->input('search', ''));
         $selectedOltId = $olt_id ?: $request->input('olt_id');
 
-        // 1. Ambil List Master OLT langsung dari database (query sangat cepat & bebas isu cache serialization)
+        // 1. Ambil List Master OLT dari database gomsn2 (tabel olts)
         Cache::forget('olt_explorer_master_olts');
+        $gomsnDb = DB::connection('gomsn');
         $olts = collect();
         try {
-            if (Schema::hasTable('gomsn.olt')) {
-                $olts = DB::table('gomsn.olt')->orderBy('olt_id', 'asc')->get();
+            if (Schema::connection('gomsn')->hasTable('olts')) {
+                $olts = $gomsnDb->table('olts')
+                    ->select('*', 'id as olt_id')
+                    ->where('is_active', true)
+                    ->orderBy('id', 'asc')
+                    ->get();
             }
         } catch (\Throwable $e) {
             $olts = collect();
@@ -47,34 +52,48 @@ class OltExplorerController extends Controller
         $totalCapacityPort = 0;
         $totalUsedPort = 0;
 
-        // 2. Ambil data PON, ODP, dan Users sesuai OLT yang dipilih
+        // 2. Ambil data PON, ODP, dan Users (odp_customers) sesuai OLT yang dipilih
         if ($selectedOltId) {
-            $ponTable = "gomsn.pon{$selectedOltId}";
-            $odpTable = "gomsn.odp{$selectedOltId}";
-            $userTable = "gomsn.users{$selectedOltId}";
-
             try {
-                $pons = DB::table($ponTable)->orderBy('id', 'asc')->get();
+                $pons = $gomsnDb->table('pons')
+                    ->where('olt_id', $selectedOltId)
+                    ->orderBy('id', 'asc')
+                    ->get();
             } catch (\Throwable $e) {
                 $pons = collect();
             }
 
+            $ponIds = $pons->pluck('id')->all();
+
             try {
-                $odps = DB::table($odpTable)->orderBy('nama_odp', 'asc')->get();
+                if (!empty($ponIds)) {
+                    $odps = $gomsnDb->table('odps')
+                        ->whereIn('pon_id', $ponIds)
+                        ->orderBy('nama_odp', 'asc')
+                        ->get();
+                }
             } catch (\Throwable $e) {
                 $odps = collect();
             }
 
+            $odpIds = $odps->pluck('id')->all();
+
             try {
-                $usersQuery = DB::table($userTable);
-                if ($search !== '') {
-                    $usersQuery->where(function ($q) use ($search) {
-                        $q->where('nama_user', 'like', "%{$search}%")
-                          ->orWhere('nomor_internet', 'like', "%{$search}%")
-                          ->orWhere('keterangan', 'like', "%{$search}%");
-                    });
+                $rawUsers = collect();
+                if (!empty($odpIds)) {
+                    $usersQuery = $gomsnDb->table('odp_customers')
+                        ->whereIn('odp_id', $odpIds);
+                    if ($search !== '') {
+                        $usersQuery->where(function ($q) use ($search) {
+                            $q->where('nama_user', 'like', "%{$search}%")
+                              ->orWhere('nomor_internet', 'like', "%{$search}%")
+                              ->orWhere('keterangan', 'like', "%{$search}%")
+                              ->orWhere('alamat', 'like', "%{$search}%")
+                              ->orWhere('note', 'like', "%{$search}%");
+                        });
+                    }
+                    $rawUsers = $usersQuery->orderBy('nama_user', 'asc')->get();
                 }
-                $rawUsers = $usersQuery->orderBy('nama_user', 'asc')->get();
 
                 // Enrich users with billing & customer data (Optimized with lean columns & cache)
                 $nomorInternets = $rawUsers->pluck('nomor_internet')->filter()->unique()->toArray();
@@ -127,14 +146,14 @@ class OltExplorerController extends Controller
                     $speedVal = $billingsMap[$u->nomor_internet] ?? null;
                     $pel = $pelanggansMap[strtoupper(trim($u->nama_user))] ?? null;
 
-                    $u->layanan = 'UP TO NEW';
-                    $u->alamat = $pel['alamat'] ?? '-';
-                    $u->nomor_hp = $pel['hp'] ?? '-';
+                    $u->layanan = !empty($u->layanan) ? $u->layanan : 'UP TO NEW';
+                    $u->alamat = !empty($u->alamat) ? $u->alamat : ($pel['alamat'] ?? '-');
+                    $u->nomor_hp = !empty($u->nomor) ? $u->nomor : ($pel['hp'] ?? '-');
                     $u->speed = !empty($speedVal) ? "{$speedVal} Mbps" : ($speedVal ? '35 Mbps' : '-');
                     
-                    $userOlt = !empty($u->olt) ? strtoupper($u->olt) : $oltLabel;
-                    $u->note = "RTEGC6B4B766 (OLT {$userOlt})";
-                    $u->status = 'AKTIF';
+                    $userOlt = !empty($u->olt_name) ? strtoupper($u->olt_name) : (!empty($u->olt) ? strtoupper($u->olt) : $oltLabel);
+                    $u->note = !empty($u->note) ? $u->note : "RTEGC6B4B766 (OLT {$userOlt})";
+                    $u->status = !empty($u->status) ? strtoupper($u->status) : 'AKTIF';
 
                     return $u;
                 });
@@ -214,103 +233,105 @@ class OltExplorerController extends Controller
         $searchType = $request->input('type', 'all'); // 'all', 'odp', 'user', 'internet'
         $filterOlt = $request->input('olt_id', '');
 
-        // 1. Ambil list master OLT
+        // 1. Ambil list master OLT dari database gomsn2 (tabel olts)
+        $gomsnDb = DB::connection('gomsn');
         $olts = collect();
         try {
-            if (Schema::hasTable('gomsn.olt')) {
-                $olts = DB::table('gomsn.olt')->orderBy('olt_id', 'asc')->get();
+            if (Schema::connection('gomsn')->hasTable('olts')) {
+                $olts = $gomsnDb->table('olts')
+                    ->select('*', 'id as olt_id')
+                    ->where('is_active', true)
+                    ->orderBy('id', 'asc')
+                    ->get();
             }
         } catch (\Throwable $e) {
             $olts = collect();
         }
 
-        // Tentukan OLT target pencarian
-        $targetOlts = $olts;
-        if (!empty($filterOlt)) {
-            $targetOlts = $olts->filter(fn($o) => (string)$o->olt_id === (string)$filterOlt);
-        }
-
         $results = collect();
         $matchedOdps = collect();
 
-        // 2. Jika ada query pencarian, eksekusi query gabungan ke seluruh tabel OLT aktif
+        // 2. Jika ada query pencarian, eksekusi query gabungan ke tabel odp_customers, odps, pons, olts
         if ($q !== '') {
             $searchPattern = "%{$q}%";
 
-            foreach ($targetOlts as $olt) {
-                $userTable = "gomsn.users{$olt->olt_id}";
-                $odpTable = "gomsn.odp{$olt->olt_id}";
-                $ponTable = "gomsn.pon{$olt->olt_id}";
+            try {
+                $query = $gomsnDb->table('odp_customers as u')
+                    ->leftJoin('odps as odp', 'u.odp_id', '=', 'odp.id')
+                    ->leftJoin('pons as pon', 'odp.pon_id', '=', 'pon.id')
+                    ->leftJoin('olts as olt', 'pon.olt_id', '=', 'olt.id')
+                    ->select([
+                        'u.id as user_id',
+                        'u.nama_user',
+                        'u.nomor_internet',
+                        'u.keterangan',
+                        'u.olt_name as user_olt_tag',
+                        'odp.id as odp_id',
+                        'odp.nama_odp',
+                        'odp.port_max as odp_port_max',
+                        'odp.latitude as odp_lat',
+                        'odp.longitude as odp_lng',
+                        'pon.id as pon_id',
+                        'pon.nama_pon',
+                        'olt.id as olt_id',
+                        'olt.nama_olt as olt_nama',
+                    ]);
 
-                try {
-                    $query = DB::table("{$userTable} as u")
-                        ->leftJoin("{$odpTable} as odp", 'u.odp_id', '=', 'odp.id')
-                        ->leftJoin("{$ponTable} as pon", 'odp.pon_id', '=', 'pon.id')
+                if (!empty($filterOlt)) {
+                    $query->where('olt.id', $filterOlt);
+                }
+
+                if ($searchType === 'odp') {
+                    $query->where(function ($sub) use ($searchPattern) {
+                        $sub->where('odp.nama_odp', 'like', $searchPattern)
+                            ->orWhere('pon.nama_pon', 'like', $searchPattern);
+                    });
+                } elseif ($searchType === 'user') {
+                    $query->where('u.nama_user', 'like', $searchPattern);
+                } elseif ($searchType === 'internet') {
+                    $query->where('u.nomor_internet', 'like', $searchPattern);
+                } else {
+                    $query->where(function ($sub) use ($searchPattern) {
+                        $sub->where('u.nama_user', 'like', $searchPattern)
+                            ->orWhere('u.nomor_internet', 'like', $searchPattern)
+                            ->orWhere('odp.nama_odp', 'like', $searchPattern)
+                            ->orWhere('pon.nama_pon', 'like', $searchPattern)
+                            ->orWhere('u.keterangan', 'like', $searchPattern);
+                    });
+                }
+
+                $results = $query->limit(200)->get();
+
+                // Ambil ODP yang cocok untuk ODP matching overview
+                if (in_array($searchType, ['all', 'odp'])) {
+                    $odpQuery = $gomsnDb->table('odps as odp')
+                        ->leftJoin('pons as pon', 'odp.pon_id', '=', 'pon.id')
+                        ->leftJoin('olts as olt', 'pon.olt_id', '=', 'olt.id')
                         ->select([
-                            'u.id as user_id',
-                            'u.nama_user',
-                            'u.nomor_internet',
-                            'u.keterangan',
-                            'u.olt as user_olt_tag',
                             'odp.id as odp_id',
                             'odp.nama_odp',
-                            'odp.port_max as odp_port_max',
-                            'odp.latitude as odp_lat',
-                            'odp.longitude as odp_lng',
+                            'odp.port_max',
+                            'odp.latitude',
+                            'odp.longitude',
                             'pon.id as pon_id',
                             'pon.nama_pon',
-                            DB::raw("{$olt->olt_id} as olt_id"),
-                            DB::raw("'" . addslashes($olt->nama_olt) . "' as olt_nama")
-                        ]);
-
-                    if ($searchType === 'odp') {
-                        $query->where(function ($sub) use ($searchPattern) {
+                            'olt.id as olt_id',
+                            'olt.nama_olt as olt_nama',
+                        ])
+                        ->where(function ($sub) use ($searchPattern) {
                             $sub->where('odp.nama_odp', 'like', $searchPattern)
                                 ->orWhere('pon.nama_pon', 'like', $searchPattern);
                         });
-                    } elseif ($searchType === 'user') {
-                        $query->where('u.nama_user', 'like', $searchPattern);
-                    } elseif ($searchType === 'internet') {
-                        $query->where('u.nomor_internet', 'like', $searchPattern);
-                    } else {
-                        $query->where(function ($sub) use ($searchPattern) {
-                            $sub->where('u.nama_user', 'like', $searchPattern)
-                                ->orWhere('u.nomor_internet', 'like', $searchPattern)
-                                ->orWhere('odp.nama_odp', 'like', $searchPattern)
-                                ->orWhere('pon.nama_pon', 'like', $searchPattern)
-                                ->orWhere('u.keterangan', 'like', $searchPattern);
-                        });
+
+                    if (!empty($filterOlt)) {
+                        $odpQuery->where('olt.id', $filterOlt);
                     }
 
-                    $rows = $query->limit(200)->get();
-                    $results = $results->concat($rows);
-
-                    // Ambil ODP yang cocok untuk ODP matching overview
-                    if (in_array($searchType, ['all', 'odp'])) {
-                        $odpRows = DB::table("{$odpTable} as odp")
-                            ->leftJoin("{$ponTable} as pon", 'odp.pon_id', '=', 'pon.id')
-                            ->select([
-                                'odp.id as odp_id',
-                                'odp.nama_odp',
-                                'odp.port_max',
-                                'odp.latitude',
-                                'odp.longitude',
-                                'pon.id as pon_id',
-                                'pon.nama_pon',
-                                DB::raw("{$olt->olt_id} as olt_id"),
-                                DB::raw("'" . addslashes($olt->nama_olt) . "' as olt_nama")
-                            ])
-                            ->where(function ($sub) use ($searchPattern) {
-                                $sub->where('odp.nama_odp', 'like', $searchPattern)
-                                    ->orWhere('pon.nama_pon', 'like', $searchPattern);
-                            })
-                            ->limit(30)
-                            ->get();
-                        $matchedOdps = $matchedOdps->concat($odpRows);
-                    }
-                } catch (\Throwable $e) {
-                    continue;
+                    $matchedOdps = $odpQuery->limit(30)->get();
                 }
+            } catch (\Throwable $e) {
+                $results = collect();
+                $matchedOdps = collect();
             }
 
             // 3. Enrich data user dengan nomor HP, alamat, dan bandwidth speed
@@ -405,22 +426,22 @@ class OltExplorerController extends Controller
         }
 
         // 4. Ringkasan statistik cepat
-        $stats = Cache::remember('olt_search_global_stats', 300, function () use ($olts) {
+        $stats = Cache::remember('olt_search_global_stats_v2', 300, function () use ($olts, $gomsnDb) {
             $totalUser = 0;
             $totalOdp = 0;
             $totalPon = 0;
 
-            foreach ($olts as $o) {
-                if (Schema::hasTable("gomsn.users{$o->olt_id}")) {
-                    $totalUser += DB::table("gomsn.users{$o->olt_id}")->count();
+            try {
+                if (Schema::connection('gomsn')->hasTable('odp_customers')) {
+                    $totalUser = $gomsnDb->table('odp_customers')->count();
                 }
-                if (Schema::hasTable("gomsn.odp{$o->olt_id}")) {
-                    $totalOdp += DB::table("gomsn.odp{$o->olt_id}")->count();
+                if (Schema::connection('gomsn')->hasTable('odps')) {
+                    $totalOdp = $gomsnDb->table('odps')->count();
                 }
-                if (Schema::hasTable("gomsn.pon{$o->olt_id}")) {
-                    $totalPon += DB::table("gomsn.pon{$o->olt_id}")->count();
+                if (Schema::connection('gomsn')->hasTable('pons')) {
+                    $totalPon = $gomsnDb->table('pons')->count();
                 }
-            }
+            } catch (\Throwable $e) {}
 
             return [
                 'total_olt' => $olts->count(),

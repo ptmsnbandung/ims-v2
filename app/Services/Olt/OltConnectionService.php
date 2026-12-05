@@ -201,8 +201,12 @@ class OltConnectionService
         $registeredUsers = 0;
         try {
             $gomsnOltId = $this->resolveGomsnOltId($olt);
-            if ($gomsnOltId && Schema::hasTable("gomsn.users{$gomsnOltId}")) {
-                $registeredUsers = DB::table("gomsn.users{$gomsnOltId}")->count();
+            if ($gomsnOltId && Schema::connection('gomsn')->hasTable('odp_customers') && Schema::connection('gomsn')->hasTable('odps') && Schema::connection('gomsn')->hasTable('pons')) {
+                $registeredUsers = DB::connection('gomsn')->table('odp_customers as u')
+                    ->join('odps as o', 'u.odp_id', '=', 'o.id')
+                    ->join('pons as p', 'o.pon_id', '=', 'p.id')
+                    ->where('p.olt_id', $gomsnOltId)
+                    ->count();
             }
 
             if ($registeredUsers === 0) {
@@ -330,8 +334,12 @@ class OltConnectionService
         $registeredUsers = 0;
         try {
             $gomsnOltId = $this->resolveGomsnOltId($olt);
-            if ($gomsnOltId && Schema::hasTable("gomsn.users{$gomsnOltId}")) {
-                $registeredUsers = DB::table("gomsn.users{$gomsnOltId}")->count();
+            if ($gomsnOltId && Schema::connection('gomsn')->hasTable('odp_customers') && Schema::connection('gomsn')->hasTable('odps') && Schema::connection('gomsn')->hasTable('pons')) {
+                $registeredUsers = DB::connection('gomsn')->table('odp_customers as u')
+                    ->join('odps as o', 'u.odp_id', '=', 'o.id')
+                    ->join('pons as p', 'o.pon_id', '=', 'p.id')
+                    ->where('p.olt_id', $gomsnOltId)
+                    ->count();
             }
 
             if ($registeredUsers === 0) {
@@ -1293,7 +1301,7 @@ class OltConnectionService
         $cleanId = preg_replace('/\D/', '', $code);
         if (!empty($cleanId) && is_numeric($cleanId)) {
             $intId = (int)$cleanId;
-            if (Schema::hasTable("gomsn.pon{$intId}")) {
+            if (Schema::connection('gomsn')->hasTable('olts') && DB::connection('gomsn')->table('olts')->where('id', $intId)->exists()) {
                 return $intId;
             }
         }
@@ -1309,15 +1317,16 @@ class OltConnectionService
             return 3;
         }
 
-        // 3. Fallback: Check if gomsn.olt has matching record
+        // 3. Fallback: Check if olts table in gomsn2 has matching record
         try {
-            if (Schema::hasTable('gomsn.olt')) {
-                $matched = DB::table('gomsn.olt')
+            if (Schema::connection('gomsn')->hasTable('olts')) {
+                $matched = DB::connection('gomsn')->table('olts')
                     ->where('nama_olt', 'like', "%{$code}%")
                     ->orWhere('nama_olt', 'like', "%{$name}%")
+                    ->orWhere('kode', 'like', "%{$code}%")
                     ->first();
                 if ($matched) {
-                    return (int)$matched->olt_id;
+                    return (int)$matched->id;
                 }
             }
         } catch (\Throwable $e) {}
@@ -2047,11 +2056,14 @@ class OltConnectionService
         // Otomatis ambil counter byte langsung dari OLT fisik ZTE
         $realHwPorts = $this->fetchRealOltTrafficCounters($olt);
 
-        // 1. Sinkronisasi Penuh dengan Master Database GOMSN (Sama Persis seperti di OLT Explorer)
-        if ($gomsnOltId && Schema::hasTable("gomsn.pon{$gomsnOltId}") && Schema::hasTable("gomsn.odp{$gomsnOltId}") && Schema::hasTable("gomsn.users{$gomsnOltId}")) {
-            $pons = DB::table("gomsn.pon{$gomsnOltId}")->orderBy('id', 'asc')->get();
-            $odps = DB::table("gomsn.odp{$gomsnOltId}")->get();
-            $users = DB::table("gomsn.users{$gomsnOltId}")->get();
+        // 1. Sinkronisasi Penuh dengan Master Database GOMSN2 (Sama Persis seperti di OLT Explorer)
+        if ($gomsnOltId && Schema::connection('gomsn')->hasTable('pons') && Schema::connection('gomsn')->hasTable('odps') && Schema::connection('gomsn')->hasTable('odp_customers')) {
+            $gomsnDb = DB::connection('gomsn');
+            $pons = $gomsnDb->table('pons')->where('olt_id', $gomsnOltId)->orderBy('id', 'asc')->get();
+            $ponIds = $pons->pluck('id')->all();
+            $odps = !empty($ponIds) ? $gomsnDb->table('odps')->whereIn('pon_id', $ponIds)->get() : collect();
+            $odpIds = $odps->pluck('id')->all();
+            $users = !empty($odpIds) ? $gomsnDb->table('odp_customers')->whereIn('odp_id', $odpIds)->get() : collect();
 
             $usersByOdp = $users->groupBy('odp_id');
             $odpsByPon = $odps->groupBy('pon_id');
@@ -2228,9 +2240,10 @@ class OltConnectionService
         $kodeOlt = $olt->kode_olt ?? 'OLT01';
         $gomsnOltId = $this->resolveGomsnOltId($olt);
 
-        // 1. Sinkronisasi Penuh dengan Master Database GOMSN (Sama Persis seperti di OLT Explorer)
-        if ($gomsnOltId && Schema::hasTable("gomsn.pon{$gomsnOltId}") && Schema::hasTable("gomsn.odp{$gomsnOltId}") && Schema::hasTable("gomsn.users{$gomsnOltId}")) {
-            $allPons = DB::table("gomsn.pon{$gomsnOltId}")->orderBy('id', 'asc')->get();
+        // 1. Sinkronisasi Penuh dengan Master Database GOMSN2 (Sama Persis seperti di OLT Explorer)
+        if ($gomsnOltId && Schema::connection('gomsn')->hasTable('pons') && Schema::connection('gomsn')->hasTable('odps') && Schema::connection('gomsn')->hasTable('odp_customers')) {
+            $gomsnDb = DB::connection('gomsn');
+            $allPons = $gomsnDb->table('pons')->where('olt_id', $gomsnOltId)->orderBy('id', 'asc')->get();
 
             // Cari PON yang sesuai:
             $targetPon = $allPons->first(fn($p) => (int)$p->id === $ponIndex);
@@ -2304,34 +2317,35 @@ class OltConnectionService
 
                 $userOdpMap = [];
                 $userOdpByNameMap = [];
-                $allGomsnIds = array_unique(array_filter([$gomsnOltId, 1, 2, 3]));
-                foreach ($allGomsnIds as $gId) {
-                    if (Schema::hasTable("gomsn.odp{$gId}") && Schema::hasTable("gomsn.users{$gId}")) {
-                        try {
-                            $odps = DB::table("gomsn.odp{$gId}")->get()->keyBy('id');
-                            $gUsers = DB::table("gomsn.users{$gId}")->get();
-                            foreach ($gUsers as $gu) {
-                                $odpName = ($gu->odp_id && isset($odps[$gu->odp_id])) ? trim($odps[$gu->odp_id]->nama_odp) : null;
-                                if ($odpName && strtoupper($odpName) !== 'ODP' && strtoupper($odpName) !== 'N/A' && strtoupper($odpName) !== 'HARDWARE OLT') {
-                                    $gu->odp_name = $odpName;
-                                    $cNo = trim($gu->nomor_internet ?? '');
-                                    $cNm = strtoupper(trim($gu->nama_user ?? ''));
-                                    if (!empty($cNo) && !isset($userOdpMap[$cNo])) {
-                                        $userOdpMap[$cNo] = $odpName;
-                                    }
-                                    if (!empty($cNm) && !isset($userOdpByNameMap[$cNm])) {
-                                        $userOdpByNameMap[$cNm] = $odpName;
-                                    }
+                if (Schema::connection('gomsn')->hasTable('odps') && Schema::connection('gomsn')->hasTable('odp_customers')) {
+                    try {
+                        $gomsnDb = DB::connection('gomsn');
+                        $odps = $gomsnDb->table('odps')->get()->keyBy('id');
+                        $ponsMap = Schema::connection('gomsn')->hasTable('pons') ? $gomsnDb->table('pons')->get()->keyBy('id') : collect();
+                        $gUsers = $gomsnDb->table('odp_customers')->get();
+                        foreach ($gUsers as $gu) {
+                            $odpObj = $gu->odp_id ? $odps->get($gu->odp_id) : null;
+                            $odpName = $odpObj ? trim($odpObj->nama_odp) : null;
+                            if ($odpName && strtoupper($odpName) !== 'ODP' && strtoupper($odpName) !== 'N/A' && strtoupper($odpName) !== 'HARDWARE OLT') {
+                                $gu->odp_name = $odpName;
+                                $cNo = trim($gu->nomor_internet ?? '');
+                                $cNm = strtoupper(trim($gu->nama_user ?? ''));
+                                if (!empty($cNo) && !isset($userOdpMap[$cNo])) {
+                                    $userOdpMap[$cNo] = $odpName;
                                 }
-                                if ($gomsnOltId && $gId === $gomsnOltId) {
-                                    $sn = strtoupper(trim($gu->keterangan ?? ''));
-                                    if (!empty($sn) && strlen($sn) >= 6 && !isset($dbBySn[$sn])) {
-                                        $dbBySn[$sn] = $gu;
-                                    }
+                                if (!empty($cNm) && !isset($userOdpByNameMap[$cNm])) {
+                                    $userOdpByNameMap[$cNm] = $odpName;
                                 }
                             }
-                        } catch (\Throwable $e) {}
-                    }
+                            $ponObj = ($odpObj && $odpObj->pon_id) ? $ponsMap->get($odpObj->pon_id) : null;
+                            if ($gomsnOltId && $ponObj && (int)$ponObj->olt_id === (int)$gomsnOltId) {
+                                $sn = strtoupper(trim($gu->keterangan ?? ''));
+                                if (!empty($sn) && strlen($sn) >= 6 && !isset($dbBySn[$sn])) {
+                                    $dbBySn[$sn] = $gu;
+                                }
+                            }
+                        }
+                    } catch (\Throwable $e) {}
                 }
 
                 foreach ($regs as $r) {
@@ -2644,16 +2658,16 @@ class OltConnectionService
             }
 
             // ===================================================================
-            // B. FALLBACK: Jika OLT tidak terjangkau, gunakan data database GOMSN
+            // B. FALLBACK: Jika OLT tidak terjangkau, gunakan data database GOMSN2
             // ===================================================================
             // Ambil semua ODP pada PON ini
-            $odps = $targetPon ? DB::table("gomsn.odp{$gomsnOltId}")->where('pon_id', $targetPon->id)->get() : collect();
+            $odps = $targetPon ? DB::connection('gomsn')->table('odps')->where('pon_id', $targetPon->id)->get() : collect();
             $odpMap = $odps->keyBy('id');
             $odpIds = $odps->pluck('id')->toArray();
 
             // Ambil semua user pada ODP-ODP tersebut
             $rawUsers = !empty($odpIds) 
-                ? DB::table("gomsn.users{$gomsnOltId}")->whereIn('odp_id', $odpIds)->orderBy('id', 'asc')->get() 
+                ? DB::connection('gomsn')->table('odp_customers')->whereIn('odp_id', $odpIds)->orderBy('id', 'asc')->get() 
                 : collect();
 
             // Enrich dengan data billing bandwidth dan data pelanggan

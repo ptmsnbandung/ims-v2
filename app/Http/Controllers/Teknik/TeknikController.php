@@ -3506,83 +3506,66 @@ class TeknikController extends Controller
                 $order = [1, 2, 3];
             }
 
-            // 1. Cari exact match u.nomor_internet di tabel gomsn.users
+            // 1. Cari exact match u.nomor_internet di tabel gomsn2 (odp_customers)
             foreach ($candidates as $cand) {
                 if (empty($cand)) continue;
 
-                foreach ($order as $oltNum) {
-                    $uTable = $dbGomsn ? "users{$oltNum}" : "gomsn.users{$oltNum}";
-                    $oTable = $dbGomsn ? "odp{$oltNum}" : "gomsn.odp{$oltNum}";
-                    $pTable = $dbGomsn ? "pon{$oltNum}" : "gomsn.pon{$oltNum}";
-                    $oltMasterTable = $dbGomsn ? "olt" : "gomsn.olt";
-                    $defaultOltName = ($oltNum === 1 ? 'MSN' : ($oltNum === 2 ? 'Bagong' : 'Soreang'));
-
-                    $q = "
-                        SELECT 
-                            u.nomor_internet,
-                            u.nama_user,
-                            COALESCE(u.olt, o.nama_olt, '{$defaultOltName}') as olt_name,
-                            p.nama_pon,
-                            odp.nama_odp,
-                            odp.latitude,
-                            odp.longitude
-                        FROM {$uTable} u
-                        LEFT JOIN {$oTable} odp ON u.odp_id = odp.id
-                        LEFT JOIN {$pTable} p ON odp.pon_id = p.id
-                        LEFT JOIN {$oltMasterTable} o ON p.olt_id = o.olt_id
-                        WHERE u.nomor_internet = ?
-                        LIMIT 1
-                    ";
-                    $data = $dbGomsn ? $dbGomsn->select($q, [$cand]) : DB::select($q, [$cand]);
-                    if (!empty($data)) {
-                        return (object) $data[0];
-                    }
+                $row = $dbGomsn->table('odp_customers as u')
+                    ->leftJoin('odps as odp', 'u.odp_id', '=', 'odp.id')
+                    ->leftJoin('pons as p', 'odp.pon_id', '=', 'p.id')
+                    ->leftJoin('olts as o', 'p.olt_id', '=', 'o.id')
+                    ->select([
+                        'u.nomor_internet',
+                        'u.nama_user',
+                        DB::raw("COALESCE(NULLIF(u.olt_name, ''), o.nama_olt, '-') as olt_name"),
+                        'p.nama_pon',
+                        'odp.nama_odp',
+                        'odp.latitude',
+                        'odp.longitude',
+                    ])
+                    ->where('u.nomor_internet', $cand)
+                    ->first();
+                if ($row) {
+                    return (object) $row;
                 }
             }
 
-            // 2. Cari exact match di history_user
+            // 2. Cari exact match di odp_user_histories
             foreach ($candidates as $cand) {
                 if (empty($cand)) continue;
 
-                foreach ($order as $oltNum) {
-                    $hTable = $dbGomsn ? ($oltNum === 1 ? "history_user" : "history_user{$oltNum}") : ($oltNum === 1 ? "gomsn.history_user" : "gomsn.history_user{$oltNum}");
-                    $oTable = $dbGomsn ? "odp{$oltNum}" : "gomsn.odp{$oltNum}";
-                    $defaultOltName = ($oltNum === 1 ? 'MSN' : ($oltNum === 2 ? 'Bagong' : 'Soreang'));
-
-                    $qh = "
-                        SELECT 
-                            h.nomor_internet,
-                            h.nama_user,
-                            '{$defaultOltName}' as olt_name,
-                            h.nama_pon,
-                            h.nama_odp,
-                            odp.latitude,
-                            odp.longitude
-                        FROM {$hTable} h
-                        LEFT JOIN {$oTable} odp ON h.odp_id = odp.id
-                        WHERE h.nomor_internet = ?
-                        ORDER BY h.id DESC
-                        LIMIT 1
-                    ";
-                    $dataH = $dbGomsn ? $dbGomsn->select($qh, [$cand]) : DB::select($qh, [$cand]);
-                    if (!empty($dataH)) {
-                        return (object) $dataH[0];
-                    }
+                $rowH = $dbGomsn->table('odp_user_histories as h')
+                    ->leftJoin('odps as odp', 'h.odp_id', '=', 'odp.id')
+                    ->leftJoin('pons as p', 'h.pon_id', '=', 'p.id')
+                    ->leftJoin('olts as o', 'p.olt_id', '=', 'o.id')
+                    ->select([
+                        'h.nomor_internet',
+                        'h.nama_user',
+                        DB::raw("COALESCE(o.nama_olt, '-') as olt_name"),
+                        DB::raw("COALESCE(h.nama_pon, p.nama_pon) as nama_pon"),
+                        DB::raw("COALESCE(h.nama_odp, odp.nama_odp) as nama_odp"),
+                        'odp.latitude',
+                        'odp.longitude',
+                    ])
+                    ->where('h.nomor_internet', $cand)
+                    ->orderBy('h.id', 'desc')
+                    ->first();
+                if ($rowH) {
+                    return (object) $rowH;
                 }
             }
 
-            // 3. Fallback jika user terdaftar di batchjob namun belum disinkron ke gomsn
+            // 3. Fallback jika user terdaftar di batchjob namun belum disinkron ke gomsn2
             $custOlt = $customer->olt ?? null;
             if (!$custOlt && !empty($indexOlt)) {
                 $custOlt = str_contains($indexOlt, '1/1/') ? 'Bagong' : 'Soreang';
             }
             if (!empty($custOlt)) {
-                $oltNum = (str_contains(strtolower($custOlt), 'bagong') || str_contains(strtolower($custOlt), 'babakan')) ? 2 : ((str_contains(strtolower($custOlt), 'soreang') || str_contains(strtolower($custOlt), 'bbu')) ? 3 : 1);
                 $ponName = null;
                 if (!empty($indexOlt) && preg_match('/(?:1\/[12]\/|:)(\d+):/', $indexOlt, $pm)) {
                     $portIndex = (int)$pm[1];
                     try {
-                        $ponRow = DB::table("gomsn.pon{$oltNum}")
+                        $ponRow = $dbGomsn->table('pons')
                             ->where('nama_pon', 'like', "PON {$portIndex} /%")
                             ->orWhere('nama_pon', 'like', "PON {$portIndex}%")
                             ->first();
@@ -4893,22 +4876,25 @@ class TeknikController extends Controller
         $odps = collect();
 
         try {
-            if (Schema::hasTable('gomsn.olt')) {
-                $olts = DB::table('gomsn.olt')->orderBy('olt_id', 'asc')->get();
+            $gomsnDb = DB::connection('gomsn');
+            if (Schema::connection('gomsn')->hasTable('olts') && Schema::connection('gomsn')->hasTable('odps')) {
+                $olts = $gomsnDb->table('olts')->where('is_active', true)->orderBy('id', 'asc')->get()->keyBy('id');
+                $pons = Schema::connection('gomsn')->hasTable('pons')
+                    ? $gomsnDb->table('pons')->get()->keyBy('id')
+                    : collect();
+                $userCounts = Schema::connection('gomsn')->hasTable('odp_customers')
+                    ? $gomsnDb->table('odp_customers')->select('odp_id', DB::raw('count(*) as total'))->groupBy('odp_id')->pluck('total', 'odp_id')
+                    : collect();
 
-                foreach ($olts as $olt) {
-                    $odpTable = "gomsn.odp{$olt->olt_id}";
-                    $ponTable = "gomsn.pon{$olt->olt_id}";
-                    $userTable = "gomsn.users{$olt->olt_id}";
-
-                    if (Schema::hasTable($odpTable)) {
-                        $pons = Schema::hasTable($ponTable) ? DB::table($ponTable)->get()->keyBy('id') : collect();
-                        $userCounts = Schema::hasTable($userTable) 
-                            ? DB::table($userTable)->select('odp_id', DB::raw('count(*) as total'))->groupBy('odp_id')->pluck('total', 'odp_id') 
-                            : collect();
-
-                        $odpRows = DB::table($odpTable)->get();
-                        foreach ($odpRows as $odp) {
+                $odpRows = $gomsnDb->table('odps')->get();
+                foreach ($odpRows as $odp) {
+                    $pon = $pons->get($odp->pon_id);
+                    $olt = $pon ? $olts->get($pon->olt_id) : null;
+                    $oltId = $olt->id ?? ($pon->olt_id ?? 1);
+                    $olt = $olt ?: (object) ['olt_id' => $oltId, 'nama_olt' => "OLT {$oltId}"];
+                    $olt->olt_id = $oltId;
+                    {
+                        {
                             $rawLat = $odp->latitude;
                             $rawLng = $odp->longitude;
 

@@ -699,10 +699,10 @@ class NocController extends Controller
             $olt->snmp_version = $olt->snmp_version ?? 'v2c';
             $olt->snmp_community = $olt->snmp_community ?? 'public';
 
-            // Sinkronkan kapasitas port PON dengan master topologi gomsn
+            // Sinkronkan kapasitas port PON dengan master topologi gomsn2
             $gomsnOltId = $oltService->resolveGomsnOltId($olt);
-            if ($gomsnOltId && Schema::hasTable("gomsn.pon{$gomsnOltId}")) {
-                $gPonCount = DB::table("gomsn.pon{$gomsnOltId}")->count();
+            if ($gomsnOltId && Schema::connection('gomsn')->hasTable('pons')) {
+                $gPonCount = DB::connection('gomsn')->table('pons')->where('olt_id', $gomsnOltId)->count();
                 if ($gPonCount > 0) {
                     $olt->capacity_olt = $gPonCount;
                 }
@@ -748,8 +748,12 @@ class NocController extends Controller
         $registeredPonCounts = [];
         foreach ($olts as $olt) {
             $gomsnOltId = $oltService->resolveGomsnOltId($olt);
-            if ($gomsnOltId && Schema::hasTable("gomsn.users{$gomsnOltId}")) {
-                $registeredPonCounts[$olt->kode_olt] = (int)DB::table("gomsn.users{$gomsnOltId}")->count();
+            if ($gomsnOltId && Schema::connection('gomsn')->hasTable('odp_customers') && Schema::connection('gomsn')->hasTable('odps') && Schema::connection('gomsn')->hasTable('pons')) {
+                $registeredPonCounts[$olt->kode_olt] = (int) DB::connection('gomsn')->table('odp_customers as u')
+                    ->join('odps as o', 'u.odp_id', '=', 'o.id')
+                    ->join('pons as p', 'o.pon_id', '=', 'p.id')
+                    ->where('p.olt_id', $gomsnOltId)
+                    ->count();
             } else {
                 $registeredPonCounts[$olt->kode_olt] = (int)($registeredCountsRaw[$olt->kode_olt] ?? 0);
             }

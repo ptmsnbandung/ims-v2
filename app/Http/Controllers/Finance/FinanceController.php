@@ -4409,6 +4409,7 @@ class FinanceController extends Controller
 
         // 4. Perhitungan Prorate Otomatis untuk Tagihan Bulan Berjalan
         $prorateInfo = '';
+        $autoGenInfo = '';
         $currentMonthStr = $now->format('m');
         $currentYearStr = $now->format('Y');
 
@@ -4419,6 +4420,94 @@ class FinanceController extends Controller
                 ->where('tahun_tagihan', $currentYearStr)
                 ->where('hide', '!=', '1')
                 ->first();
+
+            // Jika invoice bulan berjalan belum ada (misal terlewat saat auto-generate karena masih suspend),
+            // langsung buatkan invoice bulan berjalan otomatis saat unsuspend berhasil.
+            $autoGenInfo = '';
+            if (!$currInv) {
+                $custData = Schema::hasTable('view_batchjob')
+                    ? DB::table('view_batchjob')->where('nomor_internet', $nomorInternet)->first()
+                    : DB::table('trx_batchjob_register as reg')
+                        ->leftJoin('m_bandwith as b', 'reg.kode_bandwith', '=', 'b.kode_bandwith')
+                        ->leftJoin('m_bandwith_kategori as bk', 'b.kode_kategori_bandwith', '=', 'bk.kode_kategori_bandwith')
+                        ->where('reg.nomor_internet', $nomorInternet)
+                        ->select('reg.*', 'b.nominal_bandwith', 'b.harga_bandwith', 'bk.kode_kategori_bandwith', 'bk.alias_nama_kategori', 'bk.nama_kategori_bandwith')
+                        ->first();
+
+                if ($custData) {
+                    $kodeKat = strtoupper(trim($custData->kode_kategori_bandwith ?? ''));
+                    $aliasKat = strtoupper(trim($custData->alias_nama_kategori ?? ''));
+                    $namaKat = strtoupper(trim($custData->nama_kategori_bandwith ?? ''));
+                    $isBf = ($kodeKat === 'BF' || $aliasKat === 'BF' || str_contains($namaKat, 'BROADBAND FREE'));
+
+                    if (!$isBf) {
+                        $newKodeBilling = "INV/{$nomorInternet}/{$currentMonthStr}/{$currentYearStr}";
+                        if (!DB::table('trx_billing_layanan')->where('kode_billing_layanan', $newKodeBilling)->exists()) {
+                            $hargaBw = (float)($custData->harga_bandwith ?? $custData->nominal_bandwith ?? 0);
+                            $pot = (float)($custData->potongan ?? 0);
+                            $totalLay = max(0, $hargaBw - $pot);
+                            $nowStr = $now->toDateTimeString();
+                            $periodeStr = $now->format('M Y');
+
+                            DB::table('trx_billing_layanan')->insert([
+                                'kode_billing_layanan' => $newKodeBilling,
+                                'nomor_internet' => $nomorInternet,
+                                'kode_bandwith' => $custData->kode_bandwith ?? null,
+                                'nominal_bandwith' => $custData->nominal_bandwith ?? '0',
+                                'bulan_tagihan' => $currentMonthStr,
+                                'tahun_tagihan' => $currentYearStr,
+                                'periode_tagihan' => $periodeStr,
+                                'potongan' => (string)$pot,
+                                'desc_potongan' => $custData->potongan_note ?? '-',
+                                'ppn' => $custData->ppn_nom ?? '0.11',
+                                'tax' => $custData->ppn ?? '2',
+                                'voucher' => '-',
+                                'total_layanan' => (string)$totalLay,
+                                'notif_mail' => '0',
+                                'notif_wa' => '0',
+                                'status_bill_lay' => '13',
+                                'denda' => null,
+                                'invoice_file' => null,
+                                'payment_type' => '1',
+                                'payment_post' => '-',
+                                'payment_publish' => $nowStr,
+                                'date_create' => $nowStr,
+                                'user_create' => mb_substr($userUpdate, 0, 20),
+                                'date_update' => $nowStr,
+                                'user_update' => mb_substr($userUpdate, 0, 20),
+                                'hide' => '0',
+                                'islock' => null,
+                            ]);
+
+                            if (Schema::hasTable('trx_billing_layanan_detail')) {
+                                DB::table('trx_billing_layanan_detail')->insertOrIgnore([
+                                    'kode_billing_lay_detail' => "D-{$nomorInternet}-{$currentMonthStr}/{$currentYearStr}-T11",
+                                    'kode_billing_layanan' => $newKodeBilling,
+                                    'kode_item' => 'T11',
+                                    'komponen' => 'LAYANAN ' . ($custData->nama_kategori_bandwith ?? 'INTERNET') . ' ' . ($custData->nominal_bandwith ?? '') . ' Mbps',
+                                    'qty' => 1,
+                                    'biaya' => (string)$hargaBw,
+                                    'date_create' => $nowStr,
+                                    'user_create' => mb_substr($userUpdate, 0, 20),
+                                    'hide' => null,
+                                ]);
+                            }
+
+                            if (Schema::hasTable('trx_batchjob_register')) {
+                                DB::table('trx_batchjob_register')
+                                    ->where('nomor_internet', $nomorInternet)
+                                    ->update([
+                                        'last_month_billing' => $currentMonthStr,
+                                        'last_year_billing' => $currentYearStr,
+                                    ]);
+                            }
+
+                            $currInv = DB::table('trx_billing_layanan')->where('kode_billing_layanan', $newKodeBilling)->first();
+                            $autoGenInfo = " & Invoice {$periodeStr} ({$newKodeBilling}) otomatis diterbitkan";
+                        }
+                    }
+                }
+            }
 
             if ($currInv && (string)$currInv->status_bill_lay !== '15') {
                 $totalDays = (int)$now->daysInMonth;
@@ -4467,7 +4556,7 @@ class FinanceController extends Controller
             }
         }
 
-        return " serta Layanan Internet otomatis dibuka isolirnya (Unsuspend) dan PPPoE diaktifkan kembali.{$prorateInfo}";
+        return " serta Layanan Internet otomatis dibuka isolirnya (Unsuspend) dan PPPoE diaktifkan kembali.{$autoGenInfo}{$prorateInfo}";
     }
 
     /**

@@ -122,16 +122,16 @@
                     </div>
 
                     <div class="py-1">
-                        <!-- Export CSV -->
+                        <!-- Export Excel -->
                         <a href="{{ route('finance.billing-layanan.export', request()->query()) }}"
-                           @click="actionDropdownOpen = false"
+                           @click.prevent="actionDropdownOpen = false; window.location.href = '{{ route('finance.billing-layanan.export') }}' + (window.location.search || '');"
                            class="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600 dark:hover:text-emerald-400 transition group">
                             <div class="w-6 h-6 rounded-md bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                                 <svg class="w-3 h-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
                                 </svg>
                             </div>
-                            <span class="font-bold whitespace-nowrap text-xs">Export CSV</span>
+                            <span class="font-bold whitespace-nowrap text-xs">Export Excel</span>
                         </a>
 
                         @if(auth()->user()?->isAdmin() || auth()->user()?->isDirektur())

@@ -1367,89 +1367,132 @@ class FinanceController extends Controller
     /**
      * Export Data Invoice Bulanan to CSV
      */
-    public function exportBillingLayanan(Request $request): StreamedResponse
+    /**
+     * Export Excel Billing Layanan sesuai filter aktif
+     */
+    public function exportBillingLayanan(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse
     {
         $query = DB::table('view_billing_layanan');
 
-        if ($request->filled('bulan')) {
-            $query->where('bulan_tagihan', str_pad($request->input('bulan'), 2, '0', STR_PAD_LEFT));
+        $selectedBulan = $request->has('bulan') ? $request->input('bulan') : date('m');
+        $selectedTahun = $request->has('tahun') ? $request->input('tahun') : date('Y');
+
+        if ($selectedBulan !== '' && $selectedBulan !== null) {
+            $query->where('bulan_tagihan', str_pad($selectedBulan, 2, '0', STR_PAD_LEFT));
         }
-        if ($request->filled('tahun')) {
-            $query->where('tahun_tagihan', $request->input('tahun'));
+        if ($selectedTahun !== '' && $selectedTahun !== null) {
+            $query->where('tahun_tagihan', $selectedTahun);
         }
         if ($request->filled('layanan')) {
             $query->where('nama_kategori_bandwith', $request->input('layanan'));
         }
+        if ($request->filled('status_user')) {
+            $query->where('status_reg', $request->input('status_user'));
+        }
         if ($request->filled('status_bayar')) {
-            $query->where('status_bill_lay', $request->input('status_bayar'));
+            $statusBayar = trim((string) $request->input('status_bayar'));
+            if ($statusBayar === 'menunggu_verifikasi' || $statusBayar === 'waiting_verification') {
+                $pendingKodes = [];
+                if (Schema::hasTable('payment_confirmations')) {
+                    try {
+                        foreach (DB::table('payment_confirmations')->where('status', '!=', 'approved')->where('status', '!=', 'rejected')->pluck('kode_billing_layanan') as $k) {
+                            if (!empty($k)) {
+                                $pendingKodes[] = $k;
+                                $pendingKodes[] = str_replace('/', '-', $k);
+                                $pendingKodes[] = str_replace('-', '/', $k);
+                            }
+                        }
+                    } catch (\Throwable $e) {}
+                }
+                $pendingKodes = array_values(array_unique(array_filter($pendingKodes)));
+                $query->where(function ($q) use ($pendingKodes) {
+                    $q->where('status_bill_lay', '!=', '15');
+                    if (!empty($pendingKodes)) {
+                        $q->whereIn('kode_billing_layanan', $pendingKodes);
+                    } else {
+                        $q->where('status_bill_lay', '14');
+                    }
+                });
+            } else {
+                $query->where('status_bill_lay', $statusBayar);
+            }
         }
         if ($request->filled('wilayah')) {
             $query->where('nama_kota_pasang', $request->input('wilayah'));
+        }
+        if ($request->filled('metode_bayar')) {
+            $query->where('payment_type', $request->input('metode_bayar'));
         }
         if ($request->filled('search')) {
             $search = trim($request->input('search'));
             $query->where(function ($q) use ($search) {
                 $q->where('kode_billing_layanan', 'LIKE', "%{$search}%")
                   ->orWhere('nomor_internet', 'LIKE', "%{$search}%")
-                  ->orWhere('nama_pelanggan', 'LIKE', "%{$search}%");
+                  ->orWhere('nama_pelanggan', 'LIKE', "%{$search}%")
+                  ->orWhere('invoice_file', 'LIKE', "%{$search}%");
             });
         }
 
         $invoices = $query->orderByDesc(DB::raw("COALESCE(NULLIF(payment_paid, ''), date_update, date_create)"))->get();
-        $filename = 'rekap_billing_layanan_' . date('Ymd_His') . '.csv';
 
-        return response()->stream(function () use ($invoices) {
-            $handle = fopen('php://output', 'w');
-            // Add BOM for UTF-8 Excel support
-            fputs($handle, "\xEF\xBB\xBF");
+        $headers = [
+            'No Invoice',
+            'No Layanan / Internet',
+            'Nama Pelanggan',
+            'Kategori Layanan',
+            'Bandwidth (Mbps)',
+            'Periode',
+            'Tagihan (Rp)',
+            'Potongan (Rp)',
+            'Denda (Rp)',
+            'Total Bayar (Rp)',
+            'Jumlah Dibayar (Rp)',
+            'Status Tagihan',
+            'Metode Pembayaran',
+            'Tanggal Terbit',
+            'Tanggal Bayar',
+            'Wilayah Pasang',
+        ];
+        $widths = [24, 18, 28, 20, 15, 14, 16, 15, 14, 16, 18, 18, 22, 20, 20, 20];
 
-            // Header
-            fputcsv($handle, [
-                'No Invoice',
-                'No Layanan / Internet',
-                'Nama Pelanggan',
-                'Kategori Layanan',
-                'Bandwidth (Mbps)',
-                'Periode',
-                'Tagihan (Rp)',
-                'Potongan (Rp)',
-                'Denda (Rp)',
-                'Total Bayar (Rp)',
-                'Jumlah Dibayar (Rp)',
-                'Status Tagihan',
-                'Metode Pembayaran',
-                'Tanggal Terbit',
-                'Tanggal Bayar',
-                'Wilayah Pasang',
-            ]);
+        $periodeLabel = ($selectedBulan ?: 'Semua') . '/' . ($selectedTahun ?: 'Semua');
+        $subtitle = "Periode: {$periodeLabel} | Total Data: " . $invoices->count() . " | Dicetak: " . date('d/m/Y H:i');
 
-            foreach ($invoices as $inv) {
-                $methodStr = $inv->merchant_type ?? ($inv->desc_payment_type ?? ($inv->payment_type == 1 ? 'Midtrans' : ($inv->payment_type == 3 ? 'Cash To Collector' : 'Manual Transfer')));
-                fputcsv($handle, [
-                    $inv->kode_billing_layanan ?? '',
-                    $inv->nomor_internet ?? '',
-                    $inv->nama_pelanggan ?? '',
-                    $inv->nama_kategori_bandwith ?? '',
-                    $inv->nominal_bandwith ?? '',
-                    $inv->periode_tagihan ?? '',
-                    $inv->harga_bandwith ?? $inv->total_layanan ?? 0,
-                    $inv->potongan ?? 0,
-                    $inv->denda ?? 0,
-                    $inv->total_layanan ?? 0,
-                    $inv->amount_paid ?? 0,
-                    $inv->desc_bill_lay ?? '',
-                    $methodStr,
-                    $inv->payment_publish ?? $inv->date_create ?? '',
-                    $inv->payment_paid ?? '',
-                    $inv->nama_kota_pasang ?? '',
-                ]);
+        $filePath = \App\Services\ExcelExportService::generateXlsx(
+            'REKAP BILLING LAYANAN BULANAN',
+            $subtitle,
+            $headers,
+            $widths,
+            function (callable $writeRow) use ($invoices) {
+                foreach ($invoices as $inv) {
+                    $methodStr = $inv->merchant_type ?? ($inv->desc_payment_type ?? ($inv->payment_type == 1 ? 'Midtrans' : ($inv->payment_type == 3 ? 'Cash To Collector' : 'Manual Transfer')));
+                    $writeRow([
+                        $inv->kode_billing_layanan ?? '',
+                        $inv->nomor_internet ?? '',
+                        $inv->nama_pelanggan ?? '',
+                        $inv->nama_kategori_bandwith ?? '',
+                        $inv->nominal_bandwith ?? '',
+                        $inv->periode_tagihan ?? '',
+                        (float) ($inv->harga_bandwith ?? $inv->total_layanan ?? 0),
+                        (float) ($inv->potongan ?? 0),
+                        (float) ($inv->denda ?? 0),
+                        (float) ($inv->total_layanan ?? 0),
+                        (float) ($inv->amount_paid ?? 0),
+                        $inv->desc_bill_lay ?? '',
+                        $methodStr,
+                        $inv->payment_publish ?? $inv->date_create ?? '',
+                        $inv->payment_paid ?? '',
+                        $inv->nama_kota_pasang ?? '',
+                    ]);
+                }
             }
+        );
 
-            fclose($handle);
-        }, 200, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-        ]);
+        $filename = 'rekap_billing_layanan_' . date('Ymd_His') . '.xlsx';
+
+        return response()->download($filePath, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
     }
 
     // =========================================================================

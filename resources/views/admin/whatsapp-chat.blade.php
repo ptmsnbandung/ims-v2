@@ -30,13 +30,15 @@
     }
     @media (max-width: 1023px) {
         .wa-shell:not(.wa-fullscreen) {
+            margin-top: -1rem;
             margin-left: -1rem;
             margin-right: -1rem;
             width: calc(100% + 2rem);
-            height: calc(100vh - 120px);
+            height: calc(100vh - 96px);
             min-height: 500px;
             max-height: none;
             border-radius: 0;
+            border-top: 0;
             border-left: 0;
             border-right: 0;
         }

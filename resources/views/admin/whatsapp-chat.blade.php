@@ -904,12 +904,11 @@
          x-transition.opacity
          style="display: none; z-index: 9990;"
          class="fixed inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
-        <div @click.away="proofModalOpen = false"
-             class="wa-modal-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
-            <!-- Header Dark Navy (Matching Billing Layanan) -->
-            <div class="px-6 py-4 flex items-center justify-between text-white shrink-0" style="background: #061d28; border-bottom: 1px solid #0d2a38;">
+        <div class="wa-modal-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+            <!-- Header Hijau WhatsApp -->
+            <div class="px-6 py-4 flex items-center justify-between text-white shrink-0" style="background: linear-gradient(135deg, #075e54 0%, #128c7e 60%, #00a884 100%); border-bottom: 1px solid rgba(255,255,255,0.12);">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-cyan-400 shrink-0" style="background: rgba(6, 182, 212, 0.14); border: 1px solid rgba(6, 182, 212, 0.30);">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0" style="background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28);">
                         <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                         </svg>
@@ -917,10 +916,10 @@
                     <div class="min-w-0">
                         <h3 class="text-sm sm:text-base font-bold tracking-wide truncate"
                             x-text="'Konfirmasi Bayar: ' + (proofMetode === 'cash' ? 'Cash To Collector' : 'Manual Transfer')"></h3>
-                        <p class="text-[11px] text-slate-300">Verifikasi pelunasan tagihan invoice pelanggan</p>
+                        <p class="text-[11px] text-emerald-100">Verifikasi pelunasan tagihan invoice pelanggan</p>
                     </div>
                 </div>
-                <button type="button" @click="proofModalOpen = false" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer shrink-0 ml-3">&times;</button>
+                <button type="button" @click="proofModalOpen = false" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer shrink-0 ml-3">&times;</button>
             </div>
 
             <!-- Body -->
@@ -1309,9 +1308,7 @@ function waChatApp() {
                 if (e.key === 'Escape') {
                     if (this.lightboxOpen) {
                         this.lightboxOpen = false;
-                    } else if (this.proofModalOpen) {
-                        this.proofModalOpen = false;
-                    } else if (this.isFullscreen) {
+                    } else if (this.isFullscreen && !this.proofModalOpen) {
                         this.isFullscreen = false;
                     }
                 }

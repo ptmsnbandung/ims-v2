@@ -418,7 +418,11 @@ class WhatsAppChatController extends Controller
         $validated = $request->validate([
             'message_id'       => ['required', 'integer'],
             'kode_billing'     => ['required', 'string', 'max:100'],
+            'nominal'          => ['nullable', 'numeric', 'min:0'],
+            'metode_bayar'     => ['nullable', 'string', 'in:transfer,cash'],
             'destination_bank' => ['nullable', 'string', 'max:100'],
+            'no_kwitansi'      => ['nullable', 'string', 'max:120'],
+            'nama_kolektor'    => ['nullable', 'string', 'max:120'],
             'notes'            => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -461,9 +465,28 @@ class WhatsAppChatController extends Controller
         $proofUrl = asset('uploads/bukti_transfer/' . $destFilename);
         $adminName = Auth::user()->nama ?? Auth::user()->name ?? Auth::user()->username ?? 'Admin';
         $now = now()->toDateTimeString();
-        $bank = trim((string) ($validated['destination_bank'] ?? '')) ?: 'BCA';
-        $notes = trim((string) ($validated['notes'] ?? '')) ?: 'Pembayaran Transfer Bank Terverifikasi (via Live Chat WA)';
-        $nominal = (float) ($inv->total_layanan ?? 0);
+
+        $metodeBayar = (string) ($validated['metode_bayar'] ?? 'transfer');
+        $noKwitansi = trim((string) ($validated['no_kwitansi'] ?? ''));
+        $namaKolektor = ucwords(strtolower(trim((string) ($validated['nama_kolektor'] ?? ''))));
+
+        if ($metodeBayar === 'cash') {
+            $paymentType = '3';
+            $bank = $namaKolektor !== '' ? "CASH ({$namaKolektor})" : 'CASH';
+            $defaultNotes = 'Pembayaran Cash to Collector Terverifikasi' . ($noKwitansi !== '' ? " [Kwitansi: {$noKwitansi}]" : '');
+        } else {
+            $paymentType = '2';
+            $bank = trim((string) ($validated['destination_bank'] ?? '')) ?: 'BCA';
+            $defaultNotes = 'Pembayaran Transfer Bank Terverifikasi' . ($noKwitansi !== '' ? " [Ref: {$noKwitansi}]" : '');
+        }
+
+        $notes = trim((string) ($validated['notes'] ?? '')) ?: $defaultNotes;
+        if ($noKwitansi !== '' && !str_contains($notes, $noKwitansi)) {
+            $notes .= $metodeBayar === 'cash' ? " [Kwitansi: {$noKwitansi}]" : " [Ref: {$noKwitansi}]";
+        }
+        $nominal = isset($validated['nominal']) && $validated['nominal'] !== null
+            ? (float) $validated['nominal']
+            : (float) ($inv->total_layanan ?? 0);
 
         // 1. Langsung approve lunas di trx_billing_layanan (sama seperti confirmPayment di FinanceController)
         $trxUpdate = [
@@ -471,7 +494,7 @@ class WhatsAppChatController extends Controller
             'payment_paid'    => $now,
             'amount_paid'     => (string) $nominal,
             'merchant_type'   => $bank,
-            'payment_type'    => '2',
+            'payment_type'    => $paymentType,
             'date_update'     => $now,
             'user_update'     => $adminName,
         ];

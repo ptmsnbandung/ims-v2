@@ -751,10 +751,12 @@ function waChatApp() {
                 alert('Notifikasi diblokir oleh browser. Klik ikon gembok di samping URL Chrome lalu ubah Notifications menjadi Allow.');
                 return;
             }
-            const perm = await Notification.requestPermission();
+            const perm = Notification.permission === 'granted'
+                ? 'granted'
+                : await Notification.requestPermission();
             this.notifPermission = perm;
             if (perm === 'granted') {
-                await this.dispatchOsNotification('Notifikasi WhatsApp IMS Aktif', 'Pesan WhatsApp masuk akan muncul di notifikasi HP & Desktop Anda.', 'ims-wa-test');
+                await this.dispatchOsNotification('Notifikasi WhatsApp IMS Aktif', 'Tes notifikasi: pesan WhatsApp masuk akan muncul di kanan bawah Desktop & bar HP Anda.', 'ims-wa-test-' + Date.now());
             }
         },
 
@@ -771,21 +773,27 @@ function waChatApp() {
                 data: { url: '{{ route("admin.wa-chat.index") }}' },
             };
 
-            if ('serviceWorker' in navigator) {
-                try {
-                    const reg = await navigator.serviceWorker.ready;
-                    await reg.showNotification(title, options);
-                    return;
-                } catch (e) {}
-            }
-
+            // Desktop Chrome/Edge: new Notification() langsung memunculkan toast kanan bawah Windows
             try {
                 const notif = new Notification(title, options);
                 notif.onclick = () => {
                     window.focus();
                     notif.close();
                 };
-            } catch (e) {}
+                return;
+            } catch (e) {
+                // Android Chrome melempar Illegal constructor -> fallback ke Service Worker
+            }
+
+            if ('serviceWorker' in navigator) {
+                try {
+                    const reg = await navigator.serviceWorker.getRegistration('/sw.js')
+                        || await navigator.serviceWorker.register('/sw.js');
+                    if (reg && typeof reg.showNotification === 'function') {
+                        await reg.showNotification(title, options);
+                    }
+                } catch (e) {}
+            }
         },
 
         showBrowserNotif(inbound) {

@@ -678,6 +678,9 @@ function waChatApp() {
         },
 
         init() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            }
             this.fetchConversations().then(() => {
                 this.lastKnownUnread = this.totalUnread;
                 this.updateTabTitle();
@@ -713,7 +716,7 @@ function waChatApp() {
                 await this.refreshAll();
 
                 const inbound = payload.latest_inbound || null;
-                const isNewInbound = inbound && inbound.id && inbound.id !== this.lastNotifiedInboundId && ((payload.unread || 0) > prevUnread || this.totalUnread > prevUnread || document.hidden);
+                const isNewInbound = inbound && inbound.id && inbound.id !== this.lastNotifiedInboundId;
 
                 if (isNewInbound) {
                     this.lastNotifiedInboundId = inbound.id;
@@ -741,7 +744,7 @@ function waChatApp() {
 
         async enableBrowserNotif() {
             if (typeof Notification === 'undefined') {
-                alert('Browser Anda tidak mendukung notifikasi desktop.');
+                alert('Browser Anda tidak mendukung notifikasi.');
                 return;
             }
             if (Notification.permission === 'denied') {
@@ -751,28 +754,45 @@ function waChatApp() {
             const perm = await Notification.requestPermission();
             this.notifPermission = perm;
             if (perm === 'granted') {
-                new Notification('Notifikasi WhatsApp IMS Aktif', {
-                    body: 'Pesan WhatsApp masuk akan muncul di notifikasi Chrome Anda.',
-                    icon: '{{ asset("favicon.ico") }}',
-                });
+                await this.dispatchOsNotification('Notifikasi WhatsApp IMS Aktif', 'Pesan WhatsApp masuk akan muncul di notifikasi HP & Desktop Anda.', 'ims-wa-test');
             }
         },
 
-        showBrowserNotif(inbound) {
+        async dispatchOsNotification(title, body, tag = 'ims-wa-chat') {
             if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+
+            const options = {
+                body: body || 'Pesan baru masuk',
+                icon: '{{ asset("favicon.png") }}',
+                badge: '{{ asset("favicon.png") }}',
+                tag,
+                renotify: true,
+                vibrate: [150, 80, 150],
+                data: { url: '{{ route("admin.wa-chat.index") }}' },
+            };
+
+            if ('serviceWorker' in navigator) {
+                try {
+                    const reg = await navigator.serviceWorker.ready;
+                    await reg.showNotification(title, options);
+                    return;
+                } catch (e) {}
+            }
+
+            try {
+                const notif = new Notification(title, options);
+                notif.onclick = () => {
+                    window.focus();
+                    notif.close();
+                };
+            } catch (e) {}
+        },
+
+        showBrowserNotif(inbound) {
             const conv = this.conversations.find(c => c.wa_number === inbound.wa_number);
             const sender = (conv && conv.display_name) || inbound.contact_name || ('+' + inbound.wa_number);
-            const notif = new Notification(`WhatsApp: ${sender}`, {
-                body: inbound.body || 'Pesan baru masuk',
-                icon: '{{ asset("favicon.ico") }}',
-                tag: 'ims-wa-' + inbound.wa_number,
-                renotify: true,
-            });
-            notif.onclick = () => {
-                window.focus();
-                if (conv) this.selectConversation(conv);
-                notif.close();
-            };
+            const body = inbound.body || 'Mengirim media / pesan baru';
+            this.dispatchOsNotification(`WhatsApp • ${sender}`, body, 'ims-wa-' + inbound.wa_number);
         },
 
         updateTabTitle() {

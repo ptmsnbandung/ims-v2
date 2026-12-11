@@ -329,6 +329,42 @@
         color: #f8fafc;
     }
 
+    .wa-emoji-popover {
+        position: absolute;
+        bottom: calc(100% + 10px);
+        left: 0;
+        width: min(310px, calc(100vw - 32px));
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 16px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+        z-index: 40;
+        overflow: hidden;
+    }
+    .dark .wa-emoji-popover {
+        background: #202c33;
+        border-color: #334155;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    .wa-emoji-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        font-size: 19px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.1s ease, background-color 0.12s ease;
+    }
+    .wa-emoji-btn:hover {
+        background: #f1f5f9;
+        transform: scale(1.16);
+    }
+    .dark .wa-emoji-btn:hover {
+        background: #2a3942;
+    }
+
     .wa-attach-btn {
         color: #64748b;
         transition: color 0.14s ease, background-color 0.14s ease;
@@ -749,7 +785,47 @@
                                    accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip"
                                    class="hidden">
 
-                            <div class="wa-composer-pill flex-1 flex items-center pl-2 pr-3 py-1">
+                            <div class="wa-composer-pill relative flex-1 flex items-center pl-1.5 pr-3 py-1" @click.away="emojiOpen = false">
+                                <!-- Emoji Picker Popover -->
+                                <div x-show="emojiOpen"
+                                     x-transition:enter="transition ease-out duration-150"
+                                     x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+                                     x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                                     x-transition:leave="transition ease-in duration-100"
+                                     x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                                     x-transition:leave-end="opacity-0 translate-y-2 scale-95"
+                                     style="display: none;"
+                                     class="wa-emoji-popover">
+                                    <div class="flex items-center gap-1 px-2.5 py-2 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900/40">
+                                        <template x-for="cat in emojiCategories" :key="cat.key">
+                                            <button type="button"
+                                                    @click="emojiTab = cat.key"
+                                                    :class="emojiTab === cat.key ? 'wa-pill-active' : 'wa-pill'"
+                                                    class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer"
+                                                    x-text="cat.label"></button>
+                                        </template>
+                                    </div>
+                                    <div class="wa-scroll p-2.5 grid grid-cols-7 gap-1 max-h-48 overflow-y-auto">
+                                        <template x-for="em in activeEmojis" :key="em">
+                                            <button type="button"
+                                                    @click="insertEmoji(em)"
+                                                    class="wa-emoji-btn cursor-pointer"
+                                                    x-text="em"></button>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- Emoji Button -->
+                                <button type="button"
+                                        @click="emojiOpen = !emojiOpen"
+                                        title="Pilih Emoji"
+                                        class="wa-attach-btn w-9 h-9 rounded-full flex items-center justify-center cursor-pointer shrink-0">
+                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z" />
+                                    </svg>
+                                </button>
+
+                                <!-- Attachment Button -->
                                 <button type="button"
                                         @click="$refs.fileInput.click()"
                                         title="Lampirkan Foto atau File"
@@ -792,6 +868,14 @@ function waChatApp() {
         replyText: '',
         selectedFile: null,
         selectedFilePreview: null,
+        emojiOpen: false,
+        emojiTab: 'sering',
+        emojiCategories: [
+            { key: 'sering', label: 'Sering', items: ['😊','🙏','👍','✅','👋','😄','😁','😅','😂','🥰','🤝','👌','💪','🔥','❤️','✨','🎉','⚡','📶','🔧','📄'] },
+            { key: 'ekspresi', label: 'Wajah', items: ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','😉','😌','😍','🥰','😘','😋','😎','🤩','🥳','😏','😔','😟','😢','😭','😤','🤔','🫡','🤗'] },
+            { key: 'gestur', label: 'Gestur', items: ['👍','👎','👌','✌️','🤞','🤟','🤘','🤙','👏','🙌','👐','🤲','🤝','🙏','💪','👋','✋','🖐️','☝️','👆','👇','👈','👉'] },
+            { key: 'simbol', label: 'Simbol', items: ['✅','❌','⚠️','ℹ️','📌','📍','⏰','📅','📞','💬','📧','💳','🧾','💰','📡','📶','💻','📱','🔧','🛠️','🚀','⭐','💯','❤️','💚','💙'] },
+        ],
         sending: false,
         sendError: '',
         pollTimer: null,
@@ -818,6 +902,26 @@ function waChatApp() {
                 return this.conversations.filter(c => (c.unread_count || 0) > 0);
             }
             return this.conversations;
+        },
+
+        get activeEmojis() {
+            const found = this.emojiCategories.find(c => c.key === this.emojiTab);
+            return found ? found.items : [];
+        },
+
+        insertEmoji(em) {
+            const el = this.$refs.replyInput;
+            if (el && typeof el.selectionStart === 'number') {
+                const start = el.selectionStart;
+                const end = el.selectionEnd;
+                this.replyText = this.replyText.slice(0, start) + em + this.replyText.slice(end);
+                this.$nextTick(() => {
+                    el.focus();
+                    el.setSelectionRange(start + em.length, start + em.length);
+                });
+            } else {
+                this.replyText += em;
+            }
         },
 
         init() {

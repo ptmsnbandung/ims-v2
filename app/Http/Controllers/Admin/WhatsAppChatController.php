@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
@@ -211,51 +212,84 @@ class WhatsAppChatController extends Controller
         $cleanExpr = "REPLACE(REPLACE(REPLACE(REPLACE(TRIM(nomor_hp), '-', ''), ' ', ''), '+', ''), '.', '')";
         $map = [];
 
-        if (Schema::hasTable('view_batchjob') && Schema::hasColumn('view_batchjob', 'nomor_hp')) {
-            $customers = DB::table('view_batchjob')
-                ->where(function ($q) use ($cores, $cleanExpr) {
-                    foreach ($cores as $core) {
-                        $q->orWhereRaw("{$cleanExpr} LIKE ?", ['%' . $core . '%']);
-                    }
-                })
-                ->select('nomor_internet', 'nama_pelanggan', 'nomor_hp', 'nama_kategori_bandwith')
-                ->get();
+        try {
+            if (Schema::hasTable('view_batchjob') && Schema::hasColumn('view_batchjob', 'nomor_hp')) {
+                $vbCols = Schema::getColumnListing('view_batchjob');
+                $nameCol = in_array('nama_pelanggan', $vbCols) ? 'nama_pelanggan'
+                    : (in_array('nama_p', $vbCols) ? 'nama_p' : (in_array('nama', $vbCols) ? 'nama' : null));
 
-            foreach ($customers as $c) {
-                $digits = preg_replace('/[^0-9]/', '', (string) ($c->nomor_hp ?? ''));
-                foreach ($cores as $waClean => $core) {
-                    if (!isset($map[$waClean]) && str_contains($digits, $core)) {
-                        $map[$waClean] = $c;
+                if ($nameCol) {
+                    $select = ['nomor_hp', "{$nameCol} as nama_pelanggan"];
+                    if (in_array('nomor_internet', $vbCols)) {
+                        $select[] = 'nomor_internet';
+                    }
+                    if (in_array('nama_kategori_bandwith', $vbCols)) {
+                        $select[] = 'nama_kategori_bandwith';
+                    }
+
+                    $customers = DB::table('view_batchjob')
+                        ->where(function ($q) use ($cores, $cleanExpr) {
+                            foreach ($cores as $core) {
+                                $q->orWhereRaw("{$cleanExpr} LIKE ?", ['%' . $core . '%']);
+                            }
+                        })
+                        ->select($select)
+                        ->get();
+
+                    foreach ($customers as $c) {
+                        $digits = preg_replace('/[^0-9]/', '', (string) ($c->nomor_hp ?? ''));
+                        foreach ($cores as $waClean => $core) {
+                            if (!isset($map[$waClean]) && str_contains($digits, $core)) {
+                                $map[$waClean] = (object) [
+                                    'nomor_internet'         => $c->nomor_internet ?? null,
+                                    'nama_pelanggan'         => $c->nama_pelanggan ?? null,
+                                    'nomor_hp'               => $c->nomor_hp ?? null,
+                                    'nama_kategori_bandwith' => $c->nama_kategori_bandwith ?? null,
+                                ];
+                            }
+                        }
                     }
                 }
             }
+        } catch (\Throwable $e) {
+            Log::warning('WhatsAppChatController view_batchjob match error: ' . $e->getMessage());
         }
 
         // Fallback ke m_pelanggan untuk nomor yang belum ketemu di view_batchjob
         $unmatched = array_diff_key($cores, $map);
-        if (!empty($unmatched) && Schema::hasTable('m_pelanggan') && Schema::hasColumn('m_pelanggan', 'nomor_hp')) {
-            $mpRows = DB::table('m_pelanggan')
-                ->where(function ($q) use ($unmatched, $cleanExpr) {
-                    foreach ($unmatched as $core) {
-                        $q->orWhereRaw("{$cleanExpr} LIKE ?", ['%' . $core . '%']);
-                    }
-                })
-                ->select('nama_pelanggan', 'nomor_hp')
-                ->get();
+        try {
+            if (!empty($unmatched) && Schema::hasTable('m_pelanggan') && Schema::hasColumn('m_pelanggan', 'nomor_hp')) {
+                $mpCols = Schema::getColumnListing('m_pelanggan');
+                $mpNameCol = in_array('nama_pelanggan', $mpCols) ? 'nama_pelanggan'
+                    : (in_array('nama_p', $mpCols) ? 'nama_p' : (in_array('nama', $mpCols) ? 'nama' : null));
 
-            foreach ($mpRows as $mp) {
-                $digits = preg_replace('/[^0-9]/', '', (string) ($mp->nomor_hp ?? ''));
-                foreach ($unmatched as $waClean => $core) {
-                    if (!isset($map[$waClean]) && str_contains($digits, $core)) {
-                        $map[$waClean] = (object) [
-                            'nomor_internet'         => null,
-                            'nama_pelanggan'         => $mp->nama_pelanggan,
-                            'nomor_hp'               => $mp->nomor_hp,
-                            'nama_kategori_bandwith' => null,
-                        ];
+                if ($mpNameCol) {
+                    $mpRows = DB::table('m_pelanggan')
+                        ->where(function ($q) use ($unmatched, $cleanExpr) {
+                            foreach ($unmatched as $core) {
+                                $q->orWhereRaw("{$cleanExpr} LIKE ?", ['%' . $core . '%']);
+                            }
+                        })
+                        ->select(['nomor_hp', "{$mpNameCol} as nama_pelanggan"])
+                        ->get();
+
+                    foreach ($mpRows as $mp) {
+                        $digits = preg_replace('/[^0-9]/', '', (string) ($mp->nomor_hp ?? ''));
+                        foreach ($unmatched as $waClean => $core) {
+                            if (!isset($map[$waClean]) && str_contains($digits, $core)) {
+                                $map[$waClean] = (object) [
+                                    'nomor_internet'         => null,
+                                    'nama_pelanggan'         => $mp->nama_pelanggan,
+                                    'nomor_hp'               => $mp->nomor_hp,
+                                    'nama_kategori_bandwith' => null,
+                                ];
+                            }
+                        }
                     }
                 }
             }
+        } catch (\Throwable $e) {
+            Log::warning('WhatsAppChatController m_pelanggan match error: ' . $e->getMessage());
         }
 
         return $map;

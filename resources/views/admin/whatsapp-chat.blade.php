@@ -14,14 +14,39 @@
         border-radius: 16px;
         box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
         overflow: hidden;
+        transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .wa-shell.wa-fullscreen {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 60 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        max-height: 100vh !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        border: 0 !important;
     }
     @media (max-width: 1023px) {
-        .wa-shell {
-            height: calc(100vh - 150px);
-            min-height: 480px;
+        .wa-shell:not(.wa-fullscreen) {
+            margin-left: -1rem;
+            margin-right: -1rem;
+            width: calc(100% + 2rem);
+            height: calc(100vh - 120px);
+            min-height: 500px;
             max-height: none;
-            border-radius: 14px;
+            border-radius: 0;
+            border-left: 0;
+            border-right: 0;
         }
+    }
+    @keyframes waThreadEnter {
+        from { opacity: 0; transform: translateX(14px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+    .wa-thread-enter {
+        animation: waThreadEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .dark .wa-shell {
         background: #111b21;
@@ -344,7 +369,7 @@
     @endif
 
     <!-- Main 2-Pane WhatsApp Business Inbox -->
-    <div class="wa-shell grid grid-cols-1 lg:grid-cols-12">
+    <div :class="isFullscreen ? 'wa-shell wa-fullscreen grid grid-cols-1 lg:grid-cols-12' : 'wa-shell grid grid-cols-1 lg:grid-cols-12'">
 
         <!-- Left Pane: Conversations -->
         <div :class="activeConv ? 'hidden lg:flex' : 'flex'"
@@ -500,7 +525,7 @@
 
             <!-- Active Conversation -->
             <template x-if="activeConv">
-                <div class="flex flex-col h-full min-h-0">
+                <div class="wa-thread-enter flex flex-col h-full min-h-0" :key="activeConv.wa_number">
                     <!-- Chat Header -->
                     <div class="wa-chat-header px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -535,18 +560,43 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0">
                             <span :class="activeConv.window_open ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'"
                                   class="px-2 sm:px-3 py-1 rounded-full border text-[10px] sm:text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
                                 <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="activeConv.window_open ? 'bg-emerald-500' : 'bg-amber-500'"></span>
                                 <span class="hidden sm:inline" x-text="activeConv.window_open ? ('Sesi 24j • s/d ' + activeConv.window_expires) : 'Di luar sesi 24j'"></span>
                                 <span class="sm:hidden" x-text="activeConv.window_open ? '24j' : 'Expired'"></span>
                             </span>
+
+                            <!-- Fullscreen / Expand Toggle -->
+                            <button type="button"
+                                    @click="toggleFullscreen()"
+                                    :title="isFullscreen ? 'Keluar Full Screen (Esc)' : 'Perbesar Full Screen'"
+                                    class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer shrink-0">
+                                <template x-if="!isFullscreen">
+                                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+                                    </svg>
+                                </template>
+                                <template x-if="isFullscreen">
+                                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9 3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5 5.25 5.25" />
+                                    </svg>
+                                </template>
+                            </button>
                         </div>
                     </div>
 
                     <!-- Message Thread -->
                     <div x-ref="chatScroll" class="wa-scroll flex-1 overflow-y-auto px-5 sm:px-10 py-5">
+                        <template x-if="loadingMessages && messages.length === 0">
+                            <div class="h-full flex items-center justify-center">
+                                <span class="wa-date-pill px-3.5 py-1.5 rounded-full text-[11px] font-medium inline-flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                                    <span>Memuat percakapan...</span>
+                                </span>
+                            </div>
+                        </template>
                         <template x-for="(msg, idx) in messages" :key="msg.id">
                             <div>
                                 <!-- Date Divider -->
@@ -668,6 +718,8 @@ function waChatApp() {
         liveConnected: false,
         lastKnownUnread: 0,
         lastNotifiedInboundId: 0,
+        isFullscreen: false,
+        loadingMessages: false,
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
         quickReplies: [
             'Halo, ada yang bisa dibantu?',
@@ -706,6 +758,19 @@ function waChatApp() {
 
             window.addEventListener('beforeunload', () => {
                 if (this.eventSource) this.eventSource.close();
+            });
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && this.isFullscreen) {
+                    this.isFullscreen = false;
+                }
+            });
+        },
+
+        toggleFullscreen() {
+            this.isFullscreen = !this.isFullscreen;
+            this.$nextTick(() => {
+                const el = this.$refs.chatScroll;
+                if (el) el.scrollTop = el.scrollHeight;
             });
         },
 
@@ -850,10 +915,19 @@ function waChatApp() {
         },
 
         async selectConversation(conv) {
+            const isSame = this.activeConv && this.activeConv.wa_number === conv.wa_number;
             this.activeConv = conv;
             this.sendError = '';
-            await this.fetchMessages(conv.wa_number, true);
-            conv.unread_count = 0;
+            if (!isSame) {
+                this.messages = [];
+                this.loadingMessages = true;
+            }
+            try {
+                await this.fetchMessages(conv.wa_number, true);
+                conv.unread_count = 0;
+            } finally {
+                this.loadingMessages = false;
+            }
         },
 
         async fetchMessages(waNumber, scrollBottom = true) {

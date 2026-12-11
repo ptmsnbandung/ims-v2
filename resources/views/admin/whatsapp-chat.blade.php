@@ -379,21 +379,40 @@
                     </div>
                 </div>
 
-                <!-- Chrome Desktop Notification Toggle -->
-                <button type="button"
-                        @click="enableBrowserNotif()"
-                        :title="notifPermission === 'granted' ? 'Notifikasi Chrome Aktif' : (notifPermission === 'denied' ? 'Notifikasi diblokir di pengaturan Chrome' : 'Klik untuk aktifkan notifikasi Chrome')"
-                        class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
-                        :style="notifPermission === 'granted'
-                            ? 'background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4);'
-                            : (notifPermission === 'denied'
-                                ? 'background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(251,113,133,0.4);'
-                                : 'background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.28);')">
-                    <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-                    </svg>
-                    <span x-text="notifPermission === 'granted' ? 'Notif On' : (notifPermission === 'denied' ? 'Diblokir' : 'Aktifkan Notif')"></span>
-                </button>
+                <!-- Actions: Notification + Fullscreen -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button"
+                            @click="enableBrowserNotif()"
+                            :title="notifPermission === 'granted' ? 'Notifikasi Chrome Aktif (klik untuk tes)' : (notifPermission === 'denied' ? 'Notifikasi diblokir di pengaturan Chrome' : 'Klik untuk aktifkan notifikasi Chrome')"
+                            class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                            :style="notifPermission === 'granted'
+                                ? 'background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4);'
+                                : (notifPermission === 'denied'
+                                    ? 'background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(251,113,133,0.4);'
+                                    : 'background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.28);')">
+                        <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+                        </svg>
+                        <span x-text="notifPermission === 'granted' ? 'Notif On' : (notifPermission === 'denied' ? 'Diblokir' : 'Aktifkan Notif')"></span>
+                    </button>
+
+                    <button type="button"
+                            @click="toggleFullscreen()"
+                            :title="isFullscreen ? 'Keluar Full Screen (Esc)' : 'Perbesar Full Screen'"
+                            class="p-1.5 rounded-lg transition cursor-pointer shrink-0"
+                            style="background: rgba(255,255,255,0.12); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.22);">
+                        <template x-if="!isFullscreen">
+                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+                            </svg>
+                        </template>
+                        <template x-if="isFullscreen">
+                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9 3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5 5.25 5.25" />
+                            </svg>
+                        </template>
+                    </button>
+                </div>
             </div>
 
             <!-- Search & Filters -->

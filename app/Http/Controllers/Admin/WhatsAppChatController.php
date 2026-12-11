@@ -566,9 +566,45 @@ class WhatsAppChatController extends Controller
             DB::table('payment_confirmations')->insert($insertData);
         }
 
+        // 4. Kirim pesan otomatis ke WhatsApp pelanggan bahwa pembayaran sudah terverifikasi LUNAS
+        $waSent = false;
+        if (!empty($msg->wa_number) && $this->metaWaService->isConfigured()) {
+            $custName = $inv->nama_pelanggan ?: ($msg->contact_name ?: 'Pelanggan');
+            $periodeLabel = $inv->periode_tagihan ?: (($inv->bulan_tagihan ?? '') . '/' . ($inv->tahun_tagihan ?? ''));
+            $nominalFmt = 'Rp ' . number_format($nominal, 0, ',', '.');
+            $autoText = "Halo *{$custName}*,\n\n"
+                . "Terima kasih! Pembayaran tagihan internet Anda telah kami terima dan *terverifikasi LUNAS* ✅\n\n"
+                . "• No. Invoice: *{$kodeBilling}*\n"
+                . "• Periode: *{$periodeLabel}*\n"
+                . "• Nominal: *{$nominalFmt}*\n"
+                . "• Metode: *{$bank}*\n\n"
+                . "Terima kasih telah menggunakan layanan *PT Media Solusi Network*.";
+
+            $waRes = $this->metaWaService->sendTextMessage($msg->wa_number, $autoText);
+            if (!empty($waRes['success'])) {
+                $waSent = true;
+                DB::table('tb_wa_messages')->insert([
+                    'wa_number'       => $this->metaWaService->formatPhone($msg->wa_number),
+                    'direction'       => 'outbound',
+                    'message_type'    => 'text',
+                    'body'            => $autoText,
+                    'meta_message_id' => $waRes['message_id'] ?? null,
+                    'status'          => 'sent',
+                    'is_read'         => 1,
+                    'sent_by'         => $adminName,
+                    'message_at'      => now(),
+                    'created_at'      => now(),
+                    'updated_at'      => now(),
+                ]);
+            }
+        }
+
         return response()->json([
             'success' => true,
-            'message' => "Bukti transfer berhasil disimpan & {$kodeBilling} langsung berstatus LUNAS (Approved)!",
+            'wa_sent' => $waSent,
+            'message' => $waSent
+                ? "Bukti disimpan, {$kodeBilling} LUNAS (Approved), & pesan konfirmasi otomatis terkirim ke WhatsApp pelanggan!"
+                : "Bukti disimpan & {$kodeBilling} LUNAS (Approved)! (Pesan WA otomatis tidak terkirim — cek sesi 24j / kredensial Meta)",
         ]);
     }
 

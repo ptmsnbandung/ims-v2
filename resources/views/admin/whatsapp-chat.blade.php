@@ -1453,7 +1453,11 @@ function waChatApp() {
                     this.proofFeedback = data.message || 'Gagal menghubungkan bukti ke Billing Layanan.';
                 } else {
                     this.proofFeedbackError = false;
-                    this.proofFeedback = data.message || 'Berhasil disimpan ke Billing Layanan!';
+                    this.proofFeedback = data.message || 'Berhasil disimpan & di-approve!';
+                    if (this.activeConv) {
+                        await this.fetchMessages(this.activeConv.wa_number, true);
+                        await this.fetchConversations();
+                    }
                     setTimeout(() => { this.proofModalOpen = false; }, 1400);
                 }
             } catch (e) {

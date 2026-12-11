@@ -119,15 +119,19 @@ class WhatsAppChatController extends Controller
             ->orderBy('id')
             ->limit(300)
             ->get()
-            ->map(fn ($m) => [
-                'id'           => $m->id,
-                'direction'    => $m->direction,
-                'message_type' => $m->message_type,
-                'body'         => $m->body,
-                'status'       => $m->status,
-                'sent_by'      => $m->sent_by,
-                'time'         => $m->message_at ? Carbon::parse($m->message_at)->format('d M Y H:i') : '',
-            ]);
+            ->map(function ($m) {
+                $dt = $m->message_at ? Carbon::parse($m->message_at) : null;
+                return [
+                    'id'           => $m->id,
+                    'direction'    => $m->direction,
+                    'message_type' => $m->message_type,
+                    'body'         => $m->body,
+                    'status'       => $m->status,
+                    'sent_by'      => $m->sent_by,
+                    'time'         => $dt ? $dt->format('H:i') : '',
+                    'date_label'   => $dt ? $dt->translatedFormat('d M Y') : '',
+                ];
+            });
 
         return response()->json(['messages' => $messages]);
     }

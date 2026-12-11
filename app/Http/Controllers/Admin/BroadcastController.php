@@ -1780,7 +1780,7 @@ class BroadcastController extends Controller
                             };
 
                             $msgTime = !empty($msg['timestamp'])
-                                ? Carbon::createFromTimestamp((int) $msg['timestamp'])
+                                ? Carbon::createFromTimestamp((int) $msg['timestamp'], config('app.timezone', 'Asia/Jakarta'))
                                 : now();
 
                             DB::table('tb_wa_messages')->insertOrIgnore([

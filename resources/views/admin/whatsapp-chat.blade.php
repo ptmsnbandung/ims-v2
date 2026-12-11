@@ -610,7 +610,7 @@
                                             </template>
                                         </span>
                                     </template>
-                                    <span class="truncate" x-text="conv.last_message"></span>
+                                    <span class="truncate" x-text="(conv.last_message || '').replace(/[*_~`]/g, '')"></span>
                                 </p>
                                 <template x-if="conv.unread_count > 0">
                                     <span class="wa-unread-badge px-1.5 min-w-[20px] h-[20px] rounded-full text-[10px] font-bold inline-flex items-center justify-center shrink-0" x-text="conv.unread_count"></span>
@@ -619,6 +619,12 @@
                         </div>
                     </button>
                 </template>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="shrink-0 px-4 py-2.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-[#182229] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>&copy; {{ date('Y') }} Media Solusi Network</span>
+                <span class="font-mono text-[10px] text-slate-400 dark:text-slate-500">IMS-v2 &middot; WA Cloud</span>
             </div>
         </div>
 

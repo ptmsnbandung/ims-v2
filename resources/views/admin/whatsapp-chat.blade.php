@@ -921,17 +921,17 @@
                     </select>
                 </div>
 
-                <!-- Bank Tujuan & Catatan -->
+                <!-- Rekening Bank Tujuan & Catatan -->
                 <div class="grid grid-cols-2 gap-2.5">
                     <div class="space-y-1">
-                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Bank Tujuan</label>
+                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Rekening Bank Tujuan</label>
                         <select x-model="proofBank" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
-                            <option value="">-- Opsional --</option>
-                            <option value="BCA">BCA</option>
-                            <option value="BRI">BRI</option>
-                            <option value="Mandiri">Mandiri</option>
-                            <option value="BNI">BNI</option>
-                            <option value="QRIS">QRIS</option>
+                            <option value="BCA">BCA (PT Medianet)</option>
+                            <option value="Mandiri">Bank Mandiri</option>
+                            <option value="BRI">Bank BRI</option>
+                            <option value="BNI">Bank BNI</option>
+                            <option value="BSI">Bank Syariah Indonesia (BSI)</option>
+                            <option value="Permata">Bank Permata</option>
                         </select>
                     </div>
                     <div class="space-y-1">
@@ -1090,7 +1090,7 @@ function waChatApp() {
             this.proofInvoices = [];
             this.proofSelectedKode = '';
             this.proofInvoiceSearch = '';
-            this.proofBank = '';
+            this.proofBank = 'BCA';
             this.proofNotes = msg.body || '';
             this.proofFeedback = '';
             this.proofFeedbackError = false;

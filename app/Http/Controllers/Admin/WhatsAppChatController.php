@@ -43,7 +43,8 @@ class WhatsAppChatController extends Controller
             ->leftJoin(
                 DB::raw("(SELECT wa_number,
                     SUM(CASE WHEN direction = 'inbound' AND is_read = 0 THEN 1 ELSE 0 END) as unread_count,
-                    MAX(CASE WHEN direction = 'inbound' THEN message_at ELSE NULL END) as last_inbound_at
+                    MAX(CASE WHEN direction = 'inbound' THEN message_at ELSE NULL END) as last_inbound_at,
+                    MAX(NULLIF(contact_name, '')) as saved_contact_name
                     FROM tb_wa_messages GROUP BY wa_number) as agg"),
                 'm.wa_number',
                 '=',
@@ -57,7 +58,8 @@ class WhatsAppChatController extends Controller
                 'm.status as last_status',
                 'm.message_at as last_message_at',
                 'agg.unread_count',
-                'agg.last_inbound_at'
+                'agg.last_inbound_at',
+                'agg.saved_contact_name'
             )
             ->orderByDesc('m.message_at')
             ->orderByDesc('m.id')
@@ -70,11 +72,12 @@ class WhatsAppChatController extends Controller
             $cust = $customerMap[$row->wa_number] ?? null;
             $lastInbound = $row->last_inbound_at ? Carbon::parse($row->last_inbound_at) : null;
             $windowOpen = $lastInbound ? $lastInbound->gt(now()->subHours(24)) : false;
+            $waProfileName = $row->contact_name ?: $row->saved_contact_name;
 
             return [
                 'wa_number'       => $row->wa_number,
-                'display_name'    => $cust->nama_pelanggan ?? $row->contact_name ?: ('+' . $row->wa_number),
-                'contact_name'    => $row->contact_name,
+                'display_name'    => $cust->nama_pelanggan ?? $waProfileName ?: ('+' . $row->wa_number),
+                'contact_name'    => $waProfileName,
                 'nomor_internet'  => $cust->nomor_internet ?? null,
                 'paket'           => $cust->nama_kategori_bandwith ?? null,
                 'last_message'    => (string) ($row->last_message ?? ''),
@@ -183,37 +186,75 @@ class WhatsAppChatController extends Controller
 
     protected function matchCustomersByPhone(array $waNumbers): array
     {
-        if (empty($waNumbers) || !Schema::hasTable('view_batchjob')) {
+        if (empty($waNumbers)) {
             return [];
         }
 
-        $variants = [];
+        $cores = [];
         foreach ($waNumbers as $wa) {
             $clean = preg_replace('/[^0-9]/', '', (string) $wa);
             if ($clean === '') {
                 continue;
             }
-            $variants[$clean] = $clean;
-            if (str_starts_with($clean, '62')) {
-                $local = '0' . substr($clean, 2);
-                $variants[$local] = $clean;
+            $core = str_starts_with($clean, '62')
+                ? substr($clean, 2)
+                : (str_starts_with($clean, '0') ? substr($clean, 1) : $clean);
+            if (strlen($core) >= 8) {
+                $cores[$clean] = $core;
             }
         }
 
-        if (empty($variants)) {
+        if (empty($cores)) {
             return [];
         }
 
-        $customers = DB::table('view_batchjob')
-            ->whereIn('nomor_hp', array_keys($variants))
-            ->select('nomor_internet', 'nama_pelanggan', 'nomor_hp', 'nama_kategori_bandwith')
-            ->get();
-
+        $cleanExpr = "REPLACE(REPLACE(REPLACE(REPLACE(TRIM(nomor_hp), '-', ''), ' ', ''), '+', ''), '.', '')";
         $map = [];
-        foreach ($customers as $c) {
-            $norm = $this->metaWaService->formatPhone($c->nomor_hp ?? '');
-            if ($norm !== '' && !isset($map[$norm])) {
-                $map[$norm] = $c;
+
+        if (Schema::hasTable('view_batchjob') && Schema::hasColumn('view_batchjob', 'nomor_hp')) {
+            $customers = DB::table('view_batchjob')
+                ->where(function ($q) use ($cores, $cleanExpr) {
+                    foreach ($cores as $core) {
+                        $q->orWhereRaw("{$cleanExpr} LIKE ?", ['%' . $core . '%']);
+                    }
+                })
+                ->select('nomor_internet', 'nama_pelanggan', 'nomor_hp', 'nama_kategori_bandwith')
+                ->get();
+
+            foreach ($customers as $c) {
+                $digits = preg_replace('/[^0-9]/', '', (string) ($c->nomor_hp ?? ''));
+                foreach ($cores as $waClean => $core) {
+                    if (!isset($map[$waClean]) && str_contains($digits, $core)) {
+                        $map[$waClean] = $c;
+                    }
+                }
+            }
+        }
+
+        // Fallback ke m_pelanggan untuk nomor yang belum ketemu di view_batchjob
+        $unmatched = array_diff_key($cores, $map);
+        if (!empty($unmatched) && Schema::hasTable('m_pelanggan') && Schema::hasColumn('m_pelanggan', 'nomor_hp')) {
+            $mpRows = DB::table('m_pelanggan')
+                ->where(function ($q) use ($unmatched, $cleanExpr) {
+                    foreach ($unmatched as $core) {
+                        $q->orWhereRaw("{$cleanExpr} LIKE ?", ['%' . $core . '%']);
+                    }
+                })
+                ->select('nama_pelanggan', 'nomor_hp')
+                ->get();
+
+            foreach ($mpRows as $mp) {
+                $digits = preg_replace('/[^0-9]/', '', (string) ($mp->nomor_hp ?? ''));
+                foreach ($unmatched as $waClean => $core) {
+                    if (!isset($map[$waClean]) && str_contains($digits, $core)) {
+                        $map[$waClean] = (object) [
+                            'nomor_internet'         => null,
+                            'nama_pelanggan'         => $mp->nama_pelanggan,
+                            'nomor_hp'               => $mp->nomor_hp,
+                            'nama_kategori_bandwith' => null,
+                        ];
+                    }
+                }
             }
         }
 

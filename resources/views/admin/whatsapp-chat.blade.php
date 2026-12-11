@@ -113,7 +113,9 @@
     .wa-conv-item {
         border-left: 3px solid transparent;
         transition: background-color 0.14s ease;
+        outline: none;
     }
+    .wa-conv-item:focus { outline: none; }
     .wa-conv-item:hover { background: #f8fafc; }
     .wa-conv-active {
         background: #ecfdf5 !important;

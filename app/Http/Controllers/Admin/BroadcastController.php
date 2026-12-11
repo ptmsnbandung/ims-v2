@@ -1721,12 +1721,13 @@ class BroadcastController extends Controller
                     
                     // Handle Message Statuses (sent, delivered, read, failed)
                     if (!empty($value['statuses'])) {
+                        $statusRank = ['sent' => 1, 'delivered' => 2, 'read' => 3, 'failed' => 4];
                         foreach ($value['statuses'] as $st) {
                             $msgId = $st['id'] ?? null;
                             $status = $st['status'] ?? null; // delivered, read, failed, sent
                             
                             if ($msgId && $status) {
-                                if (Schema::hasTable('tb_broadcast_wa_log')) {
+                                if (Schema::hasTable('tb_broadcast_wa_log') && Schema::hasColumn('tb_broadcast_wa_log', 'meta_message_id')) {
                                     DB::table('tb_broadcast_wa_log')
                                         ->where('meta_message_id', $msgId)
                                         ->update([
@@ -1735,12 +1736,19 @@ class BroadcastController extends Controller
                                         ]);
                                 }
                                 if (Schema::hasTable('tb_wa_messages')) {
-                                    DB::table('tb_wa_messages')
+                                    $current = DB::table('tb_wa_messages')
                                         ->where('meta_message_id', $msgId)
-                                        ->update([
-                                            'status'     => $status,
-                                            'updated_at' => now(),
-                                        ]);
+                                        ->value('status');
+                                    $currRank = $statusRank[$current] ?? 0;
+                                    $newRank = $statusRank[$status] ?? 0;
+                                    if ($newRank >= $currRank) {
+                                        DB::table('tb_wa_messages')
+                                            ->where('meta_message_id', $msgId)
+                                            ->update([
+                                                'status'     => $status,
+                                                'updated_at' => now(),
+                                            ]);
+                                    }
                                 }
                             }
                         }

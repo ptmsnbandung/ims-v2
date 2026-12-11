@@ -6,8 +6,9 @@
 @section('content')
 <style>
     .wa-shell {
-        height: calc(100vh - 132px);
-        min-height: 600px;
+        height: calc(100vh - 185px);
+        min-height: 460px;
+        max-height: 620px;
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 18px;

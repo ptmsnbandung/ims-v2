@@ -802,7 +802,7 @@
                                    accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip"
                                    class="hidden">
 
-                            <div class="wa-composer-pill relative flex-1 flex items-center pl-1.5 pr-3 py-1" @click.away="emojiOpen = false">
+                            <div class="wa-composer-pill relative flex-1 flex items-center gap-1" style="padding: 4px 8px;" @click.away="emojiOpen = false">
                                 <!-- Emoji Picker Popover -->
                                 <div x-show="emojiOpen"
                                      x-transition:enter="transition ease-out duration-150"
@@ -832,31 +832,33 @@
                                     </div>
                                 </div>
 
-                                <!-- Emoji Button -->
+                                <!-- Emoji Button (Left) -->
                                 <button type="button"
                                         @click="emojiOpen = !emojiOpen"
                                         title="Pilih Emoji"
                                         class="wa-attach-btn w-9 h-9 rounded-full flex items-center justify-center cursor-pointer shrink-0">
-                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
+                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75Zm-.375 0h.008v.015h-.008V9.75Z" />
                                     </svg>
                                 </button>
 
-                                <!-- Attachment Button -->
-                                <button type="button"
-                                        @click="$refs.fileInput.click()"
-                                        title="Lampirkan Foto atau File"
-                                        class="wa-attach-btn w-9 h-9 rounded-full flex items-center justify-center cursor-pointer shrink-0">
-                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13" />
-                                    </svg>
-                                </button>
+                                <!-- Message Input (Center) -->
                                 <textarea x-ref="replyInput"
                                           x-model="replyText"
                                           @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); sendMessage(); }"
                                           rows="1"
                                           :placeholder="selectedFile ? 'Tambahkan keterangan (opsional)...' : 'Ketik pesan balasan...'"
-                                          class="wa-composer-input wa-no-scrollbar flex-1 resize-none px-2 py-2 text-[13.5px] placeholder-slate-400 max-h-32"></textarea>
+                                          class="wa-composer-input wa-no-scrollbar flex-1 resize-none px-1.5 py-2 text-[13.5px] placeholder-slate-400 max-h-32"></textarea>
+
+                                <!-- Attachment Button (Right inside pill, like WhatsApp) -->
+                                <button type="button"
+                                        @click="$refs.fileInput.click()"
+                                        title="Lampirkan Foto atau File"
+                                        class="wa-attach-btn w-9 h-9 rounded-full flex items-center justify-center cursor-pointer shrink-0">
+                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13" />
+                                    </svg>
+                                </button>
                             </div>
                             <button type="submit"
                                     :disabled="sending || (!replyText.trim() && !selectedFile)"

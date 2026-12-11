@@ -159,11 +159,26 @@
     /* Bubbles with Speech Tail */
     .wa-bubble {
         position: relative;
+        min-width: 96px;
         max-width: min(76%, 540px);
         padding: 8px 12px 6px 12px;
         font-size: 13.5px;
         line-height: 1.48;
         word-break: break-word;
+    }
+    .wa-msg-text {
+        display: block;
+        white-space: pre-wrap;
+        text-align: left;
+    }
+    .wa-msg-meta {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 5px;
+        margin-top: 3px;
+        font-size: 10px;
+        line-height: 1;
     }
     .wa-bubble-in {
         background: #ffffff;
@@ -519,29 +534,27 @@
                                             msg.direction === 'outbound' ? 'wa-bubble wa-bubble-out' : 'wa-bubble wa-bubble-in',
                                             (idx === 0 || messages[idx - 1].direction !== msg.direction || msg.date_label !== messages[idx - 1].date_label) ? 'wa-tail' : ''
                                          ]">
-                                        <div class="flex flex-wrap items-end justify-end gap-x-2.5 gap-y-0.5">
-                                            <span class="whitespace-pre-wrap flex-1 min-w-[20px] text-left" x-text="msg.body"></span>
-                                            <span class="inline-flex items-center gap-1 text-[10px] font-mono shrink-0 translate-y-0.5"
-                                                  :class="msg.direction === 'outbound' ? 'wa-tick-muted' : 'text-slate-400'">
-                                                <template x-if="msg.direction === 'outbound' && msg.sent_by">
-                                                    <span class="opacity-80" x-text="msg.sent_by + ' ·'"></span>
-                                                </template>
-                                                <span x-text="msg.time"></span>
-                                                <template x-if="msg.direction === 'outbound'">
-                                                    <span class="inline-flex items-center"
-                                                          :class="msg.status === 'read' ? 'wa-tick-read' : (msg.status === 'failed' ? 'text-rose-500' : 'wa-tick-muted')">
-                                                        <template x-if="msg.status === 'read' || msg.status === 'delivered'">
-                                                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5l4.2 4.2L15 8"/><path d="M9.5 16.7l4.2-4.2L22 4.2"/></svg>
-                                                        </template>
-                                                        <template x-if="msg.status === 'sent'">
-                                                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                                                        </template>
-                                                        <template x-if="msg.status === 'failed'">
-                                                            <span class="font-bold">!</span>
-                                                        </template>
-                                                    </span>
-                                                </template>
-                                            </span>
+                                        <div class="wa-msg-text" x-text="msg.body"></div>
+                                        <div class="wa-msg-meta font-mono"
+                                             :class="msg.direction === 'outbound' ? 'wa-tick-muted' : 'text-slate-400'">
+                                            <template x-if="msg.direction === 'outbound' && msg.sent_by">
+                                                <span class="opacity-80" x-text="msg.sent_by + ' ·'"></span>
+                                            </template>
+                                            <span x-text="msg.time"></span>
+                                            <template x-if="msg.direction === 'outbound'">
+                                                <span class="inline-flex items-center"
+                                                      :class="msg.status === 'read' ? 'wa-tick-read' : (msg.status === 'failed' ? 'text-rose-500' : 'wa-tick-muted')">
+                                                    <template x-if="msg.status === 'read' || msg.status === 'delivered'">
+                                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5l4.2 4.2L15 8"/><path d="M9.5 16.7l4.2-4.2L22 4.2"/></svg>
+                                                    </template>
+                                                    <template x-if="msg.status === 'sent'">
+                                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                                                    </template>
+                                                    <template x-if="msg.status === 'failed'">
+                                                        <span class="font-bold">!</span>
+                                                    </template>
+                                                </span>
+                                            </template>
                                         </div>
                                     </div>
                                 </div>

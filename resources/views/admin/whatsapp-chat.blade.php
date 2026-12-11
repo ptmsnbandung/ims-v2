@@ -594,7 +594,7 @@
                     </div>
 
                     <!-- Message Thread -->
-                    <div x-ref="chatScroll" class="wa-scroll flex-1 overflow-y-auto px-5 sm:px-10 py-5">
+                    <div x-ref="chatScroll" class="wa-scroll flex-1 overflow-y-auto px-5 sm:px-10 pt-5" style="padding-bottom: 28px;">
                         <template x-if="loadingMessages && messages.length === 0">
                             <div class="h-full flex items-center justify-center">
                                 <span class="wa-date-pill px-3.5 py-1.5 rounded-full text-[11px] font-medium inline-flex items-center gap-2">

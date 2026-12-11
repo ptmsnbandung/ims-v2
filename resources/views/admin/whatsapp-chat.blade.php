@@ -299,27 +299,50 @@
         border-top: 0;
     }
 
-    .wa-composer-input {
+    .wa-composer-pill {
         background: #ffffff;
         border: 1px solid rgba(148, 163, 184, 0.45);
         border-radius: 26px;
-        color: #111b21;
         box-shadow: 0 4px 16px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.06);
         transition: all 0.16s ease;
     }
-    .wa-composer-input:focus {
+    .wa-composer-pill:focus-within {
         border-color: #10b981;
         box-shadow: 0 6px 20px rgba(16, 185, 129, 0.16), 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+    .dark .wa-composer-pill {
+        background: #202c33;
+        border-color: #334155;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .dark .wa-composer-pill:focus-within {
+        border-color: #10b981;
+    }
+
+    .wa-composer-input {
+        background: transparent;
+        border: 0;
+        color: #111b21;
         outline: none;
     }
     .dark .wa-composer-input {
-        background: #202c33;
-        border-color: #334155;
         color: #f8fafc;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
-    .dark .wa-composer-input:focus {
-        border-color: #10b981;
+
+    .wa-attach-btn {
+        color: #64748b;
+        transition: color 0.14s ease, background-color 0.14s ease;
+    }
+    .wa-attach-btn:hover {
+        color: #059669;
+        background: rgba(16, 185, 129, 0.10);
+    }
+    .dark .wa-attach-btn {
+        color: #94a3b8;
+    }
+    .dark .wa-attach-btn:hover {
+        color: #34d399;
+        background: rgba(16, 185, 129, 0.16);
     }
 
     .wa-send-btn {
@@ -688,19 +711,62 @@
                             </template>
                         </div>
 
+                        <!-- Attachment Preview Chip -->
+                        <template x-if="selectedFile">
+                            <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-700/60 shadow-sm">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <template x-if="selectedFilePreview">
+                                        <img :src="selectedFilePreview" class="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" alt="Preview">
+                                    </template>
+                                    <template x-if="!selectedFilePreview">
+                                        <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                                            </svg>
+                                        </div>
+                                    </template>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate" x-text="selectedFile.name"></p>
+                                        <p class="text-[10px] font-mono text-slate-400" x-text="(selectedFile.size / 1024).toFixed(1) + ' KB'"></p>
+                                    </div>
+                                </div>
+                                <button type="button" @click="clearAttachment()" class="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 cursor-pointer shrink-0" title="Hapus lampiran">
+                                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </template>
+
                         <template x-if="sendError">
                             <div class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-700 dark:text-rose-300" x-text="sendError"></div>
                         </template>
 
                         <form @submit.prevent="sendMessage()" class="flex items-center gap-2.5">
-                            <textarea x-ref="replyInput"
-                                      x-model="replyText"
-                                      @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); sendMessage(); }"
-                                      rows="1"
-                                      placeholder="Ketik pesan balasan..."
-                                      class="wa-composer-input wa-no-scrollbar flex-1 resize-none px-4 py-2.5 text-[13.5px] placeholder-slate-400 max-h-32"></textarea>
+                            <input type="file"
+                                   x-ref="fileInput"
+                                   @change="onFileSelected($event)"
+                                   accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip"
+                                   class="hidden">
+
+                            <div class="wa-composer-pill flex-1 flex items-center pl-2 pr-3 py-1">
+                                <button type="button"
+                                        @click="$refs.fileInput.click()"
+                                        title="Lampirkan Foto atau File"
+                                        class="wa-attach-btn w-9 h-9 rounded-full flex items-center justify-center cursor-pointer shrink-0">
+                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13" />
+                                    </svg>
+                                </button>
+                                <textarea x-ref="replyInput"
+                                          x-model="replyText"
+                                          @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); sendMessage(); }"
+                                          rows="1"
+                                          :placeholder="selectedFile ? 'Tambahkan keterangan (opsional)...' : 'Ketik pesan balasan...'"
+                                          class="wa-composer-input wa-no-scrollbar flex-1 resize-none px-2 py-2 text-[13.5px] placeholder-slate-400 max-h-32"></textarea>
+                            </div>
                             <button type="submit"
-                                    :disabled="sending || !replyText.trim()"
+                                    :disabled="sending || (!replyText.trim() && !selectedFile)"
                                     title="Kirim Pesan"
                                     class="wa-send-btn w-11 h-11 rounded-full flex items-center justify-center cursor-pointer shrink-0">
                                 <svg class="w-4 h-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
@@ -724,6 +790,8 @@ function waChatApp() {
         searchQuery: '',
         filterMode: 'all',
         replyText: '',
+        selectedFile: null,
+        selectedFilePreview: null,
         sending: false,
         sendError: '',
         pollTimer: null,
@@ -967,29 +1035,78 @@ function waChatApp() {
             }
         },
 
+        onFileSelected(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (file.size > 16 * 1024 * 1024) {
+                this.sendError = 'Ukuran file maksimal 16 MB.';
+                event.target.value = '';
+                return;
+            }
+            this.sendError = '';
+            this.selectedFile = file;
+            if (this.selectedFilePreview) {
+                URL.revokeObjectURL(this.selectedFilePreview);
+                this.selectedFilePreview = null;
+            }
+            if (file.type && file.type.startsWith('image/')) {
+                this.selectedFilePreview = URL.createObjectURL(file);
+            }
+            this.$nextTick(() => this.$refs.replyInput && this.$refs.replyInput.focus());
+        },
+
+        clearAttachment() {
+            this.selectedFile = null;
+            if (this.selectedFilePreview) {
+                URL.revokeObjectURL(this.selectedFilePreview);
+                this.selectedFilePreview = null;
+            }
+            if (this.$refs.fileInput) {
+                this.$refs.fileInput.value = '';
+            }
+        },
+
         async sendMessage() {
-            if (!this.activeConv || !this.replyText.trim() || this.sending) return;
+            if (!this.activeConv || (!this.replyText.trim() && !this.selectedFile) || this.sending) return;
             this.sending = true;
             this.sendError = '';
 
             try {
-                const res = await fetch(`{{ route('admin.wa-chat.send') }}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    },
-                    body: JSON.stringify({
-                        wa_number: this.activeConv.wa_number,
-                        message: this.replyText.trim(),
-                    }),
-                });
+                let res;
+                if (this.selectedFile) {
+                    const formData = new FormData();
+                    formData.append('wa_number', this.activeConv.wa_number);
+                    formData.append('message', this.replyText.trim());
+                    formData.append('attachment', this.selectedFile);
+                    res = await fetch(`{{ route('admin.wa-chat.send') }}`, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        },
+                        body: formData,
+                    });
+                } else {
+                    res = await fetch(`{{ route('admin.wa-chat.send') }}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        },
+                        body: JSON.stringify({
+                            wa_number: this.activeConv.wa_number,
+                            message: this.replyText.trim(),
+                        }),
+                    });
+                }
+
                 const data = await res.json();
                 if (!res.ok || !data.success) {
                     this.sendError = data.message || 'Gagal mengirim pesan.';
                 } else {
                     this.replyText = '';
+                    this.clearAttachment();
                     await this.fetchMessages(this.activeConv.wa_number, true);
                     await this.fetchConversations();
                 }

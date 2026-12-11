@@ -349,6 +349,89 @@ class MetaWhatsAppService
     }
 
     /**
+     * Upload media to Meta Cloud API and send as image or document message
+     */
+    public function sendMediaMessage(
+        string $to,
+        string $type,
+        string $filePath,
+        string $mimeType,
+        string $filename,
+        ?string $caption = null
+    ): array {
+        if (!$this->isConfigured()) {
+            return [
+                'success' => false,
+                'message' => 'Kredensial Meta WhatsApp API belum lengkap di file .env'
+            ];
+        }
+
+        $cleanTo = $this->formatPhone($to);
+        if (empty($cleanTo)) {
+            return ['success' => false, 'message' => 'Nomor HP tujuan tidak valid'];
+        }
+
+        try {
+            $uploadRes = Http::withToken($this->token)
+                ->timeout(30)
+                ->attach('file', file_get_contents($filePath), $filename, ['Content-Type' => $mimeType])
+                ->post("{$this->baseUrl}/{$this->phoneNumberId}/media", [
+                    'messaging_product' => 'whatsapp',
+                    'type'              => $mimeType,
+                ]);
+
+            if (!$uploadRes->successful()) {
+                $err = $uploadRes->json()['error'] ?? [];
+                return [
+                    'success' => false,
+                    'message' => $err['message'] ?? ('Gagal upload media ke Meta (' . $uploadRes->status() . ')'),
+                ];
+            }
+
+            $mediaId = $uploadRes->json()['id'] ?? null;
+            if (!$mediaId) {
+                return ['success' => false, 'message' => 'Meta tidak mengembalikan media_id'];
+            }
+
+            $mediaPayload = ['id' => $mediaId];
+            if ($caption !== null && $caption !== '') {
+                $mediaPayload['caption'] = $caption;
+            }
+            if ($type === 'document') {
+                $mediaPayload['filename'] = $filename;
+            }
+
+            $sendRes = Http::withToken($this->token)
+                ->timeout(20)
+                ->post("{$this->baseUrl}/{$this->phoneNumberId}/messages", [
+                    'messaging_product' => 'whatsapp',
+                    'recipient_type'    => 'individual',
+                    'to'                => $cleanTo,
+                    'type'              => $type,
+                    $type               => $mediaPayload,
+                ]);
+
+            if ($sendRes->successful()) {
+                $resData = $sendRes->json();
+                return [
+                    'success'    => true,
+                    'message'    => 'Media berhasil dikirim!',
+                    'message_id' => $resData['messages'][0]['id'] ?? null,
+                ];
+            }
+
+            $err = $sendRes->json()['error'] ?? [];
+            return [
+                'success' => false,
+                'message' => $err['message'] ?? ('Gagal kirim media (' . $sendRes->status() . ')'),
+            ];
+        } catch (\Throwable $e) {
+            Log::error('Meta WhatsApp sendMediaMessage exception: ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Gagal mengirim media: ' . $e->getMessage()];
+        }
+    }
+
+    /**
      * Fetch All Registered & Approved Message Templates from Meta WABA Account
      */
     public function getMessageTemplates(): array

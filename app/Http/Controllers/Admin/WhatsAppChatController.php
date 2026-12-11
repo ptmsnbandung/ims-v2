@@ -226,8 +226,9 @@ class WhatsAppChatController extends Controller
     public function send(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'wa_number' => ['required', 'string', 'max:30'],
-            'message'   => ['required', 'string', 'max:4096'],
+            'wa_number'  => ['required', 'string', 'max:30'],
+            'message'    => ['nullable', 'string', 'max:4096'],
+            'attachment' => ['nullable', 'file', 'max:16384'],
         ]);
 
         if (!Schema::hasTable('tb_wa_messages')) {
@@ -235,9 +236,39 @@ class WhatsAppChatController extends Controller
         }
 
         $to = $this->metaWaService->formatPhone($validated['wa_number']);
-        $text = trim($validated['message']);
+        $text = trim((string) ($validated['message'] ?? ''));
+        $file = $request->file('attachment');
 
-        $res = $this->metaWaService->sendTextMessage($to, $text);
+        if (!$file && $text === '') {
+            return response()->json(['success' => false, 'message' => 'Pesan atau file tidak boleh kosong.'], 422);
+        }
+
+        $msgType = 'text';
+        $mediaUrl = null;
+
+        if ($file) {
+            $mime = $file->getMimeType() ?: 'application/octet-stream';
+            $origName = $file->getClientOriginalName() ?: ('file.' . ($file->extension() ?: 'bin'));
+            $isImage = str_starts_with($mime, 'image/') && !str_contains($mime, 'svg');
+            $msgType = $isImage ? 'image' : 'document';
+
+            $dir = public_path('uploads/wa_media');
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0775, true);
+            }
+            $safeName = date('Ymd_His') . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $origName);
+            $file->move($dir, $safeName);
+            $fullPath = $dir . DIRECTORY_SEPARATOR . $safeName;
+            $mediaUrl = 'uploads/wa_media/' . $safeName;
+
+            $res = $this->metaWaService->sendMediaMessage($to, $msgType, $fullPath, $mime, $origName, $text !== '' ? $text : null);
+            if ($text === '' && $msgType === 'document') {
+                $text = $origName;
+            }
+        } else {
+            $res = $this->metaWaService->sendTextMessage($to, $text);
+        }
+
         if (!$res['success']) {
             return response()->json([
                 'success' => false,
@@ -251,8 +282,9 @@ class WhatsAppChatController extends Controller
         DB::table('tb_wa_messages')->insert([
             'wa_number'       => $to,
             'direction'       => 'outbound',
-            'message_type'    => 'text',
+            'message_type'    => $msgType,
             'body'            => $text,
+            'media_url'       => $mediaUrl,
             'meta_message_id' => $msgId,
             'status'          => 'sent',
             'is_read'         => 1,

@@ -718,7 +718,7 @@
                                          ]">
                                         <template x-if="msg.media_url && (msg.message_type === 'image' || msg.message_type === 'sticker')">
                                             <img :src="msg.media_url"
-                                                 @click="window.open(msg.media_url, '_blank')"
+                                                 @click="openLightbox(msg.media_url)"
                                                  alt="Gambar WhatsApp"
                                                  class="rounded-lg max-h-64 w-auto object-cover cursor-pointer mb-1.5 shadow-2xs"
                                                  style="max-width: 260px;">
@@ -902,8 +902,8 @@
     <!-- Modal: Jadikan Bukti Pembayaran ke Billing Layanan -->
     <div x-show="proofModalOpen"
          x-transition.opacity
-         style="display: none;"
-         class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+         style="display: none; z-index: 9990;"
+         class="fixed inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
         <div @click.away="proofModalOpen = false"
              class="wa-modal-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
             <div class="px-6 py-4 flex items-center justify-between text-white shrink-0" style="background: linear-gradient(115deg, #032b35 0%, #054859 60%, #076c7e 100%);">
@@ -922,7 +922,7 @@
                         <template x-if="proofTargetMsg && proofTargetMsg.media_url && proofTargetMsg.message_type === 'image'">
                             <div class="flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-950 rounded-xl p-3 border border-slate-200 dark:border-slate-800">
                                 <img :src="proofTargetMsg.media_url"
-                                     @click="window.open(proofTargetMsg.media_url, '_blank')"
+                                     @click="openLightbox(proofTargetMsg.media_url)"
                                      alt="Bukti"
                                      title="Klik untuk perbesar"
                                      style="max-height: 240px; width: auto;"
@@ -1029,6 +1029,35 @@
             </div>
         </div>
     </div>
+
+    <!-- Image Lightbox Modal (Zoom In-Page tanpa pindah tab) -->
+    <div x-show="lightboxOpen"
+         x-transition.opacity
+         @click="lightboxOpen = false"
+         style="display: none; z-index: 9999; background: rgba(2, 6, 23, 0.88);"
+         class="fixed inset-0 flex items-center justify-center p-4">
+        <div class="fixed top-4 right-4 flex items-center gap-2" @click.stop>
+            <a :href="lightboxUrl"
+               download
+               title="Unduh Gambar"
+               class="w-10 h-10 rounded-full flex items-center justify-center text-white transition cursor-pointer"
+               style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);">
+                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+            </a>
+            <button type="button"
+                    @click="lightboxOpen = false"
+                    title="Tutup (Esc)"
+                    class="w-10 h-10 rounded-full flex items-center justify-center text-white text-2xl leading-none transition cursor-pointer"
+                    style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);">&times;</button>
+        </div>
+        <img :src="lightboxUrl"
+             @click.stop
+             alt="Preview Gambar"
+             class="rounded-xl shadow-2xl object-contain"
+             style="max-width: 92vw; max-height: 86vh;">
+    </div>
 </div>
 
 <script>
@@ -1059,6 +1088,8 @@ function waChatApp() {
         lastNotifiedInboundId: 0,
         isFullscreen: false,
         loadingMessages: false,
+        lightboxOpen: false,
+        lightboxUrl: '',
         proofModalOpen: false,
         proofTargetMsg: null,
         proofInvoices: [],
@@ -1145,10 +1176,22 @@ function waChatApp() {
                 if (this.eventSource) this.eventSource.close();
             });
             window.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && this.isFullscreen) {
-                    this.isFullscreen = false;
+                if (e.key === 'Escape') {
+                    if (this.lightboxOpen) {
+                        this.lightboxOpen = false;
+                    } else if (this.proofModalOpen) {
+                        this.proofModalOpen = false;
+                    } else if (this.isFullscreen) {
+                        this.isFullscreen = false;
+                    }
                 }
             });
+        },
+
+        openLightbox(url) {
+            if (!url) return;
+            this.lightboxUrl = url;
+            this.lightboxOpen = true;
         },
 
         toggleFullscreen() {

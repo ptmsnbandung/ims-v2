@@ -2,17 +2,17 @@
 
 @section('title', 'Live Chat WhatsApp Business - IMS')
 @section('page_title', 'Live Chat WhatsApp Business')
+@section('no_footer', true)
 
 @section('content')
 <style>
     .wa-shell {
-        height: calc(100vh - 185px);
-        min-height: 460px;
-        max-height: 620px;
+        width: 100%;
+        height: calc(100vh - var(--wa-nav-h, 64px));
+        min-height: 420px;
         background: #ffffff;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 16px;
-        box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+        border: 0;
+        border-radius: 0;
         overflow: hidden;
         transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -27,23 +27,6 @@
         margin: 0 !important;
         border-radius: 0 !important;
         border: 0 !important;
-    }
-    @media (max-width: 1023px) {
-        .wa-shell:not(.wa-fullscreen) {
-            position: fixed;
-            top: var(--wa-nav-h, 56px);
-            left: 0;
-            right: 0;
-            bottom: 0;
-            width: 100%;
-            height: auto;
-            min-height: 0;
-            max-height: none;
-            margin: 0;
-            border-radius: 0;
-            border: 0;
-            z-index: 20;
-        }
     }
     @keyframes waThreadEnter {
         from { opacity: 0; transform: translateX(14px); }
@@ -358,7 +341,7 @@
     .dark .wa-tick-read { color: #53bdeb; }
 </style>
 
-<div x-data="waChatApp()" x-init="init()" class="space-y-3">
+<div x-data="waChatApp()" x-init="init()">
 
     @if(!$tableReady)
     <div class="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-700/60 p-3.5 text-xs text-amber-800 dark:text-amber-300">

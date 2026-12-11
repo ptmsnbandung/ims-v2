@@ -2656,7 +2656,7 @@
                 <div class="ims-top-nav-spacer" aria-hidden="true"></div>
 
                 <!-- Page Content (Dual Light & Dark Mode Container) -->
-                <main class="flex-1 ims-page-enter {{ request()->routeIs('dashboard') ? 'px-3 pt-1.5 pb-2 sm:px-4 sm:pt-2 sm:pb-2.5 lg:px-5 lg:pt-2 lg:pb-2.5' : 'p-3.5 sm:p-6 lg:p-8' }} bg-[#F8FAFC] dark:bg-[#071520] transition-colors duration-200">
+                <main class="flex-1 ims-page-enter {{ request()->routeIs('admin.wa-chat*') ? 'p-0 overflow-hidden' : (request()->routeIs('dashboard') ? 'px-3 pt-1.5 pb-2 sm:px-4 sm:pt-2 sm:pb-2.5 lg:px-5 lg:pt-2 lg:pb-2.5' : 'p-3.5 sm:p-6 lg:p-8') }} bg-[#F8FAFC] dark:bg-[#071520] transition-colors duration-200">
                     <!-- Flash Message -->
                     <!-- Flash Message -->
                     @if(session('success'))

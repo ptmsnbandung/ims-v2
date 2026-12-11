@@ -304,15 +304,49 @@ class WhatsAppChatController extends Controller
     {
         $nomorInternet = trim((string) $request->query('nomor_internet', ''));
         $search = trim((string) $request->query('q', ''));
+        $mode = (string) $request->query('mode', 'invoices');
 
-        if (!Schema::hasTable('trx_billing_layanan')) {
-            return response()->json(['invoices' => []]);
+        // Mode autocomplete rekomendasi pelanggan
+        if ($mode === 'customers') {
+            if ($search === '' || !Schema::hasTable('view_batchjob')) {
+                return response()->json(['customers' => []]);
+            }
+            $vbCols = Schema::getColumnListing('view_batchjob');
+            $nameCol = collect(['nama_pelanggan', 'nama_penduduk', 'nama_p', 'nama'])->first(fn ($c) => in_array($c, $vbCols)) ?: 'nomor_internet';
+            $hasPaket = in_array('nama_kategori_bandwith', $vbCols);
+
+            $select = ['nomor_internet', "{$nameCol} as nama_pelanggan"];
+            if ($hasPaket) {
+                $select[] = 'nama_kategori_bandwith';
+            }
+
+            $customers = DB::table('view_batchjob')
+                ->where(function ($q) use ($search, $nameCol) {
+                    $q->where('nomor_internet', 'like', "%{$search}%")
+                        ->orWhere($nameCol, 'like', "%{$search}%");
+                })
+                ->select($select)
+                ->orderBy($nameCol)
+                ->limit(10)
+                ->get()
+                ->map(fn ($c) => [
+                    'nomor_internet' => $c->nomor_internet,
+                    'nama_pelanggan' => $c->nama_pelanggan ?: $c->nomor_internet,
+                    'paket'          => $c->nama_kategori_bandwith ?? null,
+                ]);
+
+            return response()->json(['customers' => $customers]);
         }
 
-        $query = DB::table('trx_billing_layanan as b')
+        if (!Schema::hasTable('trx_billing_layanan')) {
+            return response()->json(['invoices' => [], 'all_paid' => false, 'latest_paid' => null]);
+        }
+
+        $baseQuery = DB::table('trx_billing_layanan as b')
             ->leftJoin('m_status_bill_lay as st', 'st.status_bill_lay', '=', 'b.status_bill_lay')
             ->leftJoin('view_batchjob as v', 'v.nomor_internet', '=', 'b.nomor_internet')
             ->where('b.hide', '0')
+            ->whereNotIn('b.status_bill_lay', ['16', '17', '18'])
             ->select(
                 'b.kode_billing_layanan',
                 'b.nomor_internet',
@@ -322,23 +356,24 @@ class WhatsAppChatController extends Controller
                 'b.tahun_tagihan',
                 'b.total_layanan',
                 'b.status_bill_lay',
-                DB::raw("COALESCE(st.desc_bill_lay, 'Unpaid') as status_label")
+                DB::raw("COALESCE(st.desc_bill_lay, 'Belum Bayar') as status_label")
             );
 
         if ($nomorInternet !== '') {
-            $query->where('b.nomor_internet', $nomorInternet);
+            $baseQuery->where('b.nomor_internet', $nomorInternet);
         } elseif ($search !== '') {
-            $query->where(function ($q) use ($search) {
+            $baseQuery->where(function ($q) use ($search) {
                 $q->where('b.nomor_internet', 'like', "%{$search}%")
                     ->orWhere('b.kode_billing_layanan', 'like', "%{$search}%")
                     ->orWhere('v.nama_pelanggan', 'like', "%{$search}%");
             });
         } else {
-            return response()->json(['invoices' => []]);
+            return response()->json(['invoices' => [], 'all_paid' => false, 'latest_paid' => null]);
         }
 
-        $invoices = $query
-            ->orderByRaw("CASE WHEN b.status_bill_lay = '15' THEN 1 ELSE 0 END ASC")
+        // Hanya tampilkan invoice yang BELUM dibayar (status_bill_lay != '15')
+        $unpaid = (clone $baseQuery)
+            ->where('b.status_bill_lay', '!=', '15')
             ->orderByDesc('b.tahun_tagihan')
             ->orderByDesc('b.bulan_tagihan')
             ->limit(25)
@@ -349,11 +384,33 @@ class WhatsAppChatController extends Controller
                 'nama_pelanggan' => $inv->nama_pelanggan,
                 'periode'        => $inv->periode_tagihan ?: ($inv->bulan_tagihan . '/' . $inv->tahun_tagihan),
                 'total'          => (float) ($inv->total_layanan ?? 0),
-                'is_paid'        => (string) $inv->status_bill_lay === '15',
-                'status_label'   => (string) $inv->status_bill_lay === '15' ? 'PAID (Lunas)' : ($inv->status_label ?: 'Belum Bayar'),
+                'is_paid'        => false,
+                'status_label'   => $inv->status_label ?: 'Belum Bayar',
             ]);
 
-        return response()->json(['invoices' => $invoices]);
+        $latestPaid = null;
+        if ($unpaid->isEmpty()) {
+            $paidRow = (clone $baseQuery)
+                ->where('b.status_bill_lay', '15')
+                ->orderByDesc('b.tahun_tagihan')
+                ->orderByDesc('b.bulan_tagihan')
+                ->first();
+
+            if ($paidRow) {
+                $latestPaid = [
+                    'kode_billing'   => $paidRow->kode_billing_layanan,
+                    'nama_pelanggan' => $paidRow->nama_pelanggan,
+                    'periode'        => $paidRow->periode_tagihan ?: ($paidRow->bulan_tagihan . '/' . $paidRow->tahun_tagihan),
+                    'total'          => (float) ($paidRow->total_layanan ?? 0),
+                ];
+            }
+        }
+
+        return response()->json([
+            'invoices'    => $unpaid,
+            'all_paid'    => $unpaid->isEmpty() && $latestPaid !== null,
+            'latest_paid' => $latestPaid,
+        ]);
     }
 
     public function attachPaymentProof(Request $request): JsonResponse

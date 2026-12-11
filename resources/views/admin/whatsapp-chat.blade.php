@@ -876,87 +876,124 @@
          style="display: none;"
          class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
         <div @click.away="proofModalOpen = false"
-             class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-md overflow-hidden">
-            <div class="px-5 py-3.5 flex items-center justify-between text-white" style="background: linear-gradient(115deg, #032b35 0%, #054859 60%, #076c7e 100%);">
+             class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full overflow-hidden"
+             style="max-width: 680px;">
+            <div class="px-6 py-4 flex items-center justify-between text-white" style="background: linear-gradient(115deg, #032b35 0%, #054859 60%, #076c7e 100%);">
                 <div>
-                    <h3 class="text-sm font-bold">Hubungkan ke Billing Layanan</h3>
-                    <p class="text-[11px] text-emerald-200" x-text="activeConv ? (activeConv.display_name + (activeConv.nomor_internet ? ' • #' + activeConv.nomor_internet : '')) : ''"></p>
+                    <h3 class="text-sm font-bold tracking-wide">Hubungkan ke Billing Layanan</h3>
+                    <p class="text-[11px] text-emerald-200 mt-0.5"
+                       x-text="proofSelectedCustomerLabel || (activeConv ? (activeConv.display_name + (activeConv.nomor_internet ? ' • #' + activeConv.nomor_internet : '')) : '')"></p>
                 </div>
-                <button type="button" @click="proofModalOpen = false" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+                <button type="button" @click="proofModalOpen = false" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
             </div>
 
-            <div class="p-5 space-y-3.5">
-                <!-- Preview -->
-                <template x-if="proofTargetMsg && proofTargetMsg.media_url && proofTargetMsg.message_type === 'image'">
-                    <div class="flex justify-center bg-slate-100 dark:bg-slate-950 rounded-xl p-2 border border-slate-200 dark:border-slate-800">
-                        <img :src="proofTargetMsg.media_url" alt="Bukti" class="max-h-40 rounded-lg object-contain">
-                    </div>
-                </template>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-12 gap-5 max-h-[82vh] overflow-y-auto wa-scroll">
+                <!-- Left: Image Preview -->
+                <div class="md:col-span-4 flex flex-col">
+                    <template x-if="proofTargetMsg && proofTargetMsg.media_url && proofTargetMsg.message_type === 'image'">
+                        <div class="flex-1 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-950 rounded-xl p-2.5 border border-slate-200 dark:border-slate-800">
+                            <img :src="proofTargetMsg.media_url"
+                                 @click="window.open(proofTargetMsg.media_url, '_blank')"
+                                 alt="Bukti"
+                                 title="Klik untuk perbesar"
+                                 class="max-h-56 w-auto rounded-lg object-contain cursor-pointer">
+                            <span class="text-[10px] text-slate-400 mt-1.5">Klik gambar untuk perbesar</span>
+                        </div>
+                    </template>
+                </div>
 
-                <!-- Search invoice jika nomor WA belum terhubung otomatis -->
-                <div class="space-y-1">
-                    <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Cari Pelanggan / Invoice (opsional)</label>
-                    <div class="flex gap-1.5">
+                <!-- Right: Form -->
+                <div class="md:col-span-8 space-y-3.5">
+                    <!-- Autocomplete Pencarian Pelanggan -->
+                    <div class="space-y-1 relative" @click.away="proofSuggestionsOpen = false">
+                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Cari Pelanggan (Nama / Nomor Internet)</label>
                         <input type="text"
                                x-model="proofInvoiceSearch"
-                               @keydown.enter.prevent="loadCustomerInvoices(true)"
-                               placeholder="Ketik nama, nomor internet, atau kode INV..."
-                               class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500">
-                        <button type="button" @click="loadCustomerInvoices(true)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 cursor-pointer">
-                            Cari
-                        </button>
+                               @input.debounce.250ms="searchProofCustomers()"
+                               @focus="if (proofCustomerSuggestions.length) proofSuggestionsOpen = true"
+                               placeholder="Ketik nama pelanggan atau nomor internet..."
+                               class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500">
+
+                        <!-- Dropdown Rekomendasi Pelanggan -->
+                        <div x-show="proofSuggestionsOpen && proofCustomerSuggestions.length > 0"
+                             style="display: none;"
+                             class="wa-scroll absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/70">
+                            <template x-for="cust in proofCustomerSuggestions" :key="cust.nomor_internet">
+                                <button type="button"
+                                        @click="pickProofCustomer(cust)"
+                                        class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 dark:hover:bg-slate-700/70 transition flex items-center justify-between gap-2 cursor-pointer">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" x-text="cust.nama_pelanggan"></p>
+                                        <p class="text-[10px] font-mono text-slate-500 dark:text-slate-400" x-text="'#' + cust.nomor_internet + (cust.paket ? ' • ' + cust.paket : '')"></p>
+                                    </div>
+                                    <span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">Pilih</span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Dropdown Invoice -->
-                <div class="space-y-1">
-                    <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Pilih Tagihan (Billing Layanan)</label>
-                    <select x-model="proofSelectedKode"
-                            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500">
-                        <option value="" x-text="proofLoadingInvoices ? 'Memuat daftar tagihan...' : (proofInvoices.length ? '-- Pilih Invoice --' : 'Tidak ada tagihan ditemukan, gunakan kolom cari di atas')"></option>
-                        <template x-for="inv in proofInvoices" :key="inv.kode_billing">
-                            <option :value="inv.kode_billing"
-                                    x-text="inv.kode_billing + ' • ' + inv.periode + ' • Rp ' + Number(inv.total).toLocaleString('id-ID') + ' [' + inv.status_label + ']'"></option>
-                        </template>
-                    </select>
-                </div>
+                    <!-- Info jika semua tagihan sudah lunas -->
+                    <template x-if="!proofLoadingInvoices && proofAllPaid">
+                        <div class="px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700/60 text-xs text-emerald-800 dark:text-emerald-300 space-y-0.5">
+                            <p class="font-bold">Semua tagihan pelanggan ini sudah dibayar (LUNAS).</p>
+                            <template x-if="proofLatestPaid">
+                                <p class="text-[11px] font-mono opacity-90"
+                                   x-text="'Terakhir: ' + proofLatestPaid.kode_billing + ' • ' + proofLatestPaid.periode + ' • Rp ' + Number(proofLatestPaid.total).toLocaleString('id-ID')"></p>
+                            </template>
+                        </div>
+                    </template>
 
-                <!-- Rekening Bank Tujuan & Catatan -->
-                <div class="grid grid-cols-2 gap-2.5">
+                    <!-- Dropdown Invoice Belum Dibayar -->
                     <div class="space-y-1">
-                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Rekening Bank Tujuan</label>
-                        <select x-model="proofBank" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
-                            <option value="BCA">BCA (PT Medianet)</option>
-                            <option value="Mandiri">Bank Mandiri</option>
-                            <option value="BRI">Bank BRI</option>
-                            <option value="BNI">Bank BNI</option>
-                            <option value="BSI">Bank Syariah Indonesia (BSI)</option>
-                            <option value="Permata">Bank Permata</option>
+                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Pilih Tagihan Belum Dibayar</label>
+                        <select x-model="proofSelectedKode"
+                                :disabled="proofInvoices.length === 0"
+                                class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500 disabled:opacity-60">
+                            <option value="" x-text="proofLoadingInvoices ? 'Memuat daftar tagihan...' : (proofInvoices.length ? '-- Pilih Invoice Belum Bayar --' : (proofAllPaid ? 'Tidak ada tagihan belum bayar (Sudah Lunas)' : 'Tidak ada tagihan belum bayar'))"></option>
+                            <template x-for="inv in proofInvoices" :key="inv.kode_billing">
+                                <option :value="inv.kode_billing"
+                                        x-text="inv.kode_billing + ' • ' + inv.periode + ' • Rp ' + Number(inv.total).toLocaleString('id-ID') + ' [' + inv.status_label + ']'"></option>
+                            </template>
                         </select>
                     </div>
-                    <div class="space-y-1">
-                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Catatan</label>
-                        <input type="text" x-model="proofNotes" placeholder="Transfer via WA..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+
+                    <!-- Rekening Bank Tujuan & Catatan -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Rekening Bank Tujuan</label>
+                            <select x-model="proofBank" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                                <option value="BCA">BCA (PT Medianet)</option>
+                                <option value="Mandiri">Bank Mandiri</option>
+                                <option value="BRI">Bank BRI</option>
+                                <option value="BNI">Bank BNI</option>
+                                <option value="BSI">Bank Syariah Indonesia (BSI)</option>
+                                <option value="Permata">Bank Permata</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Catatan</label>
+                            <input type="text" x-model="proofNotes" placeholder="Transfer via WA..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                        </div>
                     </div>
-                </div>
 
-                <template x-if="proofFeedback">
-                    <div class="px-3 py-2 rounded-xl text-xs font-medium"
-                         :class="proofFeedbackError ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/50 dark:text-rose-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300'"
-                         x-text="proofFeedback"></div>
-                </template>
+                    <template x-if="proofFeedback">
+                        <div class="px-3 py-2 rounded-xl text-xs font-medium"
+                             :class="proofFeedbackError ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/50 dark:text-rose-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300'"
+                             x-text="proofFeedback"></div>
+                    </template>
 
-                <div class="flex items-center justify-end gap-2 pt-1">
-                    <button type="button" @click="proofModalOpen = false" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-                        Batal
-                    </button>
-                    <button type="button"
-                            @click="submitBillingProof()"
-                            :disabled="proofSubmitting || !proofSelectedKode"
-                            class="px-4 py-2 rounded-xl text-xs font-bold text-white transition cursor-pointer disabled:opacity-45"
-                            style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                        <span x-text="proofSubmitting ? 'Menyimpan...' : 'Simpan ke Billing Layanan'"></span>
-                    </button>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <button type="button" @click="proofModalOpen = false" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="button"
+                                @click="submitBillingProof()"
+                                :disabled="proofSubmitting || !proofSelectedKode"
+                                class="px-4 py-2 rounded-xl text-xs font-bold text-white transition cursor-pointer disabled:opacity-45"
+                                style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                            <span x-text="proofSubmitting ? 'Menyimpan...' : 'Simpan ke Billing Layanan'"></span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -996,7 +1033,13 @@ function waChatApp() {
         proofInvoices: [],
         proofSelectedKode: '',
         proofInvoiceSearch: '',
-        proofBank: '',
+        proofCustomerSuggestions: [],
+        proofSuggestionsOpen: false,
+        proofSelectedCustomerLabel: '',
+        proofSelectedNomorInternet: '',
+        proofAllPaid: false,
+        proofLatestPaid: null,
+        proofBank: 'BCA',
         proofNotes: '',
         proofLoadingInvoices: false,
         proofSubmitting: false,
@@ -1090,22 +1133,52 @@ function waChatApp() {
             this.proofInvoices = [];
             this.proofSelectedKode = '';
             this.proofInvoiceSearch = '';
+            this.proofCustomerSuggestions = [];
+            this.proofSuggestionsOpen = false;
+            this.proofSelectedCustomerLabel = '';
+            this.proofSelectedNomorInternet = (this.activeConv && this.activeConv.nomor_internet) ? this.activeConv.nomor_internet : '';
+            this.proofAllPaid = false;
+            this.proofLatestPaid = null;
             this.proofBank = 'BCA';
             this.proofNotes = msg.body || '';
             this.proofFeedback = '';
             this.proofFeedbackError = false;
             this.proofModalOpen = true;
-            await this.loadCustomerInvoices(false);
+            await this.loadCustomerInvoices();
         },
 
-        async loadCustomerInvoices(useSearch = false) {
+        async searchProofCustomers() {
+            const q = this.proofInvoiceSearch.trim();
+            if (q.length < 2) {
+                this.proofCustomerSuggestions = [];
+                this.proofSuggestionsOpen = false;
+                return;
+            }
+            const res = await fetch(`{{ route('admin.wa-chat.customer-invoices') }}?mode=customers&q=${encodeURIComponent(q)}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            this.proofCustomerSuggestions = data.customers || [];
+            this.proofSuggestionsOpen = this.proofCustomerSuggestions.length > 0;
+        },
+
+        async pickProofCustomer(cust) {
+            this.proofSelectedNomorInternet = cust.nomor_internet;
+            this.proofSelectedCustomerLabel = cust.nama_pelanggan + ' • #' + cust.nomor_internet;
+            this.proofInvoiceSearch = cust.nama_pelanggan + ' (#' + cust.nomor_internet + ')';
+            this.proofSuggestionsOpen = false;
+            await this.loadCustomerInvoices();
+        },
+
+        async loadCustomerInvoices() {
             this.proofLoadingInvoices = true;
+            this.proofAllPaid = false;
+            this.proofLatestPaid = null;
             try {
                 const params = new URLSearchParams();
-                if (useSearch && this.proofInvoiceSearch.trim() !== '') {
-                    params.set('q', this.proofInvoiceSearch.trim());
-                } else if (this.activeConv && this.activeConv.nomor_internet) {
-                    params.set('nomor_internet', this.activeConv.nomor_internet);
+                if (this.proofSelectedNomorInternet) {
+                    params.set('nomor_internet', this.proofSelectedNomorInternet);
                 } else if (this.proofInvoiceSearch.trim() !== '') {
                     params.set('q', this.proofInvoiceSearch.trim());
                 } else {
@@ -1119,10 +1192,9 @@ function waChatApp() {
                 if (!res.ok) return;
                 const data = await res.json();
                 this.proofInvoices = data.invoices || [];
-                const firstUnpaid = this.proofInvoices.find(i => !i.is_paid);
-                this.proofSelectedKode = firstUnpaid
-                    ? firstUnpaid.kode_billing
-                    : (this.proofInvoices[0] ? this.proofInvoices[0].kode_billing : '');
+                this.proofAllPaid = Boolean(data.all_paid);
+                this.proofLatestPaid = data.latest_paid || null;
+                this.proofSelectedKode = this.proofInvoices[0] ? this.proofInvoices[0].kode_billing : '';
             } finally {
                 this.proofLoadingInvoices = false;
             }

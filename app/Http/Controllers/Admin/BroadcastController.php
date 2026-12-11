@@ -1773,16 +1773,26 @@ class BroadcastController extends Controller
                                 continue;
                             }
 
+                            $mediaUrl = null;
+                            if (in_array($msgType, ['image', 'document', 'audio', 'video', 'sticker'], true)) {
+                                $mediaId = $msg[$msgType]['id'] ?? null;
+                                $mediaMime = $msg[$msgType]['mime_type'] ?? null;
+                                if ($mediaId) {
+                                    $mediaUrl = $this->metaWaService->downloadMedia($mediaId, $mediaMime);
+                                }
+                            }
+
                             $bodyText = match ($msgType) {
                                 'text'        => $msg['text']['body'] ?? '',
                                 'button'      => $msg['button']['text'] ?? '[Button Reply]',
                                 'interactive' => $msg['interactive']['button_reply']['title']
                                     ?? $msg['interactive']['list_reply']['title']
                                     ?? '[Interactive Reply]',
-                                'image'       => $msg['image']['caption'] ?? '[Gambar]',
-                                'document'    => $msg['document']['caption'] ?? ('[Dokumen: ' . ($msg['document']['filename'] ?? 'file') . ']'),
-                                'audio'       => '[Pesan Suara]',
-                                'video'       => $msg['video']['caption'] ?? '[Video]',
+                                'image'       => $msg['image']['caption'] ?? ($mediaUrl ? '' : '[Gambar]'),
+                                'sticker'     => $mediaUrl ? '' : '[Stiker]',
+                                'document'    => $msg['document']['caption'] ?? ($msg['document']['filename'] ?? '[Dokumen]'),
+                                'audio'       => $mediaUrl ? '' : '[Pesan Suara]',
+                                'video'       => $msg['video']['caption'] ?? ($mediaUrl ? '' : '[Video]'),
                                 'location'    => '[Lokasi]',
                                 default       => '[' . strtoupper($msgType) . ']',
                             };
@@ -1797,6 +1807,7 @@ class BroadcastController extends Controller
                                 'direction'       => 'inbound',
                                 'message_type'    => $msgType,
                                 'body'            => $bodyText,
+                                'media_url'       => $mediaUrl,
                                 'meta_message_id' => $msgId,
                                 'status'          => 'received',
                                 'is_read'         => 0,

@@ -555,7 +555,27 @@
                                             msg.direction === 'outbound' ? 'wa-bubble wa-bubble-out' : 'wa-bubble wa-bubble-in',
                                             (idx === 0 || messages[idx - 1].direction !== msg.direction || msg.date_label !== messages[idx - 1].date_label) ? 'wa-tail' : ''
                                          ]">
-                                        <div class="wa-msg-text" x-text="msg.body"></div>
+                                        <template x-if="msg.media_url && (msg.message_type === 'image' || msg.message_type === 'sticker')">
+                                            <img :src="msg.media_url"
+                                                 @click="window.open(msg.media_url, '_blank')"
+                                                 alt="Gambar WhatsApp"
+                                                 class="rounded-lg max-h-64 w-auto object-cover cursor-pointer mb-1.5 shadow-2xs"
+                                                 style="max-width: 260px;">
+                                        </template>
+                                        <template x-if="msg.media_url && msg.message_type === 'video'">
+                                            <video :src="msg.media_url" controls class="rounded-lg max-h-64 mb-1.5" style="max-width: 260px;"></video>
+                                        </template>
+                                        <template x-if="msg.media_url && msg.message_type === 'audio'">
+                                            <audio :src="msg.media_url" controls class="mb-1.5" style="max-width: 250px;"></audio>
+                                        </template>
+                                        <template x-if="msg.media_url && msg.message_type === 'document'">
+                                            <a :href="msg.media_url" target="_blank" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-cyan-700 dark:text-cyan-300 mb-1.5">
+                                                <span>Buka Dokumen</span>
+                                            </a>
+                                        </template>
+                                        <template x-if="msg.body">
+                                            <div class="wa-msg-text" x-text="msg.body"></div>
+                                        </template>
                                         <div class="wa-msg-meta font-mono"
                                              :class="msg.direction === 'outbound' ? 'wa-tick-muted' : 'text-slate-400'">
                                             <template x-if="msg.direction === 'outbound' && msg.sent_by">

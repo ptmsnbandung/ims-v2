@@ -95,6 +95,71 @@ class MetaWhatsAppService
     }
 
     /**
+     * Download incoming media from Meta WhatsApp Cloud API to public/uploads/wa_media
+     */
+    public function downloadMedia(string $mediaId, ?string $mimeType = null): ?string
+    {
+        if (!$this->isConfigured() || empty($mediaId)) {
+            return null;
+        }
+
+        try {
+            $metaRes = Http::withToken($this->token)
+                ->timeout(15)
+                ->get("{$this->baseUrl}/{$mediaId}");
+
+            if (!$metaRes->successful()) {
+                Log::warning('Meta WA media lookup failed: ' . $metaRes->body());
+                return null;
+            }
+
+            $metaData = $metaRes->json();
+            $downloadUrl = $metaData['url'] ?? null;
+            $mime = $mimeType ?: ($metaData['mime_type'] ?? 'application/octet-stream');
+
+            if (!$downloadUrl) {
+                return null;
+            }
+
+            $fileRes = Http::withToken($this->token)
+                ->timeout(30)
+                ->get($downloadUrl);
+
+            if (!$fileRes->successful()) {
+                Log::warning('Meta WA media download failed: ' . $fileRes->status());
+                return null;
+            }
+
+            $extMap = [
+                'image/jpeg'      => 'jpg',
+                'image/png'       => 'png',
+                'image/webp'      => 'webp',
+                'image/gif'       => 'gif',
+                'video/mp4'       => 'mp4',
+                'audio/ogg'       => 'ogg',
+                'audio/mpeg'      => 'mp3',
+                'application/pdf' => 'pdf',
+            ];
+            $baseMime = strtolower(trim(explode(';', $mime)[0]));
+            $ext = $extMap[$baseMime] ?? 'bin';
+
+            $dir = public_path('uploads/wa_media');
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0775, true);
+            }
+
+            $safeId = preg_replace('/[^a-zA-Z0-9_-]/', '', $mediaId);
+            $filename = date('Ymd_His') . '_' . $safeId . '.' . $ext;
+            file_put_contents($dir . DIRECTORY_SEPARATOR . $filename, $fileRes->body());
+
+            return 'uploads/wa_media/' . $filename;
+        } catch (\Throwable $e) {
+            Log::error('Meta WA downloadMedia error: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
      * Send Official Meta WhatsApp Template Message
      * 
      * @param string $to Recipient phone number (e.g. 628123456789)

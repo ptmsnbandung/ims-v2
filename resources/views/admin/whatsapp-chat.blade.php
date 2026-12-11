@@ -1030,33 +1030,69 @@
         </div>
     </div>
 
-    <!-- Image Lightbox Modal (Zoom In-Page tanpa pindah tab) -->
+    <!-- Image Lightbox Modal (WhatsApp Web Media Viewer Style) -->
     <div x-show="lightboxOpen"
          x-transition.opacity
          @click="lightboxOpen = false"
-         style="display: none; z-index: 9999; background: rgba(2, 6, 23, 0.88);"
-         class="fixed inset-0 flex items-center justify-center p-4">
-        <div class="fixed top-4 right-4 flex items-center gap-2" @click.stop>
-            <a :href="lightboxUrl"
-               download
-               title="Unduh Gambar"
-               class="w-10 h-10 rounded-full flex items-center justify-center text-white transition cursor-pointer"
-               style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);">
-                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                </svg>
-            </a>
-            <button type="button"
-                    @click="lightboxOpen = false"
-                    title="Tutup (Esc)"
-                    class="w-10 h-10 rounded-full flex items-center justify-center text-white text-2xl leading-none transition cursor-pointer"
-                    style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);">&times;</button>
+         style="display: none; z-index: 9999; background: rgba(11, 20, 26, 0.94); backdrop-filter: blur(10px); flex-direction: column;"
+         class="fixed inset-0 flex">
+
+        <!-- Top Toolbar (Never overlaps image) -->
+        <div @click.stop
+             style="height: 60px; flex-shrink: 0; padding: 0 20px; border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(17, 27, 33, 0.85);"
+             class="w-full flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
+                     style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <span x-text="activeConv && activeConv.display_name ? activeConv.display_name.substring(0, 2).toUpperCase() : 'WA'"></span>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold text-white truncate" x-text="activeConv ? activeConv.display_name : 'Media WhatsApp'"></p>
+                    <p class="text-[11px] font-mono text-slate-400" x-text="activeConv ? ('+' + activeConv.wa_number) : 'Preview Gambar'"></p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button"
+                        @click="lightboxZoom = Math.max(0.5, +(lightboxZoom - 0.25).toFixed(2))"
+                        title="Perkecil"
+                        class="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:text-white transition cursor-pointer"
+                        style="background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);">
+                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14" /></svg>
+                </button>
+                <span class="text-[11px] font-mono text-slate-300 w-11 text-center select-none" x-text="Math.round(lightboxZoom * 100) + '%'"></span>
+                <button type="button"
+                        @click="lightboxZoom = Math.min(2.5, +(lightboxZoom + 0.25).toFixed(2))"
+                        title="Perbesar"
+                        class="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:text-white transition cursor-pointer"
+                        style="background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);">
+                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                </button>
+                <a :href="lightboxUrl"
+                   download
+                   title="Unduh Gambar"
+                   class="w-9 h-9 rounded-full flex items-center justify-center text-slate-200 hover:text-white transition cursor-pointer"
+                   style="background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16);">
+                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                </a>
+                <button type="button"
+                        @click="lightboxOpen = false"
+                        title="Tutup (Esc)"
+                        class="w-9 h-9 rounded-full flex items-center justify-center text-white text-xl leading-none transition cursor-pointer"
+                        style="background: rgba(244,63,94,0.22); border: 1px solid rgba(251,113,133,0.35);">&times;</button>
+            </div>
         </div>
-        <img :src="lightboxUrl"
-             @click.stop
-             alt="Preview Gambar"
-             class="rounded-xl shadow-2xl object-contain"
-             style="max-width: 92vw; max-height: 86vh;">
+
+        <!-- Centered Image Stage -->
+        <div class="flex-1 flex items-center justify-center overflow-auto wa-scroll" style="padding: 20px 24px 28px;">
+            <img :src="lightboxUrl"
+                 @click.stop="lightboxZoom = lightboxZoom > 1 ? 1 : 1.5"
+                 alt="Preview Gambar"
+                 class="rounded-xl shadow-2xl object-contain cursor-zoom-in"
+                 :style="'max-width: 90vw; max-height: calc(100vh - 110px); transition: transform 0.18s ease; transform: scale(' + lightboxZoom + ');' + (lightboxZoom > 1 ? ' cursor: zoom-out;' : '')">
+        </div>
     </div>
 </div>
 
@@ -1090,6 +1126,7 @@ function waChatApp() {
         loadingMessages: false,
         lightboxOpen: false,
         lightboxUrl: '',
+        lightboxZoom: 1,
         proofModalOpen: false,
         proofTargetMsg: null,
         proofInvoices: [],
@@ -1191,6 +1228,7 @@ function waChatApp() {
         openLightbox(url) {
             if (!url) return;
             this.lightboxUrl = url;
+            this.lightboxZoom = 1;
             this.lightboxOpen = true;
         },
 

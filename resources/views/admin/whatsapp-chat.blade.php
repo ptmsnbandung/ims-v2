@@ -21,13 +21,14 @@
         box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
 
-    /* Slim Custom Scrollbar */
-    .wa-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
-    .wa-scroll::-webkit-scrollbar-track { background: transparent; }
-    .wa-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.25); border-radius: 999px; }
-    .wa-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.45); }
+    /* Slim Custom Scrollbar (override global theme scrollbar) */
+    .wa-scroll::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
+    .wa-scroll::-webkit-scrollbar-track { background: transparent !important; }
+    .wa-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.26) !important; border-radius: 999px !important; }
+    .wa-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.48) !important; }
+    .wa-scroll::-webkit-scrollbar-button { display: none !important; }
     .wa-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
-    .wa-no-scrollbar::-webkit-scrollbar { display: none; }
+    .wa-no-scrollbar::-webkit-scrollbar { display: none !important; }
 
     /* Left Sidebar */
     .wa-sidebar {
@@ -40,6 +41,7 @@
     }
 
     .wa-sidebar-header {
+        height: 64px;
         background: linear-gradient(115deg, #032b35 0%, #054859 55%, #076c7e 100%);
         color: #ffffff;
     }
@@ -51,6 +53,7 @@
     }
 
     .wa-chat-header {
+        height: 64px;
         background: #ffffff;
         border-bottom: 1px solid #e2e8f0;
     }
@@ -129,31 +132,24 @@
         border-left-color: #10b981 !important;
     }
 
-    /* Authentic Refined Chat Wallpaper */
+    /* Clean Modern Subtle Wallpaper */
     .wa-canvas {
-        background-color: #ebe5dc;
-        background-image:
-            radial-gradient(circle at 25% 25%, rgba(16, 185, 129, 0.04) 0%, transparent 45%),
-            radial-gradient(circle at 75% 75%, rgba(6, 95, 70, 0.035) 0%, transparent 45%),
-            linear-gradient(135deg, rgba(15, 23, 42, 0.018) 25%, transparent 25%),
-            linear-gradient(225deg, rgba(15, 23, 42, 0.018) 25%, transparent 25%);
-        background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        background-color: #f3efe9;
+        background-image: radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+        background-size: 18px 18px;
     }
     .dark .wa-canvas {
         background-color: #0b141a;
-        background-image:
-            radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
-            linear-gradient(135deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%),
-            linear-gradient(225deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%);
-        background-size: 100% 100%, 36px 36px, 36px 36px;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+        background-size: 18px 18px;
     }
 
     .wa-date-pill {
-        background: rgba(255, 255, 255, 0.88);
+        background: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(8px);
         color: #475569;
         border: 1px solid rgba(15, 23, 42, 0.06);
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
     }
     .dark .wa-date-pill {
         background: rgba(24, 34, 41, 0.9);
@@ -164,11 +160,11 @@
     /* Bubbles with Speech Tail */
     .wa-bubble {
         position: relative;
-        min-width: 96px;
-        max-width: min(76%, 540px);
-        padding: 8px 12px 6px 12px;
+        min-width: 74px;
+        max-width: min(74%, 520px);
+        padding: 7px 11px 5px 11px;
         font-size: 13.5px;
-        line-height: 1.48;
+        line-height: 1.45;
         word-break: break-word;
     }
     .wa-msg-text {
@@ -180,10 +176,14 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        gap: 5px;
-        margin-top: 3px;
+        gap: 4px;
+        margin-top: 2px;
         font-size: 10px;
         line-height: 1;
+    }
+    .wa-quick-fade {
+        -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 92%, transparent 100%);
     }
     .wa-bubble-in {
         background: #ffffff;
@@ -606,7 +606,7 @@
                     <!-- Composer + Quick Replies -->
                     <div class="wa-composer-bar px-4 py-2.5 space-y-2">
                         <!-- Quick Reply Chips -->
-                        <div class="wa-no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+                        <div class="wa-no-scrollbar wa-quick-fade flex items-center gap-1.5 overflow-x-auto pr-4">
                             <template x-for="tpl in quickReplies" :key="tpl">
                                 <button type="button"
                                         @click="replyText = tpl; $nextTick(() => $refs.replyInput.focus())"
@@ -660,10 +660,10 @@ function waChatApp() {
         lastNotifiedInboundId: 0,
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
         quickReplies: [
-            'Halo, ada yang bisa kami bantu?',
-            'Mohon infokan nama atau nomor internet Anda.',
-            'Terima kasih, pembayaran sudah kami verifikasi.',
-            'Baik, sedang kami cek ke tim teknis ya.'
+            'Halo, ada yang bisa dibantu?',
+            'Mohon infokan nomor internet Anda.',
+            'Terima kasih, pembayaran sudah diverifikasi.',
+            'Baik, sedang kami cek ke tim teknis.'
         ],
 
         get totalUnread() {

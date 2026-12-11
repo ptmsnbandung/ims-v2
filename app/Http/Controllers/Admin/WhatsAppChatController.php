@@ -460,12 +460,43 @@ class WhatsAppChatController extends Controller
 
         $proofUrl = asset('uploads/bukti_transfer/' . $destFilename);
         $adminName = Auth::user()->nama ?? Auth::user()->name ?? Auth::user()->username ?? 'Admin';
-        $isPaid = (string) ($inv->status_bill_lay ?? '') === '15';
-        $pcStatus = $isPaid ? 'approved' : 'pending';
-        $pcCols = Schema::getColumnListing('payment_confirmations');
-        $bank = trim((string) ($validated['destination_bank'] ?? ''));
-        $notes = trim((string) ($validated['notes'] ?? '')) ?: 'Bukti transfer dari Live Chat WhatsApp';
+        $now = now()->toDateTimeString();
+        $bank = trim((string) ($validated['destination_bank'] ?? '')) ?: 'BCA';
+        $notes = trim((string) ($validated['notes'] ?? '')) ?: 'Pembayaran Transfer Bank Terverifikasi (via Live Chat WA)';
+        $nominal = (float) ($inv->total_layanan ?? 0);
 
+        // 1. Langsung approve lunas di trx_billing_layanan (sama seperti confirmPayment di FinanceController)
+        $trxUpdate = [
+            'status_bill_lay' => '15',
+            'payment_paid'    => $now,
+            'amount_paid'     => (string) $nominal,
+            'merchant_type'   => $bank,
+            'payment_type'    => '2',
+            'date_update'     => $now,
+            'user_update'     => $adminName,
+        ];
+        if (Schema::hasColumn('trx_billing_layanan', 'destination_bank')) {
+            $trxUpdate['destination_bank'] = $bank;
+        }
+        DB::table('trx_billing_layanan')
+            ->where('kode_billing_layanan', $kodeBilling)
+            ->update($trxUpdate);
+
+        // 2. Catat log pelunasan di trx_billing_layanan_log
+        if (Schema::hasTable('trx_billing_layanan_log')) {
+            DB::table('trx_billing_layanan_log')->insert([
+                'kode_billing_lay_log' => 'LOG-' . uniqid(),
+                'kode_billing_layanan' => $kodeBilling,
+                'status_bill_lay'      => '15',
+                'note_billing_lay'     => "Payment verified via Live Chat WA ({$bank} - Rp " . number_format($nominal, 0, ',', '.') . "): {$notes} by {$adminName}",
+                'date_create'          => $now,
+                'user_create'          => $adminName,
+                'hide'                 => '0',
+            ]);
+        }
+
+        // 3. Simpan / update payment_confirmations dengan status approved
+        $pcCols = Schema::getColumnListing('payment_confirmations');
         $existPc = DB::table('payment_confirmations')
             ->where('kode_billing_layanan', $kodeBilling)
             ->orWhere('kode_billing_layanan', str_replace('/', '-', $kodeBilling))
@@ -475,13 +506,17 @@ class WhatsAppChatController extends Controller
         if ($existPc) {
             $updateData = [
                 'proof_file' => $proofUrl,
+                'status'     => 'approved',
                 'notes'      => $notes,
-                'updated_at' => now()->toDateTimeString(),
+                'updated_at' => $now,
             ];
-            if (in_array('admin_notes', $pcCols)) {
-                $updateData['admin_notes'] = "Dilampirkan dari Live Chat WA oleh {$adminName}";
+            if (in_array('verified_at', $pcCols)) {
+                $updateData['verified_at'] = $now;
             }
-            if ($bank !== '' && in_array('destination_bank', $pcCols)) {
+            if (in_array('admin_notes', $pcCols)) {
+                $updateData['admin_notes'] = "Approved dari Live Chat WA oleh {$adminName}";
+            }
+            if (in_array('destination_bank', $pcCols)) {
                 $updateData['destination_bank'] = $bank;
             }
             DB::table('payment_confirmations')->where('id', $existPc->id)->update($updateData);
@@ -491,33 +526,26 @@ class WhatsAppChatController extends Controller
                 'customer_id'          => $inv->nomor_internet ?: $kodeBilling,
                 'customer_name'        => $inv->nama_pelanggan ?: ($msg->contact_name ?: $inv->nomor_internet),
                 'proof_file'           => $proofUrl,
-                'status'               => $pcStatus,
+                'status'               => 'approved',
                 'notes'                => $notes,
-                'created_at'           => now()->toDateTimeString(),
-                'updated_at'           => now()->toDateTimeString(),
+                'created_at'           => $now,
+                'updated_at'           => $now,
             ];
+            if (in_array('verified_at', $pcCols)) {
+                $insertData['verified_at'] = $now;
+            }
             if (in_array('admin_notes', $pcCols)) {
-                $insertData['admin_notes'] = "Dilampirkan dari Live Chat WA oleh {$adminName}";
+                $insertData['admin_notes'] = "Approved dari Live Chat WA oleh {$adminName}";
             }
-            if ($bank !== '' && in_array('destination_bank', $pcCols)) {
+            if (in_array('destination_bank', $pcCols)) {
                 $insertData['destination_bank'] = $bank;
-            }
-            if ($isPaid && in_array('verified_at', $pcCols)) {
-                $insertData['verified_at'] = now()->toDateTimeString();
             }
             DB::table('payment_confirmations')->insert($insertData);
         }
 
-        // Update destination_bank di trx_billing_layanan jika dipilih
-        if ($bank !== '' && Schema::hasColumn('trx_billing_layanan', 'destination_bank')) {
-            DB::table('trx_billing_layanan')
-                ->where('kode_billing_layanan', $kodeBilling)
-                ->update(['destination_bank' => $bank]);
-        }
-
         return response()->json([
             'success' => true,
-            'message' => "Bukti transfer berhasil dihubungkan ke {$kodeBilling} di Billing Layanan!",
+            'message' => "Bukti transfer berhasil disimpan & {$kodeBilling} langsung berstatus LUNAS (Approved)!",
         ]);
     }
 

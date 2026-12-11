@@ -1021,7 +1021,7 @@
                                     :disabled="proofSubmitting || !proofSelectedKode"
                                     class="px-4 py-2 rounded-xl text-xs font-bold text-white transition cursor-pointer disabled:opacity-45"
                                     style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                                <span x-text="proofSubmitting ? 'Menyimpan...' : 'Simpan ke Billing Layanan'"></span>
+                                <span x-text="proofSubmitting ? 'Memproses...' : 'Simpan & Approve Lunas'"></span>
                             </button>
                         </div>
                     </div>

@@ -430,7 +430,7 @@
                                     <template x-if="conv.last_direction === 'outbound'">
                                         <span class="shrink-0 inline-flex items-center" :class="conv.last_status === 'read' ? 'wa-tick-read' : 'wa-tick-muted'">
                                             <template x-if="conv.last_status === 'read' || conv.last_status === 'delivered'">
-                                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5l4.2 4.2L15 8"/><path d="M9.5 16.7l4.2-4.2L22 4.2"/></svg>
+                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12.5 6.5 17.5 16 7.5"/><path d="M11.5 16.5 12.5 17.5 22 7.5"/></svg>
                                             </template>
                                             <template x-if="conv.last_status !== 'read' && conv.last_status !== 'delivered'">
                                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
@@ -545,7 +545,7 @@
                                                 <span class="inline-flex items-center"
                                                       :class="msg.status === 'read' ? 'wa-tick-read' : (msg.status === 'failed' ? 'text-rose-500' : 'wa-tick-muted')">
                                                     <template x-if="msg.status === 'read' || msg.status === 'delivered'">
-                                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5l4.2 4.2L15 8"/><path d="M9.5 16.7l4.2-4.2L22 4.2"/></svg>
+                                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12.5 6.5 17.5 16 7.5"/><path d="M11.5 16.5 12.5 17.5 22 7.5"/></svg>
                                                     </template>
                                                     <template x-if="msg.status === 'sent'">
                                                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>

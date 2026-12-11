@@ -649,30 +649,13 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center shrink-0">
                             <span :class="activeConv.window_open ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'"
                                   class="px-2 sm:px-3 py-1 rounded-full border text-[10px] sm:text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
                                 <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="activeConv.window_open ? 'bg-emerald-500' : 'bg-amber-500'"></span>
                                 <span class="hidden sm:inline" x-text="activeConv.window_open ? ('Sesi 24j • s/d ' + activeConv.window_expires) : 'Di luar sesi 24j'"></span>
                                 <span class="sm:hidden" x-text="activeConv.window_open ? '24j' : 'Expired'"></span>
                             </span>
-
-                            <!-- Fullscreen / Expand Toggle -->
-                            <button type="button"
-                                    @click="toggleFullscreen()"
-                                    :title="isFullscreen ? 'Keluar Full Screen (Esc)' : 'Perbesar Full Screen'"
-                                    class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer shrink-0">
-                                <template x-if="!isFullscreen">
-                                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
-                                    </svg>
-                                </template>
-                                <template x-if="isFullscreen">
-                                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9 3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5 5.25 5.25" />
-                                    </svg>
-                                </template>
-                            </button>
                         </div>
                     </div>
 

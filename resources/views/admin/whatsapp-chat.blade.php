@@ -264,9 +264,11 @@
 
     /* Quick Replies */
     .wa-quick-chip {
-        background: #ffffff;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(6px);
         color: #334155;
-        border: 1px solid #cbd5e1;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
         transition: all 0.14s ease;
     }
     .wa-quick-chip:hover {
@@ -275,41 +277,46 @@
         color: #065f46;
     }
     .dark .wa-quick-chip {
-        background: #202c33;
+        background: rgba(32, 44, 51, 0.92);
         color: #cbd5e1;
         border-color: #334155;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
     }
     .dark .wa-quick-chip:hover {
-        background: rgba(16, 185, 129, 0.16);
+        background: rgba(16, 185, 129, 0.18);
         border-color: #10b981;
         color: #34d399;
     }
 
-    /* Composer */
+    /* Floating WhatsApp-Style Composer */
     .wa-composer-bar {
-        background: #f0f2f5;
-        border-top: 1px solid #cbd5e1;
+        background: transparent;
+        border-top: 0;
+        padding: 4px 14px 12px 14px;
     }
     .dark .wa-composer-bar {
-        background: #182229;
-        border-top-color: #334155;
+        background: transparent;
+        border-top: 0;
     }
 
     .wa-composer-input {
         background: #ffffff;
-        border: 1px solid #d1d5db;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        border-radius: 26px;
         color: #111b21;
-        transition: all 0.15s ease;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.06);
+        transition: all 0.16s ease;
     }
     .wa-composer-input:focus {
         border-color: #10b981;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.16), 0 0 0 3px rgba(16, 185, 129, 0.14);
         outline: none;
     }
     .dark .wa-composer-input {
-        background: #2a3942;
+        background: #202c33;
         border-color: #334155;
         color: #f8fafc;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
     .dark .wa-composer-input:focus {
         border-color: #10b981;
@@ -670,28 +677,28 @@
                     </div>
 
                     <!-- Composer + Quick Replies -->
-                    <div class="wa-composer-bar px-4 py-2.5 space-y-2">
+                    <div class="wa-composer-bar space-y-2">
                         <!-- Quick Reply Chips -->
                         <div class="wa-no-scrollbar wa-quick-fade flex items-center gap-1.5 overflow-x-auto pr-4">
                             <template x-for="tpl in quickReplies" :key="tpl">
                                 <button type="button"
                                         @click="replyText = tpl; $nextTick(() => $refs.replyInput.focus())"
-                                        class="wa-quick-chip px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0"
+                                        class="wa-quick-chip px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0"
                                         x-text="tpl"></button>
                             </template>
                         </div>
 
                         <template x-if="sendError">
-                            <div class="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-700 dark:text-rose-300" x-text="sendError"></div>
+                            <div class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-700 dark:text-rose-300" x-text="sendError"></div>
                         </template>
 
-                        <form @submit.prevent="sendMessage()" class="flex items-center gap-2">
+                        <form @submit.prevent="sendMessage()" class="flex items-center gap-2.5">
                             <textarea x-ref="replyInput"
                                       x-model="replyText"
                                       @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); sendMessage(); }"
                                       rows="1"
                                       placeholder="Ketik pesan balasan..."
-                                      class="wa-composer-input wa-no-scrollbar flex-1 resize-none rounded-2xl px-3.5 sm:px-4 py-2.5 text-[13px] placeholder-slate-400 max-h-32"></textarea>
+                                      class="wa-composer-input wa-no-scrollbar flex-1 resize-none px-4 py-2.5 text-[13.5px] placeholder-slate-400 max-h-32"></textarea>
                             <button type="submit"
                                     :disabled="sending || !replyText.trim()"
                                     title="Kirim Pesan"

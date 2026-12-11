@@ -160,16 +160,16 @@
         border-left-color: #10b981 !important;
     }
 
-    /* Clean Modern Subtle Wallpaper */
+    /* Authentic WhatsApp-Style Subtle Doodle Wallpaper Texture */
     .wa-canvas {
-        background-color: #f3efe9;
-        background-image: radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-        background-size: 18px 18px;
+        background-color: #efeae2;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%230f172a' stroke-opacity='0.065' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 28h22a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H33l-7 6v-6h-2a6 6 0 0 1-6-6V34a6 6 0 0 1 6-6z'/%3E%3Cpath d='M104 26l16 7-16 7 3-7-3-7z'/%3E%3Ccircle cx='178' cy='38' r='11'/%3E%3Cpath d='M174 36h.01M182 36h.01M174 42c2 2 6 2 8 0'/%3E%3Cpath d='M32 108c4-5 12-5 16 0M36 113c2-3 6-3 8 0M40 118h.01'/%3E%3Cpath d='M110 98l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6z'/%3E%3Crect x='166' y='96' width='24' height='18' rx='3'/%3E%3Cpath d='M166 100l12 8 12-8'/%3E%3Cpath d='M28 176l7-7a5 5 0 0 1 7 7l-10 10a3 3 0 0 1-4-4l9-9'/%3E%3Cpath d='M98 174a10 10 0 0 1 20 0c0 6-10 14-10 14s-10-8-10-14z'/%3E%3Ccircle cx='108' cy='174' r='3'/%3E%3Cpath d='M168 178c0-6 5-11 11-11s11 5 11 11-5 11-11 11h-11v-11z'/%3E%3Cpath d='M175 178h8M175 182h5'/%3E%3Cpath d='M70 64l5 5M75 64l-5 5M144 68a4 4 0 1 0 0 .01M72 146a4 4 0 1 0 0 .01M146 142l5 5M151 142l-5 5'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 220px 220px;
     }
     .dark .wa-canvas {
         background-color: #0b141a;
-        background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-        background-size: 18px 18px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.055' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 28h22a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H33l-7 6v-6h-2a6 6 0 0 1-6-6V34a6 6 0 0 1 6-6z'/%3E%3Cpath d='M104 26l16 7-16 7 3-7-3-7z'/%3E%3Ccircle cx='178' cy='38' r='11'/%3E%3Cpath d='M174 36h.01M182 36h.01M174 42c2 2 6 2 8 0'/%3E%3Cpath d='M32 108c4-5 12-5 16 0M36 113c2-3 6-3 8 0M40 118h.01'/%3E%3Cpath d='M110 98l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6z'/%3E%3Crect x='166' y='96' width='24' height='18' rx='3'/%3E%3Cpath d='M166 100l12 8 12-8'/%3E%3Cpath d='M28 176l7-7a5 5 0 0 1 7 7l-10 10a3 3 0 0 1-4-4l9-9'/%3E%3Cpath d='M98 174a10 10 0 0 1 20 0c0 6-10 14-10 14s-10-8-10-14z'/%3E%3Ccircle cx='108' cy='174' r='3'/%3E%3Cpath d='M168 178c0-6 5-11 11-11s11 5 11 11-5 11-11 11h-11v-11z'/%3E%3Cpath d='M175 178h8M175 182h5'/%3E%3Cpath d='M70 64l5 5M75 64l-5 5M144 68a4 4 0 1 0 0 .01M72 146a4 4 0 1 0 0 .01M146 142l5 5M151 142l-5 5'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 220px 220px;
     }
 
     .wa-date-pill {

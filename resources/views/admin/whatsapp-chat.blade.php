@@ -707,11 +707,30 @@
                                     </div>
                                 </template>
 
-                                <!-- Message Bubble -->
+                                <!-- Message Bubble with Avatar -->
                                 <div :class="[
-                                        msg.direction === 'outbound' ? 'flex justify-end' : 'flex justify-start',
+                                        msg.direction === 'outbound' ? 'flex justify-end items-start gap-2' : 'flex justify-start items-start gap-2',
                                         (idx > 0 && messages[idx - 1].direction === msg.direction && msg.date_label === messages[idx - 1].date_label) ? 'mt-1' : 'mt-3'
                                      ]">
+                                    <!-- Inbound Avatar (Left, shown on first bubble of group) -->
+                                    <template x-if="msg.direction !== 'outbound'">
+                                        <div class="w-7 h-7 shrink-0">
+                                            <template x-if="idx === 0 || messages[idx - 1].direction !== msg.direction || msg.date_label !== messages[idx - 1].date_label">
+                                                <div :class="activeConv && activeConv.nomor_internet ? 'wa-avatar' : 'wa-avatar-wa'"
+                                                     class="w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center uppercase shadow-xs">
+                                                    <template x-if="activeConv && activeConv.display_name && !activeConv.display_name.startsWith('+')">
+                                                        <span x-text="activeConv.display_name.substring(0, 2)"></span>
+                                                    </template>
+                                                    <template x-if="!activeConv || !activeConv.display_name || activeConv.display_name.startsWith('+')">
+                                                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                                                        </svg>
+                                                    </template>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+
                                     <div :class="[
                                             msg.direction === 'outbound' ? 'wa-bubble wa-bubble-out' : 'wa-bubble wa-bubble-in',
                                             (idx === 0 || messages[idx - 1].direction !== msg.direction || msg.date_label !== messages[idx - 1].date_label) ? 'wa-tail' : ''
@@ -772,6 +791,18 @@
                                             </template>
                                         </div>
                                     </div>
+
+                                    <!-- Outbound Avatar (Right, shown on first bubble of group) -->
+                                    <template x-if="msg.direction === 'outbound'">
+                                        <div class="w-7 h-7 shrink-0">
+                                            <template x-if="idx === 0 || messages[idx - 1].direction !== msg.direction || msg.date_label !== messages[idx - 1].date_label">
+                                                <div class="w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center uppercase text-white shadow-xs"
+                                                     style="background: linear-gradient(135deg, #075e54 0%, #128c7e 100%);"
+                                                     :title="msg.sent_by || 'Admin'"
+                                                     x-text="(msg.sent_by || 'AD').substring(0, 2)"></div>
+                                            </template>
+                                        </div>
+                                    </template>
                                 </div>
                             </div>
                         </template>

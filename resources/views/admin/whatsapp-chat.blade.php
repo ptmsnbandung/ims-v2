@@ -26,6 +26,8 @@
     .wa-scroll::-webkit-scrollbar-track { background: transparent; }
     .wa-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.25); border-radius: 999px; }
     .wa-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.45); }
+    .wa-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .wa-no-scrollbar::-webkit-scrollbar { display: none; }
 
     /* Left Sidebar */
     .wa-sidebar {
@@ -568,7 +570,7 @@
                     <!-- Composer + Quick Replies -->
                     <div class="wa-composer-bar px-4 py-2.5 space-y-2">
                         <!-- Quick Reply Chips -->
-                        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                        <div class="wa-no-scrollbar flex items-center gap-1.5 overflow-x-auto">
                             <template x-for="tpl in quickReplies" :key="tpl">
                                 <button type="button"
                                         @click="replyText = tpl; $nextTick(() => $refs.replyInput.focus())"
@@ -616,6 +618,9 @@ function waChatApp() {
         sending: false,
         sendError: '',
         pollTimer: null,
+        eventSource: null,
+        liveConnected: false,
+        lastKnownUnread: 0,
         quickReplies: [
             'Halo, ada yang bisa kami bantu?',
             'Mohon infokan nama atau nomor internet Anda.',
@@ -635,13 +640,80 @@ function waChatApp() {
         },
 
         init() {
-            this.fetchConversations();
+            this.fetchConversations().then(() => {
+                this.lastKnownUnread = this.totalUnread;
+                this.updateTabTitle();
+            });
+            this.connectLiveStream();
+
+            // Fallback ringan tiap 12 detik jika SSE terputus sementara
             this.pollTimer = setInterval(() => {
-                this.fetchConversations();
-                if (this.activeConv) {
-                    this.fetchMessages(this.activeConv.wa_number, false);
+                if (!this.liveConnected) {
+                    this.refreshAll();
                 }
-            }, 5000);
+            }, 12000);
+
+            window.addEventListener('beforeunload', () => {
+                if (this.eventSource) this.eventSource.close();
+            });
+        },
+
+        connectLiveStream() {
+            if (typeof EventSource === 'undefined') {
+                this.pollTimer = setInterval(() => this.refreshAll(), 3000);
+                return;
+            }
+            if (this.eventSource) this.eventSource.close();
+
+            this.eventSource = new EventSource(`{{ route('admin.wa-chat.stream') }}`);
+            this.eventSource.onopen = () => {
+                this.liveConnected = true;
+            };
+            this.eventSource.addEventListener('wa_update', async (e) => {
+                const payload = JSON.parse(e.data || '{}');
+                const prevUnread = this.lastKnownUnread;
+                await this.refreshAll();
+                if ((payload.unread || 0) > prevUnread || this.totalUnread > prevUnread) {
+                    this.playPing();
+                }
+                this.lastKnownUnread = this.totalUnread;
+                this.updateTabTitle();
+            });
+            this.eventSource.onerror = () => {
+                this.liveConnected = false;
+            };
+        },
+
+        async refreshAll() {
+            await this.fetchConversations();
+            if (this.activeConv) {
+                await this.fetchMessages(this.activeConv.wa_number, false);
+            }
+            this.updateTabTitle();
+        },
+
+        updateTabTitle() {
+            const count = this.totalUnread;
+            document.title = count > 0
+                ? `(${count}) Live Chat WhatsApp Business - IMS`
+                : 'Live Chat WhatsApp Business - IMS';
+        },
+
+        playPing() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.22);
+            } catch (e) {}
         },
 
         async fetchConversations() {

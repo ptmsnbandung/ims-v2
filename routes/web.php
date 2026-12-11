@@ -69,6 +69,7 @@ Route::middleware('auth')->group(function () {
         // 3b. Live Chat & Monitoring WhatsApp Business
         Route::prefix('whatsapp-chat')->name('wa-chat.')->group(function () {
             Route::get('/', [WhatsAppChatController::class, 'index'])->name('index');
+            Route::get('/stream', [WhatsAppChatController::class, 'stream'])->name('stream');
             Route::get('/conversations', [WhatsAppChatController::class, 'conversations'])->name('conversations');
             Route::get('/messages/{waNumber}', [WhatsAppChatController::class, 'messages'])->name('messages');
             Route::post('/send', [WhatsAppChatController::class, 'send'])->name('send');

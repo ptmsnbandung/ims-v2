@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class WhatsAppChatController extends Controller
 {
@@ -25,6 +26,58 @@ class WhatsAppChatController extends Controller
             'isConfigured' => $this->metaWaService->isConfigured(),
             'tableReady'   => Schema::hasTable('tb_wa_messages'),
         ]);
+    }
+
+    public function stream(Request $request): StreamedResponse
+    {
+        if (session()->isStarted()) {
+            session()->save();
+        }
+
+        $lastVersion = (string) $request->query('v', '');
+
+        $response = new StreamedResponse(function () use (&$lastVersion) {
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+
+            $startTime = time();
+            while ((time() - $startTime) < 25) {
+                if (connection_aborted()) {
+                    break;
+                }
+
+                if (Schema::hasTable('tb_wa_messages')) {
+                    $snap = DB::table('tb_wa_messages')
+                        ->selectRaw("COALESCE(MAX(id), 0) as max_id, COALESCE(MAX(updated_at), '') as max_upd, SUM(CASE WHEN direction = 'inbound' AND is_read = 0 THEN 1 ELSE 0 END) as unread")
+                        ->first();
+
+                    $ver = ($snap->max_id ?? 0) . '|' . ($snap->max_upd ?? '') . '|' . ($snap->unread ?? 0);
+
+                    if ($lastVersion !== '' && $ver !== $lastVersion) {
+                        echo "event: wa_update\n";
+                        echo "data: " . json_encode([
+                            'version' => $ver,
+                            'max_id'  => (int) ($snap->max_id ?? 0),
+                            'unread'  => (int) ($snap->unread ?? 0),
+                        ]) . "\n\n";
+                        flush();
+                    }
+                    $lastVersion = $ver;
+                }
+
+                echo ": ping\n\n";
+                flush();
+                sleep(1);
+            }
+        });
+
+        $response->headers->set('Content-Type', 'text/event-stream');
+        $response->headers->set('Cache-Control', 'no-cache, no-transform');
+        $response->headers->set('Connection', 'keep-alive');
+        $response->headers->set('X-Accel-Buffering', 'no');
+
+        return $response;
     }
 
     public function conversations(Request $request): JsonResponse

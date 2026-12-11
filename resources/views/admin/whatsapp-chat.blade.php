@@ -6,10 +6,16 @@
 
 @section('content')
 <style>
+    html, body {
+        overflow: hidden !important;
+        height: 100% !important;
+    }
     .wa-shell {
         width: 100%;
         height: calc(100vh - var(--wa-nav-h, 64px));
-        min-height: 420px;
+        height: calc(100dvh - var(--wa-nav-h, 64px));
+        max-height: calc(100dvh - var(--wa-nav-h, 64px));
+        min-height: 0;
         background: #ffffff;
         border: 0;
         border-radius: 0;
@@ -22,8 +28,9 @@
         z-index: 60 !important;
         width: 100vw !important;
         height: 100vh !important;
-        min-height: 100vh !important;
-        max-height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+        max-height: 100dvh !important;
         margin: 0 !important;
         border-radius: 0 !important;
         border: 0 !important;
@@ -74,6 +81,7 @@
 
     .wa-chat-header {
         height: 64px;
+        flex-shrink: 0;
         background: #ffffff;
         border-bottom: 1px solid #cbd5e1;
     }
@@ -290,6 +298,7 @@
 
     /* Floating WhatsApp-Style Composer */
     .wa-composer-bar {
+        flex-shrink: 0;
         background: transparent;
         border-top: 0;
         padding: 4px 14px 12px 14px;

@@ -300,6 +300,170 @@ class WhatsAppChatController extends Controller
         ]);
     }
 
+    public function customerInvoices(Request $request): JsonResponse
+    {
+        $nomorInternet = trim((string) $request->query('nomor_internet', ''));
+        $search = trim((string) $request->query('q', ''));
+
+        if (!Schema::hasTable('trx_billing_layanan')) {
+            return response()->json(['invoices' => []]);
+        }
+
+        $query = DB::table('trx_billing_layanan as b')
+            ->leftJoin('m_status_bill_lay as st', 'st.status_bill_lay', '=', 'b.status_bill_lay')
+            ->leftJoin('view_batchjob as v', 'v.nomor_internet', '=', 'b.nomor_internet')
+            ->where('b.hide', '0')
+            ->select(
+                'b.kode_billing_layanan',
+                'b.nomor_internet',
+                DB::raw('COALESCE(v.nama_pelanggan, b.nomor_internet) as nama_pelanggan'),
+                'b.periode_tagihan',
+                'b.bulan_tagihan',
+                'b.tahun_tagihan',
+                'b.total_layanan',
+                'b.status_bill_lay',
+                DB::raw("COALESCE(st.desc_bill_lay, 'Unpaid') as status_label")
+            );
+
+        if ($nomorInternet !== '') {
+            $query->where('b.nomor_internet', $nomorInternet);
+        } elseif ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('b.nomor_internet', 'like', "%{$search}%")
+                    ->orWhere('b.kode_billing_layanan', 'like', "%{$search}%")
+                    ->orWhere('v.nama_pelanggan', 'like', "%{$search}%");
+            });
+        } else {
+            return response()->json(['invoices' => []]);
+        }
+
+        $invoices = $query
+            ->orderByRaw("CASE WHEN b.status_bill_lay = '15' THEN 1 ELSE 0 END ASC")
+            ->orderByDesc('b.tahun_tagihan')
+            ->orderByDesc('b.bulan_tagihan')
+            ->limit(25)
+            ->get()
+            ->map(fn ($inv) => [
+                'kode_billing'   => $inv->kode_billing_layanan,
+                'nomor_internet' => $inv->nomor_internet,
+                'nama_pelanggan' => $inv->nama_pelanggan,
+                'periode'        => $inv->periode_tagihan ?: ($inv->bulan_tagihan . '/' . $inv->tahun_tagihan),
+                'total'          => (float) ($inv->total_layanan ?? 0),
+                'is_paid'        => (string) $inv->status_bill_lay === '15',
+                'status_label'   => (string) $inv->status_bill_lay === '15' ? 'PAID (Lunas)' : ($inv->status_label ?: 'Belum Bayar'),
+            ]);
+
+        return response()->json(['invoices' => $invoices]);
+    }
+
+    public function attachPaymentProof(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'message_id'       => ['required', 'integer'],
+            'kode_billing'     => ['required', 'string', 'max:100'],
+            'destination_bank' => ['nullable', 'string', 'max:100'],
+            'notes'            => ['nullable', 'string', 'max:500'],
+        ]);
+
+        if (!Schema::hasTable('tb_wa_messages') || !Schema::hasTable('payment_confirmations')) {
+            return response()->json(['success' => false, 'message' => 'Tabel yang dibutuhkan belum tersedia.'], 500);
+        }
+
+        $msg = DB::table('tb_wa_messages')->where('id', $validated['message_id'])->first();
+        if (!$msg || empty($msg->media_url)) {
+            return response()->json(['success' => false, 'message' => 'File media pesan WhatsApp tidak ditemukan.'], 404);
+        }
+
+        $relMedia = ltrim((string) $msg->media_url, '/');
+        $srcPath = public_path($relMedia);
+        if (!file_exists($srcPath)) {
+            return response()->json(['success' => false, 'message' => 'File fisik bukti tidak ditemukan di server.'], 404);
+        }
+
+        $kodeBilling = trim($validated['kode_billing']);
+        $inv = DB::table('trx_billing_layanan')
+            ->leftJoin('view_batchjob as v', 'v.nomor_internet', '=', 'trx_billing_layanan.nomor_internet')
+            ->where('trx_billing_layanan.kode_billing_layanan', $kodeBilling)
+            ->select('trx_billing_layanan.*', 'v.nama_pelanggan')
+            ->first();
+
+        if (!$inv) {
+            return response()->json(['success' => false, 'message' => 'Invoice tidak ditemukan di Billing Layanan.'], 404);
+        }
+
+        $ext = strtolower(pathinfo($srcPath, PATHINFO_EXTENSION) ?: 'jpg');
+        $destDir = public_path('uploads/bukti_transfer');
+        if (!is_dir($destDir)) {
+            @mkdir($destDir, 0775, true);
+        }
+        $destFilename = 'proof_wa_' . preg_replace('/[^a-zA-Z0-9]/', '_', $kodeBilling) . '_' . time() . '.' . $ext;
+        if (!@copy($srcPath, $destDir . DIRECTORY_SEPARATOR . $destFilename)) {
+            return response()->json(['success' => false, 'message' => 'Gagal menyalin file ke folder bukti transfer.'], 500);
+        }
+
+        $proofUrl = asset('uploads/bukti_transfer/' . $destFilename);
+        $adminName = Auth::user()->nama ?? Auth::user()->name ?? Auth::user()->username ?? 'Admin';
+        $isPaid = (string) ($inv->status_bill_lay ?? '') === '15';
+        $pcStatus = $isPaid ? 'approved' : 'pending';
+        $pcCols = Schema::getColumnListing('payment_confirmations');
+        $bank = trim((string) ($validated['destination_bank'] ?? ''));
+        $notes = trim((string) ($validated['notes'] ?? '')) ?: 'Bukti transfer dari Live Chat WhatsApp';
+
+        $existPc = DB::table('payment_confirmations')
+            ->where('kode_billing_layanan', $kodeBilling)
+            ->orWhere('kode_billing_layanan', str_replace('/', '-', $kodeBilling))
+            ->orWhere('kode_billing_layanan', str_replace('-', '/', $kodeBilling))
+            ->first();
+
+        if ($existPc) {
+            $updateData = [
+                'proof_file' => $proofUrl,
+                'notes'      => $notes,
+                'updated_at' => now()->toDateTimeString(),
+            ];
+            if (in_array('admin_notes', $pcCols)) {
+                $updateData['admin_notes'] = "Dilampirkan dari Live Chat WA oleh {$adminName}";
+            }
+            if ($bank !== '' && in_array('destination_bank', $pcCols)) {
+                $updateData['destination_bank'] = $bank;
+            }
+            DB::table('payment_confirmations')->where('id', $existPc->id)->update($updateData);
+        } else {
+            $insertData = [
+                'kode_billing_layanan' => $kodeBilling,
+                'customer_id'          => $inv->nomor_internet ?: $kodeBilling,
+                'customer_name'        => $inv->nama_pelanggan ?: ($msg->contact_name ?: $inv->nomor_internet),
+                'proof_file'           => $proofUrl,
+                'status'               => $pcStatus,
+                'notes'                => $notes,
+                'created_at'           => now()->toDateTimeString(),
+                'updated_at'           => now()->toDateTimeString(),
+            ];
+            if (in_array('admin_notes', $pcCols)) {
+                $insertData['admin_notes'] = "Dilampirkan dari Live Chat WA oleh {$adminName}";
+            }
+            if ($bank !== '' && in_array('destination_bank', $pcCols)) {
+                $insertData['destination_bank'] = $bank;
+            }
+            if ($isPaid && in_array('verified_at', $pcCols)) {
+                $insertData['verified_at'] = now()->toDateTimeString();
+            }
+            DB::table('payment_confirmations')->insert($insertData);
+        }
+
+        // Update destination_bank di trx_billing_layanan jika dipilih
+        if ($bank !== '' && Schema::hasColumn('trx_billing_layanan', 'destination_bank')) {
+            DB::table('trx_billing_layanan')
+                ->where('kode_billing_layanan', $kodeBilling)
+                ->update(['destination_bank' => $bank]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Bukti transfer berhasil dihubungkan ke {$kodeBilling} di Billing Layanan!",
+        ]);
+    }
+
     protected function matchCustomersByPhone(array $waNumbers): array
     {
         if (empty($waNumbers)) {

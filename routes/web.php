@@ -73,6 +73,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/conversations', [WhatsAppChatController::class, 'conversations'])->name('conversations');
             Route::get('/messages/{waNumber}', [WhatsAppChatController::class, 'messages'])->name('messages');
             Route::post('/send', [WhatsAppChatController::class, 'send'])->name('send');
+            Route::get('/customer-invoices', [WhatsAppChatController::class, 'customerInvoices'])->name('customer-invoices');
+            Route::post('/attach-proof', [WhatsAppChatController::class, 'attachPaymentProof'])->name('attach-proof');
         });
 
         // 4. Monitoring AI (Gemini Multi-Key Pooling & Token Usage)

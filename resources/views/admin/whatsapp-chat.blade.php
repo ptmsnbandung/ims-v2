@@ -708,6 +708,19 @@
                                         <template x-if="msg.body">
                                             <div class="wa-msg-text" x-text="msg.body"></div>
                                         </template>
+                                        <template x-if="msg.direction === 'inbound' && msg.media_url && (msg.message_type === 'image' || msg.message_type === 'document')">
+                                            <div class="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-700/70">
+                                                <button type="button"
+                                                        @click="openBillingProofModal(msg)"
+                                                        class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer"
+                                                        style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+                                                    <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+                                                    </svg>
+                                                    <span>Jadikan Bukti Bayar</span>
+                                                </button>
+                                            </div>
+                                        </template>
                                         <div class="wa-msg-meta font-mono"
                                              :class="msg.direction === 'outbound' ? 'wa-tick-muted' : 'text-slate-400'">
                                             <template x-if="msg.direction === 'outbound' && msg.sent_by">
@@ -857,6 +870,97 @@
             </template>
         </div>
     </div>
+    <!-- Modal: Jadikan Bukti Pembayaran ke Billing Layanan -->
+    <div x-show="proofModalOpen"
+         x-transition.opacity
+         style="display: none;"
+         class="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+        <div @click.away="proofModalOpen = false"
+             class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-3.5 flex items-center justify-between text-white" style="background: linear-gradient(115deg, #032b35 0%, #054859 60%, #076c7e 100%);">
+                <div>
+                    <h3 class="text-sm font-bold">Hubungkan ke Billing Layanan</h3>
+                    <p class="text-[11px] text-emerald-200" x-text="activeConv ? (activeConv.display_name + (activeConv.nomor_internet ? ' • #' + activeConv.nomor_internet : '')) : ''"></p>
+                </div>
+                <button type="button" @click="proofModalOpen = false" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+
+            <div class="p-5 space-y-3.5">
+                <!-- Preview -->
+                <template x-if="proofTargetMsg && proofTargetMsg.media_url && proofTargetMsg.message_type === 'image'">
+                    <div class="flex justify-center bg-slate-100 dark:bg-slate-950 rounded-xl p-2 border border-slate-200 dark:border-slate-800">
+                        <img :src="proofTargetMsg.media_url" alt="Bukti" class="max-h-40 rounded-lg object-contain">
+                    </div>
+                </template>
+
+                <!-- Search invoice jika nomor WA belum terhubung otomatis -->
+                <div class="space-y-1">
+                    <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Cari Pelanggan / Invoice (opsional)</label>
+                    <div class="flex gap-1.5">
+                        <input type="text"
+                               x-model="proofInvoiceSearch"
+                               @keydown.enter.prevent="loadCustomerInvoices(true)"
+                               placeholder="Ketik nama, nomor internet, atau kode INV..."
+                               class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500">
+                        <button type="button" @click="loadCustomerInvoices(true)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 cursor-pointer">
+                            Cari
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dropdown Invoice -->
+                <div class="space-y-1">
+                    <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Pilih Tagihan (Billing Layanan)</label>
+                    <select x-model="proofSelectedKode"
+                            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500">
+                        <option value="" x-text="proofLoadingInvoices ? 'Memuat daftar tagihan...' : (proofInvoices.length ? '-- Pilih Invoice --' : 'Tidak ada tagihan ditemukan, gunakan kolom cari di atas')"></option>
+                        <template x-for="inv in proofInvoices" :key="inv.kode_billing">
+                            <option :value="inv.kode_billing"
+                                    x-text="inv.kode_billing + ' • ' + inv.periode + ' • Rp ' + Number(inv.total).toLocaleString('id-ID') + ' [' + inv.status_label + ']'"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <!-- Bank Tujuan & Catatan -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="space-y-1">
+                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Bank Tujuan</label>
+                        <select x-model="proofBank" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                            <option value="">-- Opsional --</option>
+                            <option value="BCA">BCA</option>
+                            <option value="BRI">BRI</option>
+                            <option value="Mandiri">Mandiri</option>
+                            <option value="BNI">BNI</option>
+                            <option value="QRIS">QRIS</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300">Catatan</label>
+                        <input type="text" x-model="proofNotes" placeholder="Transfer via WA..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                    </div>
+                </div>
+
+                <template x-if="proofFeedback">
+                    <div class="px-3 py-2 rounded-xl text-xs font-medium"
+                         :class="proofFeedbackError ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/50 dark:text-rose-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300'"
+                         x-text="proofFeedback"></div>
+                </template>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" @click="proofModalOpen = false" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button"
+                            @click="submitBillingProof()"
+                            :disabled="proofSubmitting || !proofSelectedKode"
+                            class="px-4 py-2 rounded-xl text-xs font-bold text-white transition cursor-pointer disabled:opacity-45"
+                            style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <span x-text="proofSubmitting ? 'Menyimpan...' : 'Simpan ke Billing Layanan'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -887,6 +991,17 @@ function waChatApp() {
         lastNotifiedInboundId: 0,
         isFullscreen: false,
         loadingMessages: false,
+        proofModalOpen: false,
+        proofTargetMsg: null,
+        proofInvoices: [],
+        proofSelectedKode: '',
+        proofInvoiceSearch: '',
+        proofBank: '',
+        proofNotes: '',
+        proofLoadingInvoices: false,
+        proofSubmitting: false,
+        proofFeedback: '',
+        proofFeedbackError: false,
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
         quickReplies: [
             'Halo, ada yang bisa dibantu?',
@@ -968,6 +1083,87 @@ function waChatApp() {
                 const el = this.$refs.chatScroll;
                 if (el) el.scrollTop = el.scrollHeight;
             });
+        },
+
+        async openBillingProofModal(msg) {
+            this.proofTargetMsg = msg;
+            this.proofInvoices = [];
+            this.proofSelectedKode = '';
+            this.proofInvoiceSearch = '';
+            this.proofBank = '';
+            this.proofNotes = msg.body || '';
+            this.proofFeedback = '';
+            this.proofFeedbackError = false;
+            this.proofModalOpen = true;
+            await this.loadCustomerInvoices(false);
+        },
+
+        async loadCustomerInvoices(useSearch = false) {
+            this.proofLoadingInvoices = true;
+            try {
+                const params = new URLSearchParams();
+                if (useSearch && this.proofInvoiceSearch.trim() !== '') {
+                    params.set('q', this.proofInvoiceSearch.trim());
+                } else if (this.activeConv && this.activeConv.nomor_internet) {
+                    params.set('nomor_internet', this.activeConv.nomor_internet);
+                } else if (this.proofInvoiceSearch.trim() !== '') {
+                    params.set('q', this.proofInvoiceSearch.trim());
+                } else {
+                    this.proofLoadingInvoices = false;
+                    return;
+                }
+
+                const res = await fetch(`{{ route('admin.wa-chat.customer-invoices') }}?${params.toString()}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                this.proofInvoices = data.invoices || [];
+                const firstUnpaid = this.proofInvoices.find(i => !i.is_paid);
+                this.proofSelectedKode = firstUnpaid
+                    ? firstUnpaid.kode_billing
+                    : (this.proofInvoices[0] ? this.proofInvoices[0].kode_billing : '');
+            } finally {
+                this.proofLoadingInvoices = false;
+            }
+        },
+
+        async submitBillingProof() {
+            if (!this.proofTargetMsg || !this.proofSelectedKode || this.proofSubmitting) return;
+            this.proofSubmitting = true;
+            this.proofFeedback = '';
+            this.proofFeedbackError = false;
+
+            try {
+                const res = await fetch(`{{ route('admin.wa-chat.attach-proof') }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify({
+                        message_id: this.proofTargetMsg.id,
+                        kode_billing: this.proofSelectedKode,
+                        destination_bank: this.proofBank,
+                        notes: this.proofNotes,
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    this.proofFeedbackError = true;
+                    this.proofFeedback = data.message || 'Gagal menghubungkan bukti ke Billing Layanan.';
+                } else {
+                    this.proofFeedbackError = false;
+                    this.proofFeedback = data.message || 'Berhasil disimpan ke Billing Layanan!';
+                    setTimeout(() => { this.proofModalOpen = false; }, 1400);
+                }
+            } catch (e) {
+                this.proofFeedbackError = true;
+                this.proofFeedback = 'Terjadi kesalahan jaringan.';
+            } finally {
+                this.proofSubmitting = false;
+            }
         },
 
         connectLiveStream() {

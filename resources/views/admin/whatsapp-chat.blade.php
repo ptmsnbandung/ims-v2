@@ -735,7 +735,7 @@
                                             </a>
                                         </template>
                                         <template x-if="msg.body">
-                                            <div class="wa-msg-text" x-text="msg.body"></div>
+                                            <div class="wa-msg-text" x-html="formatWaText(msg.body)"></div>
                                         </template>
                                         <template x-if="msg.direction === 'inbound' && msg.media_url && (msg.message_type === 'image' || msg.message_type === 'document')">
                                             <div class="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-700/70">
@@ -1258,6 +1258,22 @@ function waChatApp() {
         get activeEmojis() {
             const found = this.emojiCategories.find(c => c.key === this.emojiTab);
             return found ? found.items : [];
+        },
+
+        formatWaText(text) {
+            if (!text) return '';
+            const escaped = String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+
+            return escaped
+                .replace(/`([^`\n]+)`/g, '<code class="font-mono px-1 rounded bg-black/5">$1</code>')
+                .replace(/\*([^\s*](?:[^*\n]*?[^\s*])?)\*/g, '<strong>$1</strong>')
+                .replace(/_([^\s_](?:[^_\n]*?[^\s_])?)_/g, '<em>$1</em>')
+                .replace(/~([^\s~](?:[^~\n]*?[^\s~])?)~/g, '<del>$1</del>');
         },
 
         insertEmoji(em) {

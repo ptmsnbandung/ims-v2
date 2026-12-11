@@ -569,8 +569,8 @@ class WhatsAppChatController extends Controller
         // 4. Kirim pesan otomatis ke WhatsApp pelanggan bahwa pembayaran sudah terverifikasi LUNAS
         $waSent = false;
         if (!empty($msg->wa_number) && $this->metaWaService->isConfigured()) {
-            $custName = $inv->nama_pelanggan ?: ($msg->contact_name ?: 'Pelanggan');
-            $periodeLabel = $inv->periode_tagihan ?: (($inv->bulan_tagihan ?? '') . '/' . ($inv->tahun_tagihan ?? ''));
+            $custName = trim((string) ($inv->nama_pelanggan ?: ($msg->contact_name ?: 'Pelanggan')));
+            $periodeLabel = trim((string) ($inv->periode_tagihan ?: (($inv->bulan_tagihan ?? '') . '/' . ($inv->tahun_tagihan ?? ''))));
             $nominalFmt = 'Rp ' . number_format($nominal, 0, ',', '.');
             $autoText = "Halo *{$custName}*,\n\n"
                 . "Terima kasih! Pembayaran tagihan internet Anda telah kami terima dan *terverifikasi LUNAS* ✅\n\n"

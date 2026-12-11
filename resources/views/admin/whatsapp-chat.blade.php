@@ -346,11 +346,19 @@
         border-color: #334155;
         box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
+    .wa-emoji-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+        padding: 10px;
+        max-height: 200px;
+        overflow-y: auto;
+    }
     .wa-emoji-btn {
-        width: 34px;
-        height: 34px;
+        width: 100%;
+        height: 36px;
         border-radius: 8px;
-        font-size: 19px;
+        font-size: 20px;
         line-height: 1;
         display: inline-flex;
         align-items: center;
@@ -805,7 +813,7 @@
                                                     x-text="cat.label"></button>
                                         </template>
                                     </div>
-                                    <div class="wa-scroll p-2.5 grid grid-cols-7 gap-1 max-h-48 overflow-y-auto">
+                                    <div class="wa-scroll wa-emoji-grid">
                                         <template x-for="em in activeEmojis" :key="em">
                                             <button type="button"
                                                     @click="insertEmoji(em)"

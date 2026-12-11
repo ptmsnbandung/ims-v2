@@ -30,17 +30,19 @@
     }
     @media (max-width: 1023px) {
         .wa-shell:not(.wa-fullscreen) {
-            margin-top: -1rem;
-            margin-left: -1rem;
-            margin-right: -1rem;
-            width: calc(100% + 2rem);
-            height: calc(100vh - 96px);
-            min-height: 500px;
+            position: fixed;
+            top: var(--wa-nav-h, 56px);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: auto;
+            min-height: 0;
             max-height: none;
+            margin: 0;
             border-radius: 0;
-            border-top: 0;
-            border-left: 0;
-            border-right: 0;
+            border: 0;
+            z-index: 20;
         }
     }
     @keyframes waThreadEnter {
@@ -742,6 +744,15 @@ function waChatApp() {
         },
 
         init() {
+            const syncNavHeight = () => {
+                const nav = document.querySelector('.ims-top-navbar');
+                if (nav) {
+                    document.documentElement.style.setProperty('--wa-nav-h', nav.offsetHeight + 'px');
+                }
+            };
+            syncNavHeight();
+            window.addEventListener('resize', syncNavHeight);
+
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('/sw.js').catch(() => {});
             }

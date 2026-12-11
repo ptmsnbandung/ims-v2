@@ -292,17 +292,20 @@ class WhatsAppChatController extends Controller
             return [];
         }
 
-        $cleanExpr = "REPLACE(REPLACE(REPLACE(REPLACE(TRIM(nomor_hp), '-', ''), ' ', ''), '+', ''), '.', '')";
+        $cleanSql = fn (string $col) => "REPLACE(REPLACE(REPLACE(REPLACE(TRIM({$col}), '-', ''), ' ', ''), '+', ''), '.', '')";
         $map = [];
 
         try {
             if (Schema::hasTable('view_batchjob') && Schema::hasColumn('view_batchjob', 'nomor_hp')) {
                 $vbCols = Schema::getColumnListing('view_batchjob');
-                $nameCol = in_array('nama_pelanggan', $vbCols) ? 'nama_pelanggan'
-                    : (in_array('nama_p', $vbCols) ? 'nama_p' : (in_array('nama', $vbCols) ? 'nama' : null));
+                $nameCol = collect(['nama_pelanggan', 'nama_penduduk', 'nama_p', 'nama'])->first(fn ($c) => in_array($c, $vbCols));
+                $hasHp2 = in_array('nomor_hp_2', $vbCols);
 
                 if ($nameCol) {
                     $select = ['nomor_hp', "{$nameCol} as nama_pelanggan"];
+                    if ($hasHp2) {
+                        $select[] = 'nomor_hp_2';
+                    }
                     if (in_array('nomor_internet', $vbCols)) {
                         $select[] = 'nomor_internet';
                     }
@@ -311,18 +314,22 @@ class WhatsAppChatController extends Controller
                     }
 
                     $customers = DB::table('view_batchjob')
-                        ->where(function ($q) use ($cores, $cleanExpr) {
+                        ->where(function ($q) use ($cores, $cleanSql, $hasHp2) {
                             foreach ($cores as $core) {
-                                $q->orWhereRaw("{$cleanExpr} LIKE ?", ['%' . $core . '%']);
+                                $q->orWhereRaw($cleanSql('nomor_hp') . ' LIKE ?', ['%' . $core . '%']);
+                                if ($hasHp2) {
+                                    $q->orWhereRaw($cleanSql('nomor_hp_2') . ' LIKE ?', ['%' . $core . '%']);
+                                }
                             }
                         })
                         ->select($select)
                         ->get();
 
                     foreach ($customers as $c) {
-                        $digits = preg_replace('/[^0-9]/', '', (string) ($c->nomor_hp ?? ''));
+                        $digits1 = preg_replace('/[^0-9]/', '', (string) ($c->nomor_hp ?? ''));
+                        $digits2 = preg_replace('/[^0-9]/', '', (string) ($c->nomor_hp_2 ?? ''));
                         foreach ($cores as $waClean => $core) {
-                            if (!isset($map[$waClean]) && str_contains($digits, $core)) {
+                            if (!isset($map[$waClean]) && (str_contains($digits1, $core) || ($digits2 !== '' && str_contains($digits2, $core)))) {
                                 $map[$waClean] = (object) [
                                     'nomor_internet'         => $c->nomor_internet ?? null,
                                     'nama_pelanggan'         => $c->nama_pelanggan ?? null,
@@ -338,30 +345,45 @@ class WhatsAppChatController extends Controller
             Log::warning('WhatsAppChatController view_batchjob match error: ' . $e->getMessage());
         }
 
-        // Fallback ke m_pelanggan untuk nomor yang belum ketemu di view_batchjob
+        // Fallback ke m_pelanggan (nama_penduduk, nomor_hp, nomor_hp_2) + trx_batchjob_register
         $unmatched = array_diff_key($cores, $map);
         try {
             if (!empty($unmatched) && Schema::hasTable('m_pelanggan') && Schema::hasColumn('m_pelanggan', 'nomor_hp')) {
                 $mpCols = Schema::getColumnListing('m_pelanggan');
-                $mpNameCol = in_array('nama_pelanggan', $mpCols) ? 'nama_pelanggan'
-                    : (in_array('nama_p', $mpCols) ? 'nama_p' : (in_array('nama', $mpCols) ? 'nama' : null));
+                $mpNameCol = collect(['nama_penduduk', 'nama_pelanggan', 'nama_p', 'nama'])->first(fn ($c) => in_array($c, $mpCols));
+                $mpHasHp2 = in_array('nomor_hp_2', $mpCols);
+                $canJoinReg = in_array('nik_penduduk', $mpCols) && Schema::hasTable('trx_batchjob_register');
 
                 if ($mpNameCol) {
-                    $mpRows = DB::table('m_pelanggan')
-                        ->where(function ($q) use ($unmatched, $cleanExpr) {
+                    $qMp = DB::table('m_pelanggan as mp');
+                    $mpSelect = ['mp.nomor_hp', "mp.{$mpNameCol} as nama_pelanggan"];
+                    if ($mpHasHp2) {
+                        $mpSelect[] = 'mp.nomor_hp_2';
+                    }
+                    if ($canJoinReg) {
+                        $qMp->leftJoin('trx_batchjob_register as reg', 'reg.nik_penduduk', '=', 'mp.nik_penduduk');
+                        $mpSelect[] = 'reg.nomor_internet';
+                    }
+
+                    $mpRows = $qMp
+                        ->where(function ($q) use ($unmatched, $cleanSql, $mpHasHp2) {
                             foreach ($unmatched as $core) {
-                                $q->orWhereRaw("{$cleanExpr} LIKE ?", ['%' . $core . '%']);
+                                $q->orWhereRaw($cleanSql('mp.nomor_hp') . ' LIKE ?', ['%' . $core . '%']);
+                                if ($mpHasHp2) {
+                                    $q->orWhereRaw($cleanSql('mp.nomor_hp_2') . ' LIKE ?', ['%' . $core . '%']);
+                                }
                             }
                         })
-                        ->select(['nomor_hp', "{$mpNameCol} as nama_pelanggan"])
+                        ->select($mpSelect)
                         ->get();
 
                     foreach ($mpRows as $mp) {
-                        $digits = preg_replace('/[^0-9]/', '', (string) ($mp->nomor_hp ?? ''));
+                        $digits1 = preg_replace('/[^0-9]/', '', (string) ($mp->nomor_hp ?? ''));
+                        $digits2 = preg_replace('/[^0-9]/', '', (string) ($mp->nomor_hp_2 ?? ''));
                         foreach ($unmatched as $waClean => $core) {
-                            if (!isset($map[$waClean]) && str_contains($digits, $core)) {
+                            if (!isset($map[$waClean]) && (str_contains($digits1, $core) || ($digits2 !== '' && str_contains($digits2, $core)))) {
                                 $map[$waClean] = (object) [
-                                    'nomor_internet'         => null,
+                                    'nomor_internet'         => $mp->nomor_internet ?? null,
                                     'nama_pelanggan'         => $mp->nama_pelanggan,
                                     'nomor_hp'               => $mp->nomor_hp,
                                     'nama_kategori_bandwith' => null,

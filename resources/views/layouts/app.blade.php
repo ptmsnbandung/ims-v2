@@ -2787,8 +2787,10 @@
     </div>
 
     @auth
-        {{-- Floating IMS AI Copilot Widget Portal --}}
-        @include('components.ai-copilot')
+        @if(!request()->routeIs('admin.wa-chat*'))
+            {{-- Floating IMS AI Copilot Widget Portal --}}
+            @include('components.ai-copilot')
+        @endif
     @endauth
 
     <!-- Toast Notification Portal Container (Fixed Top Right) -->

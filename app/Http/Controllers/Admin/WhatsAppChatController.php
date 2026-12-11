@@ -55,11 +55,22 @@ class WhatsAppChatController extends Controller
                     $ver = ($snap->max_id ?? 0) . '|' . ($snap->max_upd ?? '') . '|' . ($snap->unread ?? 0);
 
                     if ($lastVersion !== '' && $ver !== $lastVersion) {
+                        $latestIn = DB::table('tb_wa_messages')
+                            ->where('direction', 'inbound')
+                            ->orderByDesc('id')
+                            ->first(['id', 'wa_number', 'contact_name', 'body']);
+
                         echo "event: wa_update\n";
                         echo "data: " . json_encode([
-                            'version' => $ver,
-                            'max_id'  => (int) ($snap->max_id ?? 0),
-                            'unread'  => (int) ($snap->unread ?? 0),
+                            'version'        => $ver,
+                            'max_id'         => (int) ($snap->max_id ?? 0),
+                            'unread'         => (int) ($snap->unread ?? 0),
+                            'latest_inbound' => $latestIn ? [
+                                'id'           => (int) $latestIn->id,
+                                'wa_number'    => $latestIn->wa_number,
+                                'contact_name' => $latestIn->contact_name,
+                                'body'         => $latestIn->body,
+                            ] : null,
                         ]) . "\n\n";
                         flush();
                     }

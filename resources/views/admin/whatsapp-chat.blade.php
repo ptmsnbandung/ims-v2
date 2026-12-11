@@ -357,6 +357,22 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Chrome Desktop Notification Toggle -->
+                <button type="button"
+                        @click="enableBrowserNotif()"
+                        :title="notifPermission === 'granted' ? 'Notifikasi Chrome Aktif' : (notifPermission === 'denied' ? 'Notifikasi diblokir di pengaturan Chrome' : 'Klik untuk aktifkan notifikasi Chrome')"
+                        class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                        :style="notifPermission === 'granted'
+                            ? 'background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4);'
+                            : (notifPermission === 'denied'
+                                ? 'background: rgba(244,63,94,0.2); color: #fda4af; border: 1px solid rgba(251,113,133,0.4);'
+                                : 'background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.28);')">
+                    <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+                    </svg>
+                    <span x-text="notifPermission === 'granted' ? 'Notif On' : (notifPermission === 'denied' ? 'Diblokir' : 'Aktifkan Notif')"></span>
+                </button>
             </div>
 
             <!-- Search & Filters -->
@@ -621,6 +637,8 @@ function waChatApp() {
         eventSource: null,
         liveConnected: false,
         lastKnownUnread: 0,
+        lastNotifiedInboundId: 0,
+        notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
         quickReplies: [
             'Halo, ada yang bisa kami bantu?',
             'Mohon infokan nama atau nomor internet Anda.',
@@ -673,9 +691,18 @@ function waChatApp() {
                 const payload = JSON.parse(e.data || '{}');
                 const prevUnread = this.lastKnownUnread;
                 await this.refreshAll();
-                if ((payload.unread || 0) > prevUnread || this.totalUnread > prevUnread) {
+
+                const inbound = payload.latest_inbound || null;
+                const isNewInbound = inbound && inbound.id && inbound.id !== this.lastNotifiedInboundId && ((payload.unread || 0) > prevUnread || this.totalUnread > prevUnread || document.hidden);
+
+                if (isNewInbound) {
+                    this.lastNotifiedInboundId = inbound.id;
+                    this.playPing();
+                    this.showBrowserNotif(inbound);
+                } else if ((payload.unread || 0) > prevUnread || this.totalUnread > prevUnread) {
                     this.playPing();
                 }
+
                 this.lastKnownUnread = this.totalUnread;
                 this.updateTabTitle();
             });
@@ -690,6 +717,42 @@ function waChatApp() {
                 await this.fetchMessages(this.activeConv.wa_number, false);
             }
             this.updateTabTitle();
+        },
+
+        async enableBrowserNotif() {
+            if (typeof Notification === 'undefined') {
+                alert('Browser Anda tidak mendukung notifikasi desktop.');
+                return;
+            }
+            if (Notification.permission === 'denied') {
+                alert('Notifikasi diblokir oleh browser. Klik ikon gembok di samping URL Chrome lalu ubah Notifications menjadi Allow.');
+                return;
+            }
+            const perm = await Notification.requestPermission();
+            this.notifPermission = perm;
+            if (perm === 'granted') {
+                new Notification('Notifikasi WhatsApp IMS Aktif', {
+                    body: 'Pesan WhatsApp masuk akan muncul di notifikasi Chrome Anda.',
+                    icon: '{{ asset("favicon.ico") }}',
+                });
+            }
+        },
+
+        showBrowserNotif(inbound) {
+            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+            const conv = this.conversations.find(c => c.wa_number === inbound.wa_number);
+            const sender = (conv && conv.display_name) || inbound.contact_name || ('+' + inbound.wa_number);
+            const notif = new Notification(`WhatsApp: ${sender}`, {
+                body: inbound.body || 'Pesan baru masuk',
+                icon: '{{ asset("favicon.ico") }}',
+                tag: 'ims-wa-' + inbound.wa_number,
+                renotify: true,
+            });
+            notif.onclick = () => {
+                window.focus();
+                if (conv) this.selectConversation(conv);
+                notif.close();
+            };
         },
 
         updateTabTitle() {

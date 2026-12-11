@@ -6,20 +6,27 @@
 @section('content')
 <style>
     .wa-shell {
-        height: calc(100vh - 140px);
-        min-height: 580px;
+        height: calc(100vh - 132px);
+        min-height: 600px;
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+        border-radius: 18px;
+        box-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
         overflow: hidden;
     }
     .dark .wa-shell {
         background: #111b21;
         border-color: #1f2c34;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
 
+    /* Slim Custom Scrollbar */
+    .wa-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .wa-scroll::-webkit-scrollbar-track { background: transparent; }
+    .wa-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.25); border-radius: 999px; }
+    .wa-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.45); }
+
+    /* Left Sidebar */
     .wa-sidebar {
         background: #ffffff;
         border-right: 1px solid #e2e8f0;
@@ -29,37 +36,47 @@
         border-right-color: #1f2c34;
     }
 
-    .wa-header {
-        background: #f8fafc;
+    .wa-sidebar-header {
+        background: linear-gradient(115deg, #032b35 0%, #054859 55%, #076c7e 100%);
+        color: #ffffff;
+    }
+
+    .wa-brand-icon {
+        background: linear-gradient(135deg, #25d366 0%, #059669 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
+    }
+
+    .wa-chat-header {
+        background: #ffffff;
         border-bottom: 1px solid #e2e8f0;
     }
-    .dark .wa-header {
+    .dark .wa-chat-header {
         background: #182229;
         border-bottom-color: #1f2c34;
     }
 
-    .wa-brand-icon {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-        color: #ffffff;
-        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-    }
-
     .wa-avatar {
-        background: linear-gradient(135deg, #0d9488 0%, #059669 100%);
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
         color: #ffffff;
-        box-shadow: 0 2px 8px rgba(5, 150, 105, 0.22);
+        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.22);
+    }
+    .wa-avatar-wa {
+        background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(5, 150, 105, 0.24);
     }
 
     .wa-search {
         background: #f1f5f9;
         border: 1px solid #e2e8f0;
         color: #0f172a;
-        transition: all 0.15s ease;
+        transition: all 0.18s ease;
     }
     .wa-search:focus {
         background: #ffffff;
         border-color: #10b981;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
         outline: none;
     }
     .dark .wa-search {
@@ -68,30 +85,24 @@
         color: #f1f5f9;
     }
     .dark .wa-search:focus {
+        background: #182229;
         border-color: #10b981;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
     }
 
     .wa-pill {
         background: #f1f5f9;
         color: #475569;
         border: 1px solid transparent;
+        transition: all 0.15s ease;
     }
-    .wa-pill:hover {
-        background: #e2e8f0;
-    }
+    .wa-pill:hover { background: #e2e8f0; }
     .wa-pill-active {
         background: #d1fae5;
         color: #065f46;
         border: 1px solid #a7f3d0;
     }
-    .dark .wa-pill {
-        background: #202c33;
-        color: #94a3b8;
-    }
-    .dark .wa-pill:hover {
-        background: #2a3942;
-    }
+    .dark .wa-pill { background: #202c33; color: #94a3b8; }
+    .dark .wa-pill:hover { background: #2a3942; }
     .dark .wa-pill-active {
         background: rgba(16, 185, 129, 0.18);
         color: #34d399;
@@ -100,74 +111,142 @@
 
     .wa-conv-item {
         border-left: 3px solid transparent;
-        transition: background-color 0.15s ease;
+        transition: background-color 0.14s ease;
     }
-    .wa-conv-item:hover {
-        background: #f8fafc;
-    }
+    .wa-conv-item:hover { background: #f8fafc; }
     .wa-conv-active {
         background: #ecfdf5 !important;
         border-left-color: #10b981 !important;
     }
-    .dark .wa-conv-item:hover {
-        background: #182229;
-    }
+    .dark .wa-conv-item:hover { background: #182229; }
     .dark .wa-conv-active {
         background: #202c33 !important;
         border-left-color: #10b981 !important;
     }
 
+    /* Authentic Refined Chat Wallpaper */
     .wa-canvas {
-        background-color: #efeae2;
-        background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
-        background-size: 22px 22px;
+        background-color: #ebe5dc;
+        background-image:
+            radial-gradient(circle at 25% 25%, rgba(16, 185, 129, 0.04) 0%, transparent 45%),
+            radial-gradient(circle at 75% 75%, rgba(6, 95, 70, 0.035) 0%, transparent 45%),
+            linear-gradient(135deg, rgba(15, 23, 42, 0.018) 25%, transparent 25%),
+            linear-gradient(225deg, rgba(15, 23, 42, 0.018) 25%, transparent 25%);
+        background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
     }
     .dark .wa-canvas {
         background-color: #0b141a;
-        background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-        background-size: 22px 22px;
+        background-image:
+            radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
+            linear-gradient(135deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%),
+            linear-gradient(225deg, rgba(255, 255, 255, 0.015) 25%, transparent 25%);
+        background-size: 100% 100%, 36px 36px, 36px 36px;
     }
 
     .wa-date-pill {
-        background: rgba(255, 255, 255, 0.92);
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(8px);
         color: #475569;
         border: 1px solid rgba(15, 23, 42, 0.06);
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
     }
     .dark .wa-date-pill {
-        background: #182229;
+        background: rgba(24, 34, 41, 0.9);
         color: #cbd5e1;
         border-color: rgba(255, 255, 255, 0.06);
     }
 
+    /* Bubbles with Speech Tail */
+    .wa-bubble {
+        position: relative;
+        max-width: min(76%, 540px);
+        padding: 8px 12px 6px 12px;
+        font-size: 13.5px;
+        line-height: 1.48;
+        word-break: break-word;
+    }
     .wa-bubble-in {
         background: #ffffff;
-        color: #0f172a;
-        border: 1px solid rgba(15, 23, 42, 0.06);
-        border-radius: 14px 14px 14px 4px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
+        color: #111b21;
+        border-radius: 12px 12px 12px 12px;
+        box-shadow: 0 1px 1.5px rgba(11, 20, 26, 0.12);
+    }
+    .wa-bubble-in.wa-tail {
+        border-top-left-radius: 2px;
+    }
+    .wa-bubble-in.wa-tail::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -7px;
+        width: 8px;
+        height: 12px;
+        background: #ffffff;
+        clip-path: polygon(100% 0, 0 0, 100% 100%);
     }
     .dark .wa-bubble-in {
         background: #202c33;
-        color: #f1f5f9;
-        border-color: rgba(255, 255, 255, 0.05);
+        color: #e9edef;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+    .dark .wa-bubble-in.wa-tail::before {
+        background: #202c33;
     }
 
     .wa-bubble-out {
         background: #d9fdd3;
-        color: #0f172a;
-        border: 1px solid #bbf7d0;
-        border-radius: 14px 14px 4px 14px;
-        box-shadow: 0 1px 2px rgba(5, 150, 105, 0.1);
+        color: #111b21;
+        border-radius: 12px 12px 12px 12px;
+        box-shadow: 0 1px 1.5px rgba(11, 20, 26, 0.12);
+    }
+    .wa-bubble-out.wa-tail {
+        border-top-right-radius: 2px;
+    }
+    .wa-bubble-out.wa-tail::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: -7px;
+        width: 8px;
+        height: 12px;
+        background: #d9fdd3;
+        clip-path: polygon(0 0, 100% 0, 0 100%);
     }
     .dark .wa-bubble-out {
         background: #005c4b;
-        color: #f8fafc;
-        border-color: rgba(52, 211, 153, 0.2);
+        color: #e9edef;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+    .dark .wa-bubble-out.wa-tail::after {
+        background: #005c4b;
     }
 
+    /* Quick Replies */
+    .wa-quick-chip {
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        transition: all 0.14s ease;
+    }
+    .wa-quick-chip:hover {
+        background: #ecfdf5;
+        border-color: #10b981;
+        color: #065f46;
+    }
+    .dark .wa-quick-chip {
+        background: #202c33;
+        color: #cbd5e1;
+        border-color: #334155;
+    }
+    .dark .wa-quick-chip:hover {
+        background: rgba(16, 185, 129, 0.16);
+        border-color: #10b981;
+        color: #34d399;
+    }
+
+    /* Composer */
     .wa-composer-bar {
-        background: #f8fafc;
+        background: #f0f2f5;
         border-top: 1px solid #e2e8f0;
     }
     .dark .wa-composer-bar {
@@ -177,13 +256,13 @@
 
     .wa-composer-input {
         background: #ffffff;
-        border: 1px solid #cbd5e1;
-        color: #0f172a;
+        border: 1px solid #d1d5db;
+        color: #111b21;
         transition: all 0.15s ease;
     }
     .wa-composer-input:focus {
         border-color: #10b981;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
         outline: none;
     }
     .dark .wa-composer-input {
@@ -196,32 +275,29 @@
     }
 
     .wa-send-btn {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        background: linear-gradient(135deg, #25d366 0%, #059669 100%);
         color: #ffffff;
         box-shadow: 0 4px 12px rgba(16, 185, 129, 0.32);
         transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
     }
     .wa-send-btn:hover:not(:disabled) {
         transform: translateY(-1px);
-        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.42);
     }
     .wa-send-btn:disabled {
-        opacity: 0.45;
+        opacity: 0.42;
         cursor: not-allowed;
         box-shadow: none;
     }
 
     .wa-unread-badge {
-        background: #10b981;
+        background: #25d366;
         color: #ffffff;
     }
-
-    .wa-tick-read {
-        color: #0284c7;
-    }
-    .dark .wa-tick-read {
-        color: #38bdf8;
-    }
+    .wa-tick-muted { color: #667781; }
+    .dark .wa-tick-muted { color: rgba(233, 237, 239, 0.65); }
+    .wa-tick-read { color: #0284c7; }
+    .dark .wa-tick-read { color: #53bdeb; }
 </style>
 
 <div x-data="waChatApp()" x-init="init()" class="space-y-3">
@@ -245,8 +321,8 @@
         <div :class="activeConv ? 'hidden lg:flex' : 'flex'"
              class="wa-sidebar lg:col-span-4 flex-col h-full min-h-0">
 
-            <!-- Sidebar Header -->
-            <div class="wa-header px-4 py-3.5 flex items-center justify-between">
+            <!-- Brand Header (Oceanic Teal matching IMS2) -->
+            <div class="wa-sidebar-header px-4 py-3.5 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="wa-brand-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -254,10 +330,10 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100 leading-tight">WhatsApp Business</h2>
-                        <div class="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span>Online • <span class="font-mono" x-text="conversations.length"></span> percakapan</span>
+                        <h2 class="text-sm font-bold text-white leading-tight tracking-wide">WhatsApp Business</h2>
+                        <div class="flex items-center gap-1.5 text-[11px] text-emerald-300 font-medium mt-0.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Live • <span class="font-mono" x-text="conversations.length"></span> percakapan</span>
                         </div>
                     </div>
                 </div>
@@ -278,12 +354,12 @@
                 <div class="flex items-center gap-2">
                     <button type="button" @click="filterMode = 'all'"
                             :class="filterMode === 'all' ? 'wa-pill-active' : 'wa-pill'"
-                            class="px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer">
+                            class="px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">
                         Semua
                     </button>
                     <button type="button" @click="filterMode = 'unread'"
                             :class="filterMode === 'unread' ? 'wa-pill-active' : 'wa-pill'"
-                            class="px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer inline-flex items-center gap-1.5">
+                            class="px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5">
                         <span>Belum Dibaca</span>
                         <span x-show="totalUnread > 0" class="wa-unread-badge px-1.5 rounded-full text-[10px] font-bold" x-text="totalUnread"></span>
                     </button>
@@ -291,7 +367,7 @@
             </div>
 
             <!-- Chat List -->
-            <div class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70">
+            <div class="wa-scroll flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70">
                 <template x-if="filteredConversations.length === 0">
                     <div class="p-10 text-center text-xs text-slate-400 dark:text-slate-500">
                         <span x-text="filterMode === 'unread' ? 'Semua pesan sudah dibaca.' : 'Belum ada percakapan masuk.'"></span>
@@ -304,7 +380,8 @@
                             :class="activeConv && activeConv.wa_number === conv.wa_number ? 'wa-conv-item wa-conv-active' : 'wa-conv-item'"
                             class="w-full text-left px-3.5 py-3 flex items-center gap-3 cursor-pointer">
                         <!-- Avatar -->
-                        <div class="wa-avatar w-11 h-11 rounded-full font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                        <div :class="conv.nomor_internet ? 'wa-avatar' : 'wa-avatar-wa'"
+                             class="w-11 h-11 rounded-full font-bold text-xs flex items-center justify-center shrink-0 uppercase">
                             <template x-if="conv.display_name && !conv.display_name.startsWith('+')">
                                 <span x-text="conv.display_name.substring(0, 2)"></span>
                             </template>
@@ -328,7 +405,7 @@
                                 <div class="flex items-center gap-1.5 mt-0.5">
                                     <span class="text-[10px] font-mono text-slate-400" x-text="'+' + conv.wa_number"></span>
                                     <template x-if="conv.nomor_internet">
-                                        <span class="px-1.5 py-0.2 rounded bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[9px] font-mono font-semibold" x-text="'#' + conv.nomor_internet"></span>
+                                        <span class="px-1.5 rounded bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[9px] font-mono font-semibold" x-text="'#' + conv.nomor_internet"></span>
                                     </template>
                                 </div>
                             </template>
@@ -336,8 +413,14 @@
                             <div class="flex items-center justify-between gap-2 mt-1">
                                 <p class="text-xs text-slate-500 dark:text-slate-400 truncate flex items-center gap-1">
                                     <template x-if="conv.last_direction === 'outbound'">
-                                        <span class="text-[11px] font-bold shrink-0" :class="conv.last_status === 'read' ? 'wa-tick-read' : 'text-slate-400'"
-                                              x-text="conv.last_status === 'read' || conv.last_status === 'delivered' ? '✓✓' : '✓'"></span>
+                                        <span class="shrink-0 inline-flex items-center" :class="conv.last_status === 'read' ? 'wa-tick-read' : 'wa-tick-muted'">
+                                            <template x-if="conv.last_status === 'read' || conv.last_status === 'delivered'">
+                                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5l4.2 4.2L15 8"/><path d="M9.5 16.7l4.2-4.2L22 4.2"/></svg>
+                                            </template>
+                                            <template x-if="conv.last_status !== 'read' && conv.last_status !== 'delivered'">
+                                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                                            </template>
+                                        </span>
                                     </template>
                                     <span class="truncate" x-text="conv.last_message"></span>
                                 </p>
@@ -357,7 +440,7 @@
 
             <!-- Empty State -->
             <template x-if="!activeConv">
-                <div class="flex-1 flex flex-col items-center justify-center p-8 text-center bg-slate-50/90 dark:bg-slate-900/70">
+                <div class="flex-1 flex flex-col items-center justify-center p-8 text-center bg-slate-50/85 dark:bg-slate-900/75">
                     <div class="wa-brand-icon w-16 h-16 rounded-2xl flex items-center justify-center mb-4">
                         <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2Z"/>
@@ -374,14 +457,15 @@
             <template x-if="activeConv">
                 <div class="flex flex-col h-full min-h-0">
                     <!-- Chat Header -->
-                    <div class="wa-header px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="wa-chat-header px-4 py-3 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <button type="button" @click="activeConv = null" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer">
+                            <button type="button" @click="activeConv = null" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">
                                 <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                                 </svg>
                             </button>
-                            <div class="wa-avatar w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                            <div :class="activeConv.nomor_internet ? 'wa-avatar' : 'wa-avatar-wa'"
+                                 class="w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center shrink-0 uppercase">
                                 <template x-if="activeConv.display_name && !activeConv.display_name.startsWith('+')">
                                     <span x-text="activeConv.display_name.substring(0, 2)"></span>
                                 </template>
@@ -394,49 +478,70 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100 truncate" x-text="activeConv.display_name"></h3>
-                                    <template x-if="activeConv.paket">
-                                        <span class="px-2 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30 text-[10px] font-semibold shrink-0" x-text="activeConv.paket"></span>
+                                    <template x-if="activeConv.nomor_internet">
+                                        <a :href="'{{ url('/finance/pelanggan') }}/' + encodeURIComponent(activeConv.nomor_internet)"
+                                           target="_blank"
+                                           class="px-2 py-0.5 rounded-md bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30 text-[10px] font-mono font-semibold hover:bg-cyan-100 transition shrink-0"
+                                           x-text="'#' + activeConv.nomor_internet + (activeConv.paket ? ' • ' + activeConv.paket : '')"></a>
                                     </template>
                                 </div>
                                 <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400"
-                                   x-text="activeConv.display_name && activeConv.display_name.startsWith('+') ? 'Pelanggan WhatsApp' : ('+' + activeConv.wa_number)"></p>
+                                   x-text="activeConv.display_name && activeConv.display_name.startsWith('+') ? 'Kontak WhatsApp' : ('+' + activeConv.wa_number)"></p>
                             </div>
                         </div>
 
                         <div class="flex items-center gap-2 shrink-0">
                             <span :class="activeConv.window_open ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'"
-                                  class="px-3 py-1 rounded-full border text-[11px] font-semibold"
-                                  x-text="activeConv.window_open ? ('Sesi 24j Aktif • s/d ' + activeConv.window_expires) : 'Di luar sesi 24j'"></span>
+                                  class="px-3 py-1 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full" :class="activeConv.window_open ? 'bg-emerald-500' : 'bg-amber-500'"></span>
+                                <span x-text="activeConv.window_open ? ('Sesi 24j • s/d ' + activeConv.window_expires) : 'Di luar sesi 24j'"></span>
+                            </span>
                         </div>
                     </div>
 
-                    <!-- Message List -->
-                    <div x-ref="chatScroll" class="flex-1 overflow-y-auto px-4 sm:px-8 py-5 space-y-2.5">
+                    <!-- Message Thread -->
+                    <div x-ref="chatScroll" class="wa-scroll flex-1 overflow-y-auto px-5 sm:px-10 py-5">
                         <template x-for="(msg, idx) in messages" :key="msg.id">
-                            <div class="space-y-2.5">
+                            <div>
                                 <!-- Date Divider -->
                                 <template x-if="idx === 0 || (msg.date_label && msg.date_label !== messages[idx - 1].date_label)">
-                                    <div class="flex justify-center my-2">
-                                        <span class="wa-date-pill px-3.5 py-1 rounded-full text-[11px] font-semibold" x-text="msg.date_label"></span>
+                                    <div class="flex justify-center my-4">
+                                        <span class="wa-date-pill px-3.5 py-1 rounded-full text-[11px] font-semibold tracking-wide" x-text="msg.date_label"></span>
                                     </div>
                                 </template>
 
                                 <!-- Message Bubble -->
-                                <div :class="msg.direction === 'outbound' ? 'flex justify-end' : 'flex justify-start'">
-                                    <div :class="msg.direction === 'outbound' ? 'wa-bubble-out' : 'wa-bubble-in'"
-                                         class="max-w-[82%] sm:max-w-[68%] px-3.5 py-2">
-                                        <p class="text-[13px] whitespace-pre-wrap break-words leading-relaxed" x-text="msg.body"></p>
-                                        <div class="flex items-center justify-end gap-1.5 mt-1 text-[10px] font-mono"
-                                             :class="msg.direction === 'outbound' ? 'text-slate-500 dark:text-emerald-200/80' : 'text-slate-400'">
-                                            <template x-if="msg.direction === 'outbound' && msg.sent_by">
-                                                <span x-text="msg.sent_by + ' •'"></span>
-                                            </template>
-                                            <span x-text="msg.time"></span>
-                                            <template x-if="msg.direction === 'outbound'">
-                                                <span class="font-bold leading-none"
-                                                      :class="msg.status === 'read' ? 'wa-tick-read' : (msg.status === 'failed' ? 'text-rose-500' : 'text-slate-500 dark:text-emerald-200/80')"
-                                                      x-text="msg.status === 'read' ? '✓✓' : (msg.status === 'delivered' ? '✓✓' : (msg.status === 'failed' ? '!' : '✓'))"></span>
-                                            </template>
+                                <div :class="[
+                                        msg.direction === 'outbound' ? 'flex justify-end' : 'flex justify-start',
+                                        (idx > 0 && messages[idx - 1].direction === msg.direction && msg.date_label === messages[idx - 1].date_label) ? 'mt-1' : 'mt-3'
+                                     ]">
+                                    <div :class="[
+                                            msg.direction === 'outbound' ? 'wa-bubble wa-bubble-out' : 'wa-bubble wa-bubble-in',
+                                            (idx === 0 || messages[idx - 1].direction !== msg.direction || msg.date_label !== messages[idx - 1].date_label) ? 'wa-tail' : ''
+                                         ]">
+                                        <div class="flex flex-wrap items-end justify-end gap-x-2.5 gap-y-0.5">
+                                            <span class="whitespace-pre-wrap flex-1 min-w-[20px] text-left" x-text="msg.body"></span>
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-mono shrink-0 translate-y-0.5"
+                                                  :class="msg.direction === 'outbound' ? 'wa-tick-muted' : 'text-slate-400'">
+                                                <template x-if="msg.direction === 'outbound' && msg.sent_by">
+                                                    <span class="opacity-80" x-text="msg.sent_by + ' ·'"></span>
+                                                </template>
+                                                <span x-text="msg.time"></span>
+                                                <template x-if="msg.direction === 'outbound'">
+                                                    <span class="inline-flex items-center"
+                                                          :class="msg.status === 'read' ? 'wa-tick-read' : (msg.status === 'failed' ? 'text-rose-500' : 'wa-tick-muted')">
+                                                        <template x-if="msg.status === 'read' || msg.status === 'delivered'">
+                                                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12.5l4.2 4.2L15 8"/><path d="M9.5 16.7l4.2-4.2L22 4.2"/></svg>
+                                                        </template>
+                                                        <template x-if="msg.status === 'sent'">
+                                                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                                                        </template>
+                                                        <template x-if="msg.status === 'failed'">
+                                                            <span class="font-bold">!</span>
+                                                        </template>
+                                                    </span>
+                                                </template>
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -444,13 +549,25 @@
                         </template>
                     </div>
 
-                    <!-- Composer Bar -->
-                    <div class="wa-composer-bar px-4 py-3">
+                    <!-- Composer + Quick Replies -->
+                    <div class="wa-composer-bar px-4 py-2.5 space-y-2">
+                        <!-- Quick Reply Chips -->
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                            <template x-for="tpl in quickReplies" :key="tpl">
+                                <button type="button"
+                                        @click="replyText = tpl; $nextTick(() => $refs.replyInput.focus())"
+                                        class="wa-quick-chip px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0"
+                                        x-text="tpl"></button>
+                            </template>
+                        </div>
+
                         <template x-if="sendError">
-                            <div class="mb-2 px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-700 dark:text-rose-300" x-text="sendError"></div>
+                            <div class="px-3 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-700 dark:text-rose-300" x-text="sendError"></div>
                         </template>
+
                         <form @submit.prevent="sendMessage()" class="flex items-center gap-2.5">
-                            <textarea x-model="replyText"
+                            <textarea x-ref="replyInput"
+                                      x-model="replyText"
                                       @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); sendMessage(); }"
                                       rows="1"
                                       placeholder="Ketik pesan balasan... (Enter kirim, Shift+Enter baris baru)"
@@ -483,6 +600,12 @@ function waChatApp() {
         sending: false,
         sendError: '',
         pollTimer: null,
+        quickReplies: [
+            'Halo, ada yang bisa kami bantu?',
+            'Mohon infokan nama atau nomor internet Anda.',
+            'Terima kasih, pembayaran sudah kami verifikasi.',
+            'Baik, sedang kami cek ke tim teknis ya.'
+        ],
 
         get totalUnread() {
             return this.conversations.reduce((sum, c) => sum + (c.unread_count || 0), 0);

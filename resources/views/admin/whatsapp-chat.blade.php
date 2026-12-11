@@ -1148,6 +1148,15 @@
         </div>
     </div>
 
+    <!-- Toast Notifikasi Sukses Instan -->
+    <div x-show="toastMessage"
+         x-transition.opacity
+         style="display: none; position: fixed; top: 20px; right: 20px; z-index: 9998; max-width: 380px;"
+         class="px-4 py-3 rounded-xl bg-emerald-600 text-white text-xs font-semibold shadow-xl flex items-center gap-2.5 border border-emerald-400/40">
+        <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+        <span x-text="toastMessage"></span>
+    </div>
+
     <!-- Image Lightbox Modal (WhatsApp Web Media Viewer Style) -->
     <div x-show="lightboxOpen"
          x-transition.opacity
@@ -1267,6 +1276,7 @@ function waChatApp() {
         proofSubmitting: false,
         proofFeedback: '',
         proofFeedbackError: false,
+        toastMessage: '',
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
         quickReplies: [
             'Halo, ada yang bisa dibantu?',
@@ -1499,13 +1509,17 @@ function waChatApp() {
                     this.proofFeedbackError = true;
                     this.proofFeedback = data.message || 'Gagal menghubungkan bukti ke Billing Layanan.';
                 } else {
-                    this.proofFeedbackError = false;
-                    this.proofFeedback = data.message || 'Berhasil disimpan & di-approve!';
-                    if (this.activeConv) {
-                        await this.fetchMessages(this.activeConv.wa_number, true);
-                        await this.fetchConversations();
+                    this.proofModalOpen = false;
+                    if (data.outbound_message && this.activeConv) {
+                        this.messages.push(data.outbound_message);
+                        this.$nextTick(() => {
+                            const el = this.$refs.chatScroll;
+                            if (el) el.scrollTop = el.scrollHeight;
+                        });
                     }
-                    setTimeout(() => { this.proofModalOpen = false; }, 1400);
+                    this.toastMessage = data.message || 'Pembayaran berhasil diverifikasi LUNAS!';
+                    setTimeout(() => { this.toastMessage = ''; }, 4000);
+                    this.fetchConversations();
                 }
             } catch (e) {
                 this.proofFeedbackError = true;

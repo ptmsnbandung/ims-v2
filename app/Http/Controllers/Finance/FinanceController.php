@@ -235,17 +235,30 @@ class FinanceController extends Controller
             if ($records->isNotEmpty()) {
                 foreach ($records as $rec) {
                     if (!empty($rec->kode_billing_layanan)) {
-                        $k = $rec->kode_billing_layanan;
-                        if (!$confirmationsByKode->has($k)) {
-                            $confirmationsByKode->put($k, $rec);
+                        $recProof = ($rec->proof_file ?? null) ?: (($rec->bukti_transfer ?? null) ?: ($rec->file ?? null));
+                        if (!empty($recProof) && empty($rec->proof_file)) {
+                            $rec->proof_file = $recProof;
                         }
-                        $kDash = str_replace('/', '-', $k);
-                        if (!$confirmationsByKode->has($kDash)) {
-                            $confirmationsByKode->put($kDash, $rec);
-                        }
-                        $kSlash = str_replace('-', '/', $k);
-                        if (!$confirmationsByKode->has($kSlash)) {
-                            $confirmationsByKode->put($kSlash, $rec);
+
+                        $keys = array_unique([
+                            $rec->kode_billing_layanan,
+                            str_replace('/', '-', $rec->kode_billing_layanan),
+                            str_replace('-', '/', $rec->kode_billing_layanan),
+                        ]);
+
+                        foreach ($keys as $key) {
+                            $existing = $confirmationsByKode->get($key);
+                            if (!$existing) {
+                                $confirmationsByKode->put($key, clone $rec);
+                            } elseif (empty($existing->proof_file) && !empty($recProof)) {
+                                $existing->proof_file = $recProof;
+                                if (empty($existing->destination_bank) && !empty($rec->destination_bank ?? $rec->bank_name ?? null)) {
+                                    $existing->destination_bank = $rec->destination_bank ?? $rec->bank_name;
+                                }
+                                if ((empty($existing->notes) || $existing->notes === '-') && !empty($rec->notes)) {
+                                    $existing->notes = $rec->notes;
+                                }
+                            }
                         }
                     }
                 }

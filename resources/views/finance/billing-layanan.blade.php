@@ -4106,29 +4106,30 @@ function billingLayananPage() {
         },
         handleProofImageError(event) {
             const step = this.proofFallbackStep || 0;
-            const src = this.proofUrl || '';
+            const currentSrc = this.proofUrl || '';
 
-            if (step === 0) {
-                this.proofFallbackStep = 1;
-                if (src.includes('portal.ptmsn.co.id')) {
-                    this.proofUrl = src.replace('portal.ptmsn.co.id', 'ims-v2.ptmsn.co.id');
-                } else if (src.includes('ims-v2.ptmsn.co.id')) {
-                    this.proofUrl = src.replace('ims-v2.ptmsn.co.id', 'portal.ptmsn.co.id');
-                } else {
-                    this.proofUrl = src.replace(/https?:\/\/(www\.)?ptmsn\.co\.id/, 'https://ims-v2.ptmsn.co.id');
+            const pathMatch = currentSrc.match(/https?:\/\/[^\/]+(\/.*)/);
+            const path = pathMatch ? pathMatch[1] : ('/' + currentSrc.replace(/^\/+/, ''));
+
+            const domains = [
+                'https://portal.ptmsn.co.id',
+                'https://ims-v2.ptmsn.co.id',
+                'https://ptmsn.co.id',
+                'https://www.ptmsn.co.id'
+            ];
+
+            if (step < domains.length) {
+                this.proofFallbackStep = step + 1;
+                for (let i = step; i < domains.length; i++) {
+                    const nextUrl = domains[i] + path;
+                    if (nextUrl !== currentSrc) {
+                        this.proofUrl = nextUrl;
+                        return;
+                    }
                 }
-            } else if (step === 1) {
-                this.proofFallbackStep = 2;
-                if (src.includes('portal.ptmsn.co.id')) {
-                    this.proofUrl = src.replace('portal.ptmsn.co.id', 'ptmsn.co.id');
-                } else if (src.includes('ims-v2.ptmsn.co.id')) {
-                    this.proofUrl = src.replace('ims-v2.ptmsn.co.id', 'ptmsn.co.id');
-                } else {
-                    this.proofUrl = src.replace(/https?:\/\/(www\.)?ptmsn\.co\.id/, 'https://portal.ptmsn.co.id');
-                }
-            } else {
-                this.proofImgError = true;
             }
+
+            this.proofImgError = true;
         },
         async submitProofUpload(e) {
             const formEl = e.target;

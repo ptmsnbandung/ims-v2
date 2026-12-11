@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\BroadcastController;
 use App\Http\Controllers\Admin\EmailController;
+use App\Http\Controllers\Admin\WhatsAppChatController;
 use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
@@ -65,6 +66,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/broadcast/template/{id}/delete', [BroadcastController::class, 'deleteTemplate'])->name('broadcast.template.delete');
         Route::get('/broadcast/history', [BroadcastController::class, 'history'])->name('broadcast.history');
 
+        // 3b. Live Chat & Monitoring WhatsApp Business
+        Route::prefix('whatsapp-chat')->name('wa-chat.')->group(function () {
+            Route::get('/', [WhatsAppChatController::class, 'index'])->name('index');
+            Route::get('/conversations', [WhatsAppChatController::class, 'conversations'])->name('conversations');
+            Route::get('/messages/{waNumber}', [WhatsAppChatController::class, 'messages'])->name('messages');
+            Route::post('/send', [WhatsAppChatController::class, 'send'])->name('send');
+        });
+
         // 4. Monitoring AI (Gemini Multi-Key Pooling & Token Usage)
         Route::get('/ai-monitor', [AiAssistantController::class, 'monitorView'])->name('ai-monitor');
         Route::post('/ai-monitor/ping', [AiAssistantController::class, 'monitorPing'])->name('ai-monitor.ping');
@@ -83,10 +92,6 @@ Route::middleware('auth')->group(function () {
             Route::match(['post', 'delete'], '/templates/{id}/delete', [EmailController::class, 'deleteTemplate'])->name('templates.delete');
         });
     });
-
-    // WhatsApp Cloud API Webhook (Public Callback Endpoint)
-    Route::get('/webhook/whatsapp', [BroadcastController::class, 'webhookVerify']);
-    Route::post('/webhook/whatsapp', [BroadcastController::class, 'webhookReceive']);
 
     // Midtrans Payment Gateway Webhook (Auto Unsuspend Callback)
     Route::post('/webhook/midtrans', [FinanceController::class, 'handleMidtransWebhook'])->name('webhook.midtrans');
@@ -355,6 +360,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/tiket-gangguan', [TeknikController::class, 'tiketGangguan'])->name('tiket.gangguan');
     });
 });
+
+// Public WhatsApp Cloud API Webhook (Harus di luar auth middleware agar Meta bisa memanggilnya)
+Route::get('/webhook/whatsapp', [BroadcastController::class, 'webhookVerify']);
+Route::post('/webhook/whatsapp', [BroadcastController::class, 'webhookReceive']);
 
 // Public API Routes (Dapat diakses oleh Mobile App / Frontend / API Client)
 Route::prefix('api/up-downgrade')->name('public.api.up-downgrade.')->group(function () {

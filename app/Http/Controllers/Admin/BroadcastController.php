@@ -1725,14 +1725,77 @@ class BroadcastController extends Controller
                             $msgId = $st['id'] ?? null;
                             $status = $st['status'] ?? null; // delivered, read, failed, sent
                             
-                            if ($msgId && $status && Schema::hasTable('tb_broadcast_wa_log')) {
-                                DB::table('tb_broadcast_wa_log')
-                                    ->where('meta_message_id', $msgId)
-                                    ->update([
-                                        'status_kirim' => $status,
-                                        'updated_at'   => now(),
-                                    ]);
+                            if ($msgId && $status) {
+                                if (Schema::hasTable('tb_broadcast_wa_log')) {
+                                    DB::table('tb_broadcast_wa_log')
+                                        ->where('meta_message_id', $msgId)
+                                        ->update([
+                                            'status_kirim' => $status,
+                                            'updated_at'   => now(),
+                                        ]);
+                                }
+                                if (Schema::hasTable('tb_wa_messages')) {
+                                    DB::table('tb_wa_messages')
+                                        ->where('meta_message_id', $msgId)
+                                        ->update([
+                                            'status'     => $status,
+                                            'updated_at' => now(),
+                                        ]);
+                                }
                             }
+                        }
+                    }
+
+                    // Handle Incoming Messages (Inbound from Customer)
+                    if (!empty($value['messages']) && Schema::hasTable('tb_wa_messages')) {
+                        $contactsMap = [];
+                        foreach (($value['contacts'] ?? []) as $contact) {
+                            $waId = $contact['wa_id'] ?? null;
+                            if ($waId) {
+                                $contactsMap[$waId] = $contact['profile']['name'] ?? null;
+                            }
+                        }
+
+                        foreach ($value['messages'] as $msg) {
+                            $from = preg_replace('/[^0-9]/', '', (string) ($msg['from'] ?? ''));
+                            $msgId = $msg['id'] ?? null;
+                            $msgType = $msg['type'] ?? 'text';
+
+                            if (!$from || !$msgId) {
+                                continue;
+                            }
+
+                            $bodyText = match ($msgType) {
+                                'text'        => $msg['text']['body'] ?? '',
+                                'button'      => $msg['button']['text'] ?? '[Button Reply]',
+                                'interactive' => $msg['interactive']['button_reply']['title']
+                                    ?? $msg['interactive']['list_reply']['title']
+                                    ?? '[Interactive Reply]',
+                                'image'       => $msg['image']['caption'] ?? '[Gambar]',
+                                'document'    => $msg['document']['caption'] ?? ('[Dokumen: ' . ($msg['document']['filename'] ?? 'file') . ']'),
+                                'audio'       => '[Pesan Suara]',
+                                'video'       => $msg['video']['caption'] ?? '[Video]',
+                                'location'    => '[Lokasi]',
+                                default       => '[' . strtoupper($msgType) . ']',
+                            };
+
+                            $msgTime = !empty($msg['timestamp'])
+                                ? Carbon::createFromTimestamp((int) $msg['timestamp'])
+                                : now();
+
+                            DB::table('tb_wa_messages')->insertOrIgnore([
+                                'wa_number'       => $from,
+                                'contact_name'    => $contactsMap[$from] ?? null,
+                                'direction'       => 'inbound',
+                                'message_type'    => $msgType,
+                                'body'            => $bodyText,
+                                'meta_message_id' => $msgId,
+                                'status'          => 'received',
+                                'is_read'         => 0,
+                                'message_at'      => $msgTime,
+                                'created_at'      => now(),
+                                'updated_at'      => now(),
+                            ]);
                         }
                     }
                 }

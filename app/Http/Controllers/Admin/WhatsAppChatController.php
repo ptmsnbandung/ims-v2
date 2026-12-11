@@ -1,0 +1,218 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Services\MetaWhatsAppService;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\View\View;
+
+class WhatsAppChatController extends Controller
+{
+    public function __construct(protected MetaWhatsAppService $metaWaService)
+    {
+    }
+
+    public function index(): View
+    {
+        return view('admin.whatsapp-chat', [
+            'isConfigured' => $this->metaWaService->isConfigured(),
+            'tableReady'   => Schema::hasTable('tb_wa_messages'),
+        ]);
+    }
+
+    public function conversations(Request $request): JsonResponse
+    {
+        if (!Schema::hasTable('tb_wa_messages')) {
+            return response()->json(['conversations' => []]);
+        }
+
+        $search = trim((string) $request->query('q', ''));
+
+        $latestIds = DB::table('tb_wa_messages')
+            ->selectRaw('MAX(id) as max_id')
+            ->groupBy('wa_number');
+
+        $rows = DB::table('tb_wa_messages as m')
+            ->joinSub($latestIds, 'latest', fn ($j) => $j->on('m.id', '=', 'latest.max_id'))
+            ->leftJoin(
+                DB::raw("(SELECT wa_number,
+                    SUM(CASE WHEN direction = 'inbound' AND is_read = 0 THEN 1 ELSE 0 END) as unread_count,
+                    MAX(CASE WHEN direction = 'inbound' THEN message_at ELSE NULL END) as last_inbound_at
+                    FROM tb_wa_messages GROUP BY wa_number) as agg"),
+                'm.wa_number',
+                '=',
+                'agg.wa_number'
+            )
+            ->select(
+                'm.wa_number',
+                'm.contact_name',
+                'm.body as last_message',
+                'm.direction as last_direction',
+                'm.status as last_status',
+                'm.message_at as last_message_at',
+                'agg.unread_count',
+                'agg.last_inbound_at'
+            )
+            ->orderByDesc('m.message_at')
+            ->orderByDesc('m.id')
+            ->limit(150)
+            ->get();
+
+        $customerMap = $this->matchCustomersByPhone($rows->pluck('wa_number')->all());
+
+        $conversations = $rows->map(function ($row) use ($customerMap) {
+            $cust = $customerMap[$row->wa_number] ?? null;
+            $lastInbound = $row->last_inbound_at ? Carbon::parse($row->last_inbound_at) : null;
+            $windowOpen = $lastInbound ? $lastInbound->gt(now()->subHours(24)) : false;
+
+            return [
+                'wa_number'       => $row->wa_number,
+                'display_name'    => $cust->nama_pelanggan ?? $row->contact_name ?: ('+' . $row->wa_number),
+                'contact_name'    => $row->contact_name,
+                'nomor_internet'  => $cust->nomor_internet ?? null,
+                'paket'           => $cust->nama_kategori_bandwith ?? null,
+                'last_message'    => (string) ($row->last_message ?? ''),
+                'last_direction'  => $row->last_direction,
+                'last_status'     => $row->last_status,
+                'last_message_at' => $row->last_message_at ? Carbon::parse($row->last_message_at)->format('d M H:i') : '',
+                'unread_count'    => (int) ($row->unread_count ?? 0),
+                'window_open'     => $windowOpen,
+                'window_expires'  => $lastInbound ? $lastInbound->copy()->addHours(24)->format('d M H:i') : null,
+            ];
+        });
+
+        if ($search !== '') {
+            $needle = mb_strtolower($search);
+            $conversations = $conversations->filter(function ($c) use ($needle) {
+                return str_contains(mb_strtolower($c['display_name']), $needle)
+                    || str_contains($c['wa_number'], $needle)
+                    || str_contains(mb_strtolower((string) ($c['nomor_internet'] ?? '')), $needle);
+            })->values();
+        }
+
+        return response()->json(['conversations' => $conversations->values()]);
+    }
+
+    public function messages(string $waNumber): JsonResponse
+    {
+        if (!Schema::hasTable('tb_wa_messages')) {
+            return response()->json(['messages' => []]);
+        }
+
+        $clean = $this->metaWaService->formatPhone($waNumber);
+
+        DB::table('tb_wa_messages')
+            ->where('wa_number', $clean)
+            ->where('direction', 'inbound')
+            ->where('is_read', 0)
+            ->update(['is_read' => 1, 'updated_at' => now()]);
+
+        $messages = DB::table('tb_wa_messages')
+            ->where('wa_number', $clean)
+            ->orderBy('message_at')
+            ->orderBy('id')
+            ->limit(300)
+            ->get()
+            ->map(fn ($m) => [
+                'id'           => $m->id,
+                'direction'    => $m->direction,
+                'message_type' => $m->message_type,
+                'body'         => $m->body,
+                'status'       => $m->status,
+                'sent_by'      => $m->sent_by,
+                'time'         => $m->message_at ? Carbon::parse($m->message_at)->format('d M Y H:i') : '',
+            ]);
+
+        return response()->json(['messages' => $messages]);
+    }
+
+    public function send(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'wa_number' => ['required', 'string', 'max:30'],
+            'message'   => ['required', 'string', 'max:4096'],
+        ]);
+
+        if (!Schema::hasTable('tb_wa_messages')) {
+            return response()->json(['success' => false, 'message' => 'Tabel tb_wa_messages belum tersedia. Jalankan php artisan migrate.'], 500);
+        }
+
+        $to = $this->metaWaService->formatPhone($validated['wa_number']);
+        $text = trim($validated['message']);
+
+        $res = $this->metaWaService->sendTextMessage($to, $text);
+        if (!$res['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => $res['message'] ?? 'Gagal mengirim pesan WhatsApp.',
+            ], 422);
+        }
+
+        $sender = Auth::user()->nama ?? Auth::user()->name ?? Auth::user()->username ?? 'Admin';
+        $msgId = $res['message_id'] ?? null;
+
+        DB::table('tb_wa_messages')->insert([
+            'wa_number'       => $to,
+            'direction'       => 'outbound',
+            'message_type'    => 'text',
+            'body'            => $text,
+            'meta_message_id' => $msgId,
+            'status'          => 'sent',
+            'is_read'         => 1,
+            'sent_by'         => $sender,
+            'message_at'      => now(),
+            'created_at'      => now(),
+            'updated_at'      => now(),
+        ]);
+
+        return response()->json([
+            'success'    => true,
+            'message_id' => $msgId,
+        ]);
+    }
+
+    protected function matchCustomersByPhone(array $waNumbers): array
+    {
+        if (empty($waNumbers) || !Schema::hasTable('view_batchjob')) {
+            return [];
+        }
+
+        $variants = [];
+        foreach ($waNumbers as $wa) {
+            $clean = preg_replace('/[^0-9]/', '', (string) $wa);
+            if ($clean === '') {
+                continue;
+            }
+            $variants[$clean] = $clean;
+            if (str_starts_with($clean, '62')) {
+                $local = '0' . substr($clean, 2);
+                $variants[$local] = $clean;
+            }
+        }
+
+        if (empty($variants)) {
+            return [];
+        }
+
+        $customers = DB::table('view_batchjob')
+            ->whereIn('nomor_hp', array_keys($variants))
+            ->select('nomor_internet', 'nama_pelanggan', 'nomor_hp', 'nama_kategori_bandwith')
+            ->get();
+
+        $map = [];
+        foreach ($customers as $c) {
+            $norm = $this->metaWaService->formatPhone($c->nomor_hp ?? '');
+            if ($norm !== '' && !isset($map[$norm])) {
+                $map[$norm] = $c;
+            }
+        }
+
+        return $map;
+    }
+}

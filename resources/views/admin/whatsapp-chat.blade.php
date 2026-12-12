@@ -1163,57 +1163,6 @@
                     </div>
                 </div>
 
-                <!-- Form Tambah / Edit Template -->
-                <div x-show="tplFormOpen" style="display: none;" class="p-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 space-y-2.5 shrink-0">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100" x-text="tplForm.id ? 'Edit Template' : 'Tambah Template Baru'"></span>
-                        <button type="button" @click="tplFormOpen = false" class="text-slate-400 hover:text-slate-600 text-lg leading-none cursor-pointer">&times;</button>
-                    </div>
-                    <div class="space-y-1">
-                        <label class="block text-[10px] font-semibold text-slate-500">Shortcut (tanpa spasi)</label>
-                        <div class="flex items-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden">
-                            <span class="px-2.5 py-1.5 text-xs font-mono font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 border-r border-slate-200 dark:border-slate-700">/</span>
-                            <input type="text" x-model="tplForm.shortcut" placeholder="contoh: halo, rek, gangguan" class="flex-1 px-2.5 py-1.5 text-xs font-mono bg-transparent text-slate-800 dark:text-slate-100 focus:outline-none">
-                        </div>
-                    </div>
-                    <div class="space-y-1">
-                        <label class="block text-[10px] font-semibold text-slate-500">Judul Template</label>
-                        <input type="text" x-model="tplForm.title" placeholder="Contoh: Info Rekening BCA" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="block text-[10px] font-semibold text-slate-500">Isi Pesan <span class="font-normal text-slate-400">(bisa pakai {nama}, {nomor_internet})</span></label>
-                        <textarea x-model="tplForm.message" rows="3" placeholder="Ketik isi pesan template..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"></textarea>
-                    </div>
-                    <div class="space-y-1">
-                        <label class="block text-[10px] font-semibold text-slate-500">Gambar Template <span class="font-normal text-slate-400">(opsional, maks. 5 MB)</span></label>
-                        <input type="file" x-ref="tplImageInput" @change="onTplImageSelected($event)" accept="image/*" class="hidden">
-                        <template x-if="tplImagePreview">
-                            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-700/60">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <img :src="tplImagePreview" @click="openLightbox(tplImagePreview)" class="w-10 h-10 rounded-lg object-cover border border-slate-200 cursor-pointer shrink-0" alt="Preview">
-                                    <span class="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate" x-text="tplImageFile ? tplImageFile.name : 'Gambar terpasang'"></span>
-                                </div>
-                                <button type="button" @click="removeTplImage()" class="px-2 py-1 rounded-md bg-rose-50 text-rose-600 text-[10px] font-semibold hover:bg-rose-100 cursor-pointer shrink-0">Hapus</button>
-                            </div>
-                        </template>
-                        <template x-if="!tplImagePreview">
-                            <button type="button" @click="$refs.tplImageInput.click()" class="w-full px-3 py-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-emerald-500 text-[11px] font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
-                                <svg class="w-4 h-4 text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
-                                <span>Pilih Gambar (QRIS / Promo / Panduan)</span>
-                            </button>
-                        </template>
-                    </div>
-                    <template x-if="tplError">
-                        <div class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px]" x-text="tplError"></div>
-                    </template>
-                    <div class="flex items-center justify-end gap-2">
-                        <button type="button" @click="tplFormOpen = false" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-200/70 cursor-pointer">Batal</button>
-                        <button type="button" @click="saveQuickReply()" :disabled="tplSaving" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white cursor-pointer disabled:opacity-50" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                            <span x-text="tplSaving ? 'Menyimpan...' : 'Simpan'"></span>
-                        </button>
-                    </div>
-                </div>
-
                 <!-- Daftar Template -->
                 <div class="wa-scroll wa-tpl-list flex-1 overflow-y-auto">
                     <template x-if="filteredTemplates.length === 0">
@@ -2104,6 +2053,88 @@
             </div>
         </template>
     </div>
+    <!-- Modal: Tambah / Edit Template Pesan -->
+    <div x-show="tplFormOpen"
+         x-transition.opacity
+         style="display: none; z-index: 9990;"
+         class="fixed inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+        <div @click.stop
+             class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col w-full"
+             style="max-width: 500px; max-height: 90vh;">
+            <!-- Header Hijau WhatsApp -->
+            <div class="px-5 py-4 flex items-center justify-between text-white shrink-0"
+                 style="background: linear-gradient(135deg, #075e54 0%, #128c7e 60%, #00a884 100%); border-bottom: 1px solid rgba(255,255,255,0.12);">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0"
+                         style="background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28);">
+                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm sm:text-base font-bold tracking-wide truncate"
+                            x-text="tplForm.id ? 'Edit Template Pesan' : 'Tambah Template Baru'"></h3>
+                        <p class="text-[11px] text-emerald-100">Gunakan <span class="font-mono font-bold">/shortcut</span> di kolom chat untuk memanggil</p>
+                    </div>
+                </div>
+                <button type="button" @click="tplFormOpen = false" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer shrink-0 ml-3">&times;</button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-5 overflow-y-auto wa-scroll space-y-3.5">
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Shortcut <span class="font-normal text-slate-400">(tanpa spasi)</span></label>
+                    <div class="flex items-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden focus-within:border-emerald-500">
+                        <span class="px-3 py-2 text-xs font-mono font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 border-r border-slate-200 dark:border-slate-700">/</span>
+                        <input type="text" x-model="tplForm.shortcut" placeholder="contoh: halo, rek, gangguan" class="flex-1 px-3 py-2 text-xs font-mono bg-transparent text-slate-800 dark:text-slate-100 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Judul Template</label>
+                    <input type="text" x-model="tplForm.title" placeholder="Contoh: Info Rekening BCA" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Isi Pesan <span class="font-normal text-slate-400">(bisa pakai {nama}, {nomor_internet})</span></label>
+                    <textarea x-model="tplForm.message" rows="5" placeholder="Ketik isi pesan template..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500 resize-y"></textarea>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Gambar Template <span class="font-normal text-slate-400">(opsional, maks. 5 MB)</span></label>
+                    <input type="file" x-ref="tplImageInput" @change="onTplImageSelected($event)" accept="image/*" class="hidden">
+                    <template x-if="tplImagePreview">
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-emerald-200 dark:border-emerald-700/60">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <img :src="tplImagePreview" @click="openLightbox(tplImagePreview)" class="w-12 h-12 rounded-lg object-cover border border-slate-200 cursor-pointer shrink-0" alt="Preview">
+                                <span class="text-xs font-medium text-slate-600 dark:text-slate-300 truncate" x-text="tplImageFile ? tplImageFile.name : 'Gambar terpasang'"></span>
+                            </div>
+                            <button type="button" @click="removeTplImage()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100 cursor-pointer shrink-0">Hapus</button>
+                        </div>
+                    </template>
+                    <template x-if="!tplImagePreview">
+                        <button type="button" @click="$refs.tplImageInput.click()" class="w-full px-3 py-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/60 hover:border-emerald-500 text-xs font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center justify-center gap-2 cursor-pointer transition">
+                            <svg class="w-4 h-4 text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
+                            <span>Pilih Gambar (QRIS / Promo / Panduan)</span>
+                        </button>
+                    </template>
+                </div>
+
+                <template x-if="tplError">
+                    <div class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs" x-text="tplError"></div>
+                </template>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 shrink-0">
+                <button type="button" @click="tplFormOpen = false" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">Batal</button>
+                <button type="button" @click="saveQuickReply()" :disabled="tplSaving" class="px-5 py-2 rounded-xl text-xs font-bold text-white cursor-pointer disabled:opacity-50 shadow-sm" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <span x-text="tplSaving ? 'Menyimpan...' : 'Simpan Template'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Konfirmasi Bayar (Sama persis dengan Modal Billing Layanan) -->
     <div x-show="proofModalOpen"
          x-transition.opacity
@@ -2928,6 +2959,8 @@ function waChatApp() {
                 if (e.key === 'Escape') {
                     if (this.lightboxOpen) {
                         this.lightboxOpen = false;
+                    } else if (this.tplFormOpen) {
+                        this.tplFormOpen = false;
                     } else if (this.contactInfoOpen) {
                         this.contactInfoOpen = false;
                     } else if (this.isFullscreen && !this.proofModalOpen) {

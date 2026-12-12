@@ -204,6 +204,15 @@
             min-height: 0;
             border-right: 0;
         }
+        .wa-canvas {
+            order: 1;
+            width: 100%;
+            flex: 1 1 0%;
+            min-height: 0;
+        }
+        .wa-sidebar-footer {
+            display: none !important;
+        }
         .wa-rail {
             order: 2;
             width: 100% !important;
@@ -787,13 +796,12 @@
     <!-- Main WhatsApp Business Inbox (Rail + Chat List + Active Thread) -->
     <div :class="isFullscreen ? 'wa-shell wa-fullscreen flex' : 'wa-shell flex'">
 
-        <!-- Far-Left Vertical Icon Rail (Desktop) / Bottom Nav (Mobile) -->
-        <div :class="activeConv ? 'hidden lg:flex' : 'flex'"
-             class="wa-rail flex-col items-center justify-between h-full">
+        <!-- Far-Left Vertical Icon Rail (Desktop) / Always-Visible Bottom Nav (Mobile) -->
+        <div class="wa-rail flex flex-col items-center justify-between h-full">
             <div class="wa-rail-items">
                 <!-- 1. Pesan / Chats -->
                 <button type="button"
-                        @click="activeRailTab = 'chats'"
+                        @click="activeRailTab = 'chats'; if (window.innerWidth < 1024) activeConv = null"
                         title="Pesan"
                         :class="activeRailTab === 'chats' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
                         class="cursor-pointer">
@@ -811,7 +819,7 @@
 
                 <!-- 2. Template Pesan (/) -->
                 <button type="button"
-                        @click="activeRailTab = 'templates'; fetchQuickReplies()"
+                        @click="activeRailTab = 'templates'; if (window.innerWidth < 1024) activeConv = null; fetchQuickReplies()"
                         title="Template Pesan (/)"
                         :class="activeRailTab === 'templates' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
                         class="cursor-pointer">
@@ -825,7 +833,7 @@
 
                 <!-- 3. Galeri Media & Bukti Transfer -->
                 <button type="button"
-                        @click="activeRailTab = 'media'; fetchMediaGallery()"
+                        @click="activeRailTab = 'media'; if (window.innerWidth < 1024) activeConv = null; fetchMediaGallery()"
                         title="Galeri Media & Bukti Transfer"
                         :class="activeRailTab === 'media' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
                         class="cursor-pointer">
@@ -839,7 +847,7 @@
 
                 <!-- 4. Pengaturan (Auto-Reply & Jam Operasional) -->
                 <button type="button"
-                        @click="activeRailTab = 'autoreply'; fetchAutoReply()"
+                        @click="activeRailTab = 'autoreply'; if (window.innerWidth < 1024) activeConv = null; fetchAutoReply()"
                         title="Pengaturan"
                         :class="activeRailTab === 'autoreply' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
                         class="cursor-pointer">

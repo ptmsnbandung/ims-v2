@@ -82,6 +82,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/auto-reply', [WhatsAppChatController::class, 'getAutoReply'])->name('auto-reply.get');
             Route::post('/auto-reply', [WhatsAppChatController::class, 'saveAutoReply'])->name('auto-reply.save');
             Route::get('/contact-profile/{waNumber}', [WhatsAppChatController::class, 'contactProfile'])->name('contact-profile');
+            Route::get('/push/vapid-key', [WhatsAppChatController::class, 'pushVapidKey'])->name('push.vapid-key');
+            Route::post('/push/subscribe', [WhatsAppChatController::class, 'pushSubscribe'])->name('push.subscribe');
+            Route::post('/push/unsubscribe', [WhatsAppChatController::class, 'pushUnsubscribe'])->name('push.unsubscribe');
         });
 
         // 4. Monitoring AI (Gemini Multi-Key Pooling & Token Usage)

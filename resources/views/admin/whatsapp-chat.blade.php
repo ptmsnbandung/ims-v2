@@ -3010,7 +3010,10 @@ function waChatApp() {
                 : await Notification.requestPermission();
             this.notifPermission = perm;
             if (perm === 'granted') {
-                await this.dispatchOsNotification('Notifikasi WhatsApp IMS Aktif', 'Tes notifikasi: pesan WhatsApp masuk akan muncul di kanan bawah Desktop & bar HP Anda.', 'ims-wa-test-' + Date.now());
+                if (typeof window.imsSubscribeWebPush === 'function') {
+                    await window.imsSubscribeWebPush();
+                }
+                await this.dispatchOsNotification('Notifikasi WhatsApp IMS Aktif', 'Push background aktif: notifikasi tetap masuk ke HP & Desktop meskipun aplikasi ditutup.', 'ims-wa-test-' + Date.now());
             }
         },
 

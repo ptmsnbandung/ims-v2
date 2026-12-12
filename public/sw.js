@@ -1,4 +1,4 @@
-const SW_VERSION = 'ims-pwa-v2';
+const SW_VERSION = 'ims-pwa-v3';
 
 self.addEventListener('install', () => {
     self.skipWaiting();
@@ -26,6 +26,41 @@ self.addEventListener('fetch', (event) => {
                 );
             }
             return Response.error();
+        })
+    );
+});
+
+// Background Web Push handler (bekerja meski PWA / browser ditutup penuh)
+self.addEventListener('push', (event) => {
+    let data = {
+        title: 'WhatsApp • IMS',
+        body: 'Pesan WhatsApp baru masuk',
+        url: '/admin/whatsapp-chat',
+        tag: 'ims-wa-push-' + Date.now(),
+        icon: '/icons/pwa-192.png',
+        badge: '/icons/pwa-192.png',
+    };
+
+    if (event.data) {
+        try {
+            const parsed = event.data.json();
+            data = Object.assign(data, parsed || {});
+        } catch (e) {
+            try {
+                data.body = event.data.text() || data.body;
+            } catch (e2) {}
+        }
+    }
+
+    event.waitUntil(
+        self.registration.showNotification(data.title, {
+            body: data.body,
+            icon: data.icon || '/icons/pwa-192.png',
+            badge: data.badge || '/icons/pwa-192.png',
+            tag: data.tag,
+            renotify: true,
+            vibrate: [180, 80, 180],
+            data: { url: data.url || '/admin/whatsapp-chat' },
         })
     );
 });

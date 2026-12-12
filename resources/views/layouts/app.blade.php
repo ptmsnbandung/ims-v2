@@ -4170,6 +4170,9 @@
         window.imsShowOsNotification = async function(title, body, tag = 'ims-wa-chat', url = '{{ route("admin.wa-chat.index") }}', waMsgId = null) {
             if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
 
+            // Jika Web Push (background VAPID) sudah aktif di device ini, biarkan Service Worker push yang menampilkan notif agar tidak dobel
+            if (waMsgId && window._imsWebPushSubscribed) return false;
+
             // Deduplikasi per device agar tidak dobel antara halaman Chat & Global Poller
             if (waMsgId) {
                 try {
@@ -4226,10 +4229,69 @@
             return false;
         };
 
+        window._imsWebPushSubscribed = false;
+        window.imsSubscribeWebPush = async function() {
+            @if(!auth()->user()?->hasRole(['admin', 'direktur']))
+            return false;
+            @endif
+            if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+
+            try {
+                const reg = await navigator.serviceWorker.ready;
+                if (!reg || !reg.pushManager) return false;
+
+                let sub = await reg.pushManager.getSubscription();
+                if (!sub) {
+                    const keyRes = await fetch('{{ route("admin.wa-chat.push.vapid-key") }}', {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    if (!keyRes.ok) return false;
+                    const keyData = await keyRes.json();
+                    if (!keyData.public_key) return false;
+
+                    const padding = '='.repeat((4 - (keyData.public_key.length % 4)) % 4);
+                    const b64 = (keyData.public_key + padding).replace(/-/g, '+').replace(/_/g, '/');
+                    const raw = atob(b64);
+                    const appServerKey = new Uint8Array(raw.length);
+                    for (let i = 0; i < raw.length; i++) appServerKey[i] = raw.charCodeAt(i);
+
+                    sub = await reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: appServerKey,
+                    });
+                }
+
+                const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+                const saveRes = await fetch('{{ route("admin.wa-chat.push.subscribe") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf,
+                    },
+                    body: JSON.stringify(sub.toJSON()),
+                });
+                if (saveRes.ok) {
+                    window._imsWebPushSubscribed = true;
+                    return true;
+                }
+            } catch (e) {
+                console.warn('Web Push subscribe error:', e);
+            }
+            return false;
+        };
+
         (function() {
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {
-                    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function() {});
+                    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                        .then(function() {
+                            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                                window.imsSubscribeWebPush();
+                            }
+                        })
+                        .catch(function() {});
                 });
             }
 

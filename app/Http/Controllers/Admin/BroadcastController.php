@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\MetaWhatsAppService;
+use App\Services\WebPushService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -1817,6 +1818,29 @@ class BroadcastController extends Controller
                             ]);
 
                             if ($inserted > 0) {
+                                $pushSender = trim((string) ($contactsMap[$from] ?? '')) ?: ('+' . $from);
+                                $pushBody = trim((string) $bodyText);
+                                if ($pushBody === '') {
+                                    $pushBody = match ($msgType) {
+                                        'image'    => '[Gambar]',
+                                        'document' => '[Dokumen]',
+                                        'audio'    => '[Pesan Suara]',
+                                        'video'    => '[Video]',
+                                        'sticker'  => '[Stiker]',
+                                        default    => 'Pesan WhatsApp baru masuk',
+                                    };
+                                }
+                                $pushTag = 'ims-wa-push-' . substr(md5($msgId), 0, 12);
+
+                                app()->terminating(function () use ($pushSender, $pushBody, $pushTag) {
+                                    app(WebPushService::class)->sendToAll(
+                                        "WhatsApp • {$pushSender}",
+                                        mb_substr($pushBody, 0, 140),
+                                        '/admin/whatsapp-chat',
+                                        $pushTag
+                                    );
+                                });
+
                                 $this->handleAutoReply($from, $contactsMap[$from] ?? null, $msgId, $msgTime);
                             }
                         }

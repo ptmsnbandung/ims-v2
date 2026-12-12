@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\MetaWhatsAppService;
+use App\Services\WebPushService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -1136,6 +1137,48 @@ class WhatsAppChatController extends Controller
                 'first_message_at' => $firstMessageAt,
             ],
         ]);
+    }
+
+    public function pushVapidKey(WebPushService $webPush): JsonResponse
+    {
+        $keys = $webPush->getVapidKeys();
+        if (!$keys) {
+            return response()->json(['public_key' => null], 500);
+        }
+
+        return response()->json(['public_key' => $keys['public_key']]);
+    }
+
+    public function pushSubscribe(Request $request, WebPushService $webPush): JsonResponse
+    {
+        $validated = $request->validate([
+            'endpoint'    => ['required', 'url', 'max:2000'],
+            'keys.p256dh' => ['required', 'string', 'max:255'],
+            'keys.auth'   => ['required', 'string', 'max:255'],
+        ]);
+
+        $user = Auth::user();
+        $userId = $user ? (string) ($user->kode_pengguna ?? $user->id ?? '') : null;
+
+        $webPush->saveSubscription(
+            $validated['endpoint'],
+            $validated['keys']['p256dh'],
+            $validated['keys']['auth'],
+            $userId,
+            $request->userAgent()
+        );
+
+        return response()->json(['success' => true]);
+    }
+
+    public function pushUnsubscribe(Request $request, WebPushService $webPush): JsonResponse
+    {
+        $endpoint = (string) $request->input('endpoint', '');
+        if ($endpoint !== '') {
+            $webPush->removeSubscription($endpoint);
+        }
+
+        return response()->json(['success' => true]);
     }
 
     protected function matchCustomersByPhone(array $waNumbers): array

@@ -291,6 +291,16 @@
                             <span class="w-1.5 h-1.5 rounded-full bg-teal-300 animate-pulse"></span>
                             Online
                         </span>
+                        <button id="ims-pwa-install-btn"
+                                type="button"
+                                title="Install IMS sebagai Aplikasi (PWA)"
+                                style="display: none; background: rgba(16, 185, 129, 0.25); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.55);"
+                                class="items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-bold hover:opacity-90 transition cursor-pointer shrink-0">
+                            <svg class="w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                            </svg>
+                            <span>Install App</span>
+                        </button>
                     </div>
                     <p class="text-[9.5px] sm:text-[10px] text-teal-100/80 line-clamp-1 sm:line-clamp-none mt-0.5 leading-snug font-normal">
                         {{ $user->role_description }}

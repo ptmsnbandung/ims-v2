@@ -223,10 +223,16 @@
         }
     </script>
 
-    <!-- Favicon -->
+    <!-- Favicon & PWA Manifest -->
     <link rel="icon" type="image/png" href="{{ asset('assets/images/logo.png') }}">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ asset('assets/images/logo.png') }}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ asset('icons/pwa-192.png') }}">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <meta name="theme-color" content="#054859">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="IMS MSN">
 
     <!-- Scripts & Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -2548,6 +2554,18 @@
                             </div>
                         </div>
 
+                        <!-- Tombol Install PWA (muncul otomatis jika browser mendukung & belum terinstal) -->
+                        <button id="ims-pwa-install-btn"
+                                type="button"
+                                title="Install IMS sebagai Aplikasi (PWA)"
+                                style="display: none; background: linear-gradient(135deg, #059669 0%, #0d9488 100%); color: #ffffff; border: 1px solid rgba(255,255,255,0.22);"
+                                class="items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold shadow-xs hover:opacity-95 transition cursor-pointer shrink-0">
+                            <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                            </svg>
+                            <span class="hidden sm:inline">Install App</span>
+                        </button>
+
                         <!-- User Profile Dropdown -->
                         <div class="relative" x-data="{ open: false }">
                             <button @click="open = !open"
@@ -4148,6 +4166,45 @@
             } else {
                 window.addEventListener('load', finishLoader);
             }
+        })();
+    </script>
+
+    <script>
+        (function() {
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function() {});
+                });
+            }
+
+            let deferredPrompt = null;
+            const installBtn = document.getElementById('ims-pwa-install-btn');
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+            window.addEventListener('beforeinstallprompt', function(e) {
+                e.preventDefault();
+                deferredPrompt = e;
+                if (installBtn && !isStandalone) {
+                    installBtn.style.display = 'inline-flex';
+                }
+            });
+
+            if (installBtn) {
+                installBtn.addEventListener('click', async function() {
+                    if (!deferredPrompt) return;
+                    deferredPrompt.prompt();
+                    const choice = await deferredPrompt.userChoice;
+                    deferredPrompt = null;
+                    if (choice && choice.outcome === 'accepted') {
+                        installBtn.style.display = 'none';
+                    }
+                });
+            }
+
+            window.addEventListener('appinstalled', function() {
+                deferredPrompt = null;
+                if (installBtn) installBtn.style.display = 'none';
+            });
         })();
     </script>
 

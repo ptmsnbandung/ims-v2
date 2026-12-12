@@ -895,9 +895,11 @@ class WhatsAppChatController extends Controller
         $cfg = self::getAutoReplySettings();
         $now = now('Asia/Jakarta');
         $days = array_values(array_filter(array_map('intval', explode(',', (string) $cfg->work_days))));
-        $isWithinHours = in_array((int) $now->dayOfWeekIso, $days, true)
-            && $now->format('H:i') >= $cfg->work_start
-            && $now->format('H:i') < $cfg->work_end;
+        $currHm = $now->format('H:i');
+        $inTimeRange = $cfg->work_start <= $cfg->work_end
+            ? ($currHm >= $cfg->work_start && $currHm < $cfg->work_end)
+            : ($currHm >= $cfg->work_start || $currHm < $cfg->work_end);
+        $isWithinHours = in_array((int) $now->dayOfWeekIso, $days, true) && $inTimeRange;
 
         return response()->json([
             'settings' => [

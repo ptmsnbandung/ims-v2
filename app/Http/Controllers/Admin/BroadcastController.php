@@ -1848,9 +1848,12 @@ class BroadcastController extends Controller
 
             $workDays = array_filter(array_map('intval', explode(',', (string) ($cfg->work_days ?? ''))));
             $currHm = $now->format('H:i');
-            $isWithinHours = in_array((int) $now->dayOfWeekIso, $workDays, true)
-                && $currHm >= (string) $cfg->work_start
-                && $currHm < (string) $cfg->work_end;
+            $workStart = (string) $cfg->work_start;
+            $workEnd = (string) $cfg->work_end;
+            $inTimeRange = $workStart <= $workEnd
+                ? ($currHm >= $workStart && $currHm < $workEnd)
+                : ($currHm >= $workStart || $currHm < $workEnd);
+            $isWithinHours = in_array((int) $now->dayOfWeekIso, $workDays, true) && $inTimeRange;
 
             $replyTemplate = null;
 

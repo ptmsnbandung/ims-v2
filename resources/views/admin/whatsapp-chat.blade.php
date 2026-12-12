@@ -802,6 +802,69 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
     }
+
+    /* Template Pesan Cards */
+    .wa-tpl-list {
+        background: #f1f5f9;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .dark .wa-tpl-list {
+        background: #0b141a;
+    }
+    .wa-tpl-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 12px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+    .wa-tpl-card:hover {
+        border-color: #10b981;
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.10);
+    }
+    .dark .wa-tpl-card {
+        background: #111b21;
+        border-color: #222e35;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+    .dark .wa-tpl-card:hover {
+        border-color: rgba(52, 211, 153, 0.45);
+    }
+    .wa-tpl-shortcut {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+    .dark .wa-tpl-shortcut {
+        background: rgba(16, 185, 129, 0.16);
+        color: #34d399;
+        border-color: rgba(52, 211, 153, 0.35);
+    }
+    .wa-tpl-preview {
+        background: #f8fafc;
+        border-left: 3px solid #10b981;
+        border-radius: 8px;
+        padding: 8px 10px;
+    }
+    .dark .wa-tpl-preview {
+        background: #182229;
+        border-left-color: #34d399;
+    }
+    .wa-tpl-icon-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        transition: all 0.14s ease;
+        cursor: pointer;
+    }
 </style>
 
 <div x-data="waChatApp()" x-init="init()">
@@ -1077,14 +1140,27 @@
                 <div class="wa-sidebar-header px-4 py-3.5 flex items-center justify-between shrink-0">
                     <div>
                         <h2 class="text-sm font-bold text-white leading-tight">Template Pesan (/)</h2>
-                        <p class="text-[11px] text-emerald-200 mt-0.5">Ketik <span class="font-mono font-bold">/shortcut</span> di kolom chat</p>
+                        <p class="text-[11px] text-emerald-200 mt-0.5"><span class="font-mono font-bold" x-text="quickReplyTemplates.length"></span> template &middot; ketik <span class="font-mono font-bold">/shortcut</span></p>
                     </div>
                     <button type="button"
                             @click="openNewTemplateForm()"
-                            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white cursor-pointer shrink-0"
-                            style="background: rgba(16,185,129,0.28); border: 1px solid rgba(52,211,153,0.45);">
+                            class="px-3 py-1.5 rounded-xl text-[11px] font-bold text-white cursor-pointer shrink-0 transition hover:opacity-90"
+                            style="background: rgba(16,185,129,0.30); border: 1px solid rgba(52,211,153,0.5);">
                         + Tambah
                     </button>
+                </div>
+
+                <!-- Search Template -->
+                <div class="px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800/80 shrink-0">
+                    <div class="relative">
+                        <input type="text"
+                               x-model="tplSearch"
+                               placeholder="Cari /shortcut, judul, atau isi pesan..."
+                               class="wa-search w-full pl-9 pr-3 py-1.5 text-xs rounded-xl">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                        </svg>
+                    </div>
                 </div>
 
                 <!-- Form Tambah / Edit Template -->
@@ -1139,32 +1215,64 @@
                 </div>
 
                 <!-- Daftar Template -->
-                <div class="wa-scroll flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70">
-                    <template x-if="quickReplyTemplates.length === 0">
+                <div class="wa-scroll wa-tpl-list flex-1 overflow-y-auto">
+                    <template x-if="filteredTemplates.length === 0">
                         <div class="p-8 text-center text-xs text-slate-400">
-                            Belum ada template. Klik <strong>+ Tambah</strong> di atas.
+                            <span x-text="tplSearch.trim() ? 'Template tidak ditemukan.' : 'Belum ada template. Klik + Tambah di atas.'"></span>
                         </div>
                     </template>
-                    <template x-for="tpl in quickReplyTemplates" :key="tpl.id">
-                        <div class="p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition space-y-1.5">
+                    <template x-for="tpl in filteredTemplates" :key="tpl.id">
+                        <div class="wa-tpl-card space-y-2.5">
+                            <!-- Card Header -->
                             <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-mono font-bold shrink-0" x-text="'/' + tpl.shortcut"></span>
-                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" x-text="tpl.title"></span>
+                                <div class="flex items-center gap-2 min-w-0 flex-1">
+                                    <span class="wa-tpl-shortcut px-2 py-0.5 rounded-lg text-[11px] font-mono font-bold shrink-0"
+                                          x-text="'/' + tpl.shortcut"></span>
+                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate"
+                                          x-text="tpl.title"></span>
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
                                     <template x-if="activeConv">
-                                        <button type="button" @click="applyQuickReply(tpl); activeRailTab = 'chats';" class="px-2 py-1 rounded-md bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[10px] font-semibold hover:bg-cyan-100 cursor-pointer">Pakai</button>
+                                        <button type="button"
+                                                @click="applyQuickReply(tpl); activeRailTab = 'chats';"
+                                                title="Pakai template ini"
+                                                class="wa-tpl-icon-btn"
+                                                style="background: #ecfeff; color: #0e7490; border-color: #a5f3fc;">
+                                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.1" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+                                            </svg>
+                                        </button>
                                     </template>
-                                    <button type="button" @click="editQuickReply(tpl)" class="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-semibold hover:bg-slate-200 cursor-pointer">Edit</button>
-                                    <button type="button" @click="deleteQuickReply(tpl)" class="px-2 py-1 rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-semibold hover:bg-rose-100 cursor-pointer">Hapus</button>
+                                    <button type="button"
+                                            @click="editQuickReply(tpl)"
+                                            title="Edit template"
+                                            class="wa-tpl-icon-btn bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">
+                                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" />
+                                        </svg>
+                                    </button>
+                                    <button type="button"
+                                            @click="deleteQuickReply(tpl)"
+                                            title="Hapus template"
+                                            class="wa-tpl-icon-btn"
+                                            style="background: #fff1f2; color: #e11d48; border-color: #fecdd3;">
+                                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                        </svg>
+                                    </button>
                                 </div>
                             </div>
-                            <div class="flex items-start gap-2.5">
+
+                            <!-- Message Preview Box -->
+                            <div class="wa-tpl-preview flex items-start gap-2.5">
                                 <template x-if="tpl.media_url">
-                                    <img :src="tpl.media_url" @click="openLightbox(tpl.media_url)" class="w-11 h-11 rounded-lg object-cover border border-slate-200 dark:border-slate-700 cursor-pointer shrink-0" alt="Gambar template">
+                                    <img :src="tpl.media_url"
+                                         @click="openLightbox(tpl.media_url)"
+                                         class="w-11 h-11 rounded-lg object-cover border border-slate-200 dark:border-slate-700 cursor-pointer shrink-0"
+                                         alt="Gambar template">
                                 </template>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 whitespace-pre-wrap flex-1" x-text="tpl.message || '(Hanya gambar)'"></p>
+                                <p class="text-[11.5px] leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3 whitespace-pre-wrap flex-1"
+                                   x-text="tpl.message || '(Hanya gambar)'"></p>
                             </div>
                         </div>
                     </template>
@@ -2348,6 +2456,7 @@ function waChatApp() {
         proofFeedbackError: false,
         toastMessage: '',
         quickReplyTemplates: [],
+        tplSearch: '',
         slashMenuOpen: false,
         slashSelectedIndex: 0,
         tplFormOpen: false,
@@ -2406,6 +2515,16 @@ function waChatApp() {
         get activeEmojis() {
             const found = this.emojiCategories.find(c => c.key === this.emojiTab);
             return found ? found.items : [];
+        },
+
+        get filteredTemplates() {
+            const q = this.tplSearch.trim().toLowerCase();
+            if (!q) return this.quickReplyTemplates;
+            return this.quickReplyTemplates.filter(t =>
+                (t.shortcut || '').toLowerCase().includes(q)
+                || (t.title || '').toLowerCase().includes(q)
+                || (t.message || '').toLowerCase().includes(q)
+            );
         },
 
         get filteredSlashTemplates() {

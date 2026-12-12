@@ -2,10 +2,12 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Http\Middleware\PersistentRoleSession;
 use App\Models\Pengguna;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -80,6 +82,18 @@ class LoginRequest extends FormRequest
             throw ValidationException::withMessages([
                 'username' => 'Akun pengguna ini berstatus non-aktif. Silakan hubungi administrator.',
             ]);
+        }
+
+        if ($user->hasRole(['finance', 'admin'])) {
+            config(['session.lifetime' => PersistentRoleSession::ONE_YEAR_MINUTES]);
+            Cookie::queue(PersistentRoleSession::COOKIE_NAME, '1', PersistentRoleSession::ONE_YEAR_MINUTES);
+            if (! $remember) {
+                try {
+                    Auth::login($user, true);
+                } catch (\Throwable $e) {
+                    // Fallback jika kolom remember_token tidak tersedia
+                }
+            }
         }
 
         // Update last login & IP

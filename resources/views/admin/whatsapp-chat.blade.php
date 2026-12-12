@@ -2686,20 +2686,33 @@ function waChatApp() {
             this.$watch('replyText', () => {
                 this.$nextTick(() => requestAnimationFrame(() => this.autoResizeInput()));
             });
-            this.fetchConversations().then(() => {
+            this.fetchConversations(true).then(() => {
                 this.lastKnownUnread = this.totalUnread;
                 this.updateTabTitle();
+                this.connectLiveStream();
             });
             this.fetchQuickReplies();
             this.fetchAutoReply();
-            this.connectLiveStream();
 
-            // Fallback ringan tiap 12 detik jika SSE terputus sementara
+            // Fallback polling setiap 5 detik jika SSE terputus/terjeda (penting untuk multi-device & mobile)
             this.pollTimer = setInterval(() => {
                 if (!this.liveConnected) {
                     this.refreshAll();
                 }
-            }, 12000);
+            }, 5000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    this.refreshAll();
+                    if (!this.liveConnected) {
+                        this.connectLiveStream();
+                    }
+                }
+            });
+            window.addEventListener('online', () => {
+                this.refreshAll();
+                this.connectLiveStream();
+            });
 
             window.addEventListener('beforeunload', () => {
                 if (this.eventSource) this.eventSource.close();
@@ -2881,7 +2894,8 @@ function waChatApp() {
             }
             if (this.eventSource) this.eventSource.close();
 
-            this.eventSource = new EventSource(`{{ route('admin.wa-chat.stream') }}`);
+            const lastIdParam = this.lastNotifiedInboundId ? `?last_id=${encodeURIComponent(this.lastNotifiedInboundId)}` : '';
+            this.eventSource = new EventSource(`{{ route('admin.wa-chat.stream') }}${lastIdParam}`);
             this.eventSource.onopen = () => {
                 this.liveConnected = true;
             };
@@ -2891,15 +2905,7 @@ function waChatApp() {
                 await this.refreshAll();
 
                 const inbound = payload.latest_inbound || null;
-                const isNewInbound = inbound && inbound.id && inbound.id !== this.lastNotifiedInboundId;
-
-                if (isNewInbound) {
-                    this.lastNotifiedInboundId = inbound.id;
-                    this.playPing();
-                    this.showBrowserNotif(inbound);
-                } else if ((payload.unread || 0) > prevUnread || this.totalUnread > prevUnread) {
-                    this.playPing();
-                }
+                this.notifyIfNewInbound(inbound, (payload.unread || 0) > prevUnread || this.totalUnread > prevUnread);
 
                 this.lastKnownUnread = this.totalUnread;
                 this.updateTabTitle();
@@ -2907,6 +2913,19 @@ function waChatApp() {
             this.eventSource.onerror = () => {
                 this.liveConnected = false;
             };
+        },
+
+        notifyIfNewInbound(inbound, unreadIncreased = false) {
+            if (inbound && inbound.id && inbound.id > (this.lastNotifiedInboundId || 0)) {
+                this.lastNotifiedInboundId = inbound.id;
+                this.playPing();
+                this.showBrowserNotif(inbound);
+                return true;
+            }
+            if (unreadIncreased) {
+                this.playPing();
+            }
+            return false;
         },
 
         async refreshAll() {
@@ -2975,7 +2994,7 @@ function waChatApp() {
             const conv = this.conversations.find(c => c.wa_number === inbound.wa_number);
             const sender = (conv && conv.display_name) || inbound.contact_name || ('+' + inbound.wa_number);
             const body = inbound.body || 'Mengirim media / pesan baru';
-            this.dispatchOsNotification(`WhatsApp • ${sender}`, body, 'ims-wa-' + inbound.wa_number);
+            this.dispatchOsNotification(`WhatsApp • ${sender}`, body, 'ims-wa-msg-' + (inbound.id || inbound.wa_number));
         },
 
         updateTabTitle() {
@@ -3002,7 +3021,7 @@ function waChatApp() {
             } catch (e) {}
         },
 
-        async fetchConversations() {
+        async fetchConversations(isInitial = false) {
             const url = `{{ route('admin.wa-chat.conversations') }}?q=${encodeURIComponent(this.searchQuery)}`;
             const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
             if (!res.ok) return;
@@ -3011,6 +3030,13 @@ function waChatApp() {
             if (this.activeConv) {
                 const updated = this.conversations.find(c => c.wa_number === this.activeConv.wa_number);
                 if (updated) this.activeConv = updated;
+            }
+            if (data.latest_inbound && data.latest_inbound.id) {
+                if (isInitial || !this.lastNotifiedInboundId) {
+                    this.lastNotifiedInboundId = data.latest_inbound.id;
+                } else {
+                    this.notifyIfNewInbound(data.latest_inbound, false);
+                }
             }
         },
 

@@ -36,15 +36,24 @@ class WhatsAppChatController extends Controller
         }
 
         $lastVersion = (string) $request->query('v', '');
-        $lastInboundId = null;
+        $headerLastId = $request->header('Last-Event-ID');
+        $queryLastId = $request->query('last_id');
+        $clientLastId = is_numeric($headerLastId)
+            ? (int) $headerLastId
+            : (is_numeric($queryLastId) ? (int) $queryLastId : null);
 
-        $response = new StreamedResponse(function () use (&$lastVersion, &$lastInboundId) {
+        $response = new StreamedResponse(function () use (&$lastVersion, $clientLastId) {
             while (ob_get_level() > 0) {
                 ob_end_clean();
             }
 
+            echo "retry: 2000\n\n";
+            flush();
+
+            $lastInboundId = $clientLastId;
             $startTime = time();
-            while ((time() - $startTime) < 25) {
+
+            while ((time() - $startTime) < 20) {
                 if (connection_aborted()) {
                     break;
                 }
@@ -58,19 +67,26 @@ class WhatsAppChatController extends Controller
 
                     if ($lastInboundId === null) {
                         $lastInboundId = (int) (DB::table('tb_wa_messages')->where('direction', 'inbound')->max('id') ?? 0);
+                        echo "id: {$lastInboundId}\n";
+                        echo ": init\n\n";
+                        flush();
                     }
 
-                    if ($lastVersion !== '' && $ver !== $lastVersion) {
-                        $latestIn = DB::table('tb_wa_messages')
-                            ->where('direction', 'inbound')
-                            ->where('id', '>', $lastInboundId)
-                            ->orderByDesc('id')
-                            ->first(['id', 'wa_number', 'contact_name', 'body']);
+                    $latestIn = DB::table('tb_wa_messages')
+                        ->where('direction', 'inbound')
+                        ->where('id', '>', $lastInboundId)
+                        ->orderByDesc('id')
+                        ->first(['id', 'wa_number', 'contact_name', 'body']);
 
+                    $hasNewInbound = $latestIn !== null;
+                    $hasVersionChange = $lastVersion !== '' && $ver !== $lastVersion;
+
+                    if ($hasNewInbound || $hasVersionChange) {
                         if ($latestIn) {
                             $lastInboundId = (int) $latestIn->id;
                         }
 
+                        echo "id: {$lastInboundId}\n";
                         echo "event: wa_update\n";
                         echo "data: " . json_encode([
                             'version'        => $ver,
@@ -183,7 +199,20 @@ class WhatsAppChatController extends Controller
             })->values();
         }
 
-        return response()->json(['conversations' => $conversations->values()]);
+        $latestIn = DB::table('tb_wa_messages')
+            ->where('direction', 'inbound')
+            ->orderByDesc('id')
+            ->first(['id', 'wa_number', 'contact_name', 'body']);
+
+        return response()->json([
+            'conversations'  => $conversations->values(),
+            'latest_inbound' => $latestIn ? [
+                'id'           => (int) $latestIn->id,
+                'wa_number'    => $latestIn->wa_number,
+                'contact_name' => $latestIn->contact_name,
+                'body'         => $latestIn->body,
+            ] : null,
+        ]);
     }
 
     public function messages(string $waNumber): JsonResponse

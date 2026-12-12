@@ -2554,7 +2554,8 @@
                             </div>
                         </div>
 
-                        <!-- Tombol Install PWA (muncul otomatis jika browser mendukung & belum terinstal) -->
+                        @if(request()->routeIs('dashboard'))
+                        <!-- Tombol Install PWA (hanya tampil di Dashboard saat browser mendukung & belum terinstal) -->
                         <button id="ims-pwa-install-btn"
                                 type="button"
                                 title="Install IMS sebagai Aplikasi (PWA)"
@@ -2565,6 +2566,7 @@
                             </svg>
                             <span class="hidden sm:inline">Install App</span>
                         </button>
+                        @endif
 
                         <!-- User Profile Dropdown -->
                         <div class="relative" x-data="{ open: false }">

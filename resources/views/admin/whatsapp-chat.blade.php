@@ -2654,7 +2654,9 @@ function waChatApp() {
         lastKnownUnread: 0,
         lastNotifiedInboundId: 0,
         hasLoadedInitialConversations: false,
-        isFullscreen: false,
+        isFullscreen: (() => {
+            try { return localStorage.getItem('ims_wa_fullscreen') === 'true'; } catch (e) { return false; }
+        })(),
         isMobile: window.innerWidth < 640,
         loadingMessages: false,
         lightboxOpen: false,
@@ -3146,6 +3148,9 @@ function waChatApp() {
             }
             this.$watch('activeRailTab', (val) => {
                 try { localStorage.setItem('ims_wa_active_rail_tab', val); } catch (e) {}
+            });
+            this.$watch('isFullscreen', (val) => {
+                try { localStorage.setItem('ims_wa_fullscreen', val ? 'true' : 'false'); } catch (e) {}
             });
             this.$watch('replyText', () => {
                 this.$nextTick(() => requestAnimationFrame(() => this.autoResizeInput()));

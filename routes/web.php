@@ -72,6 +72,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/stream', [WhatsAppChatController::class, 'stream'])->name('stream');
             Route::get('/conversations', [WhatsAppChatController::class, 'conversations'])->name('conversations');
             Route::get('/messages/{waNumber}', [WhatsAppChatController::class, 'messages'])->name('messages');
+            Route::patch('/messages/{id}', [WhatsAppChatController::class, 'updateMessage'])->name('messages.update');
+            Route::delete('/messages/{id}', [WhatsAppChatController::class, 'deleteMessage'])->name('messages.delete');
             Route::post('/send', [WhatsAppChatController::class, 'send'])->name('send');
             Route::get('/customer-invoices', [WhatsAppChatController::class, 'customerInvoices'])->name('customer-invoices');
             Route::post('/attach-proof', [WhatsAppChatController::class, 'attachPaymentProof'])->name('attach-proof');

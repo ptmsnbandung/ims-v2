@@ -254,6 +254,54 @@ class WhatsAppChatController extends Controller
         return response()->json(['messages' => $messages]);
     }
 
+    public function updateMessage(Request $request, int $id): JsonResponse
+    {
+        if (!Schema::hasTable('tb_wa_messages')) {
+            return response()->json(['success' => false, 'message' => 'Tabel tidak tersedia.'], 500);
+        }
+
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'max:4096'],
+        ]);
+
+        $msg = DB::table('tb_wa_messages')->where('id', $id)->first();
+        if (!$msg) {
+            return response()->json(['success' => false, 'message' => 'Pesan tidak ditemukan.'], 404);
+        }
+
+        $newBody = trim($validated['body']);
+        DB::table('tb_wa_messages')->where('id', $id)->update([
+            'body'       => $newBody,
+            'updated_at' => now(),
+        ]);
+
+        return response()->json(['success' => true, 'body' => $newBody]);
+    }
+
+    public function deleteMessage(int $id): JsonResponse
+    {
+        if (!Schema::hasTable('tb_wa_messages')) {
+            return response()->json(['success' => false, 'message' => 'Tabel tidak tersedia.'], 500);
+        }
+
+        $msg = DB::table('tb_wa_messages')->where('id', $id)->first();
+        if (!$msg) {
+            return response()->json(['success' => false, 'message' => 'Pesan tidak ditemukan.'], 404);
+        }
+
+        $rel = ltrim((string) ($msg->media_url ?? ''), '/');
+        if ($rel !== '' && str_starts_with($rel, 'uploads/') && !str_starts_with($rel, 'uploads/wa_templates/') && !str_contains($rel, '..')) {
+            $fullPath = public_path($rel);
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
+
+        DB::table('tb_wa_messages')->where('id', $id)->delete();
+
+        return response()->json(['success' => true]);
+    }
+
     public function send(Request $request): JsonResponse
     {
         $validated = $request->validate([

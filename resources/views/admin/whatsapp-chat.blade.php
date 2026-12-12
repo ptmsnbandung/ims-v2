@@ -888,6 +888,75 @@
         transition: all 0.14s ease;
         cursor: pointer;
     }
+
+    /* Message Bubble 3-Dot Action Menu */
+    .wa-msg-row-wrap .wa-msg-more-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        opacity: 0.55;
+        transition: all 0.15s ease;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    .wa-msg-row-wrap:hover .wa-msg-more-btn,
+    .wa-msg-more-btn.wa-msg-more-open {
+        opacity: 1;
+        background: #ffffff;
+        color: #0f172a;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    }
+    .dark .wa-msg-row-wrap .wa-msg-more-btn {
+        background: rgba(32, 44, 51, 0.85);
+        border-color: rgba(255, 255, 255, 0.08);
+        color: #94a3b8;
+    }
+    .dark .wa-msg-row-wrap:hover .wa-msg-more-btn,
+    .dark .wa-msg-more-btn.wa-msg-more-open {
+        background: #202c33;
+        color: #f8fafc;
+    }
+    .wa-msg-menu {
+        position: absolute;
+        top: 28px;
+        min-width: 128px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 4px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+        z-index: 60;
+    }
+    .dark .wa-msg-menu {
+        background: #233138;
+        border-color: #374248;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .wa-msg-menu-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+        transition: background-color 0.12s ease;
+    }
+    .wa-msg-menu-item:hover {
+        background: #f1f5f9;
+    }
+    .dark .wa-msg-menu-item:hover {
+        background: #182229;
+    }
 </style>
 
 <div x-data="waChatApp()" x-init="init()">
@@ -1650,8 +1719,9 @@
                                 </template>
 
                                 <!-- Message Bubble with Avatar -->
-                                <div :class="[
-                                        msg.direction === 'outbound' ? 'flex justify-end items-start gap-2' : 'flex justify-start items-start gap-2',
+                                <div class="wa-msg-row-wrap"
+                                     :class="[
+                                        msg.direction === 'outbound' ? 'flex justify-end items-start gap-1.5' : 'flex justify-start items-start gap-1.5',
                                         (idx > 0 && messages[idx - 1].direction === msg.direction && msg.date_label === messages[idx - 1].date_label) ? 'mt-1' : 'mt-3'
                                      ]">
                                     <!-- Inbound Avatar (Left, shown on first bubble of group) -->
@@ -1672,6 +1742,36 @@
                                             </template>
                                         </div>
                                     </template>
+
+                                     <!-- Outbound 3-Dot Action Menu (Left of bubble) -->
+                                     <template x-if="msg.direction === 'outbound'">
+                                         <div class="relative self-center shrink-0" @click.away="if (openMsgMenuId === msg.id) openMsgMenuId = null">
+                                             <button type="button"
+                                                     @click.stop="toggleMsgMenu(msg.id)"
+                                                     :class="openMsgMenuId === msg.id ? 'wa-msg-more-btn wa-msg-more-open' : 'wa-msg-more-btn'"
+                                                     title="Opsi pesan">
+                                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                                                     <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+                                                 </svg>
+                                             </button>
+                                             <div x-show="openMsgMenuId === msg.id" x-cloak class="wa-msg-menu" style="right: 0;">
+                                                 <template x-if="msg.body">
+                                                     <button type="button" @click="copyMessageText(msg)" class="wa-msg-menu-item text-slate-700 dark:text-slate-200">
+                                                         <svg class="w-3.5 h-3.5 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" /></svg>
+                                                         <span>Salin</span>
+                                                     </button>
+                                                 </template>
+                                                 <button type="button" @click="openEditMsgModal(msg)" class="wa-msg-menu-item text-slate-700 dark:text-slate-200">
+                                                     <svg class="w-3.5 h-3.5 text-cyan-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" /></svg>
+                                                     <span>Edit</span>
+                                                 </button>
+                                                 <button type="button" @click="deleteChatMessage(msg)" class="wa-msg-menu-item text-rose-600 dark:text-rose-400">
+                                                     <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+                                                     <span>Hapus</span>
+                                                 </button>
+                                             </div>
+                                         </div>
+                                     </template>
 
                                     <div :class="[
                                             msg.direction === 'outbound' ? 'wa-bubble wa-bubble-out' : 'wa-bubble wa-bubble-in',
@@ -1733,6 +1833,36 @@
                                             </template>
                                         </div>
                                     </div>
+
+                                    <!-- Inbound 3-Dot Action Menu (Right of bubble) -->
+                                    <template x-if="msg.direction !== 'outbound'">
+                                        <div class="relative self-center shrink-0" @click.away="if (openMsgMenuId === msg.id) openMsgMenuId = null">
+                                            <button type="button"
+                                                    @click.stop="toggleMsgMenu(msg.id)"
+                                                    :class="openMsgMenuId === msg.id ? 'wa-msg-more-btn wa-msg-more-open' : 'wa-msg-more-btn'"
+                                                    title="Opsi pesan">
+                                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                                                    <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+                                                </svg>
+                                            </button>
+                                            <div x-show="openMsgMenuId === msg.id" x-cloak class="wa-msg-menu" style="left: 0;">
+                                                <template x-if="msg.body">
+                                                    <button type="button" @click="copyMessageText(msg)" class="wa-msg-menu-item text-slate-700 dark:text-slate-200">
+                                                        <svg class="w-3.5 h-3.5 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" /></svg>
+                                                        <span>Salin</span>
+                                                    </button>
+                                                </template>
+                                                <button type="button" @click="openEditMsgModal(msg)" class="wa-msg-menu-item text-slate-700 dark:text-slate-200">
+                                                    <svg class="w-3.5 h-3.5 text-cyan-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125" /></svg>
+                                                    <span>Edit</span>
+                                                </button>
+                                                <button type="button" @click="deleteChatMessage(msg)" class="wa-msg-menu-item text-rose-600 dark:text-rose-400">
+                                                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+                                                    <span>Hapus</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </template>
 
                                     <!-- Outbound Avatar (Right, shown on first bubble of group) -->
                                     <template x-if="msg.direction === 'outbound'">
@@ -2085,6 +2215,37 @@
             </div>
         </template>
     </div>
+    <!-- Modal: Edit Pesan Chat -->
+    <div x-show="editMsgModalOpen"
+         x-transition.opacity
+         style="display: none; z-index: 9990;"
+         class="fixed inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+        <div @click.stop
+             class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col w-full"
+             style="max-width: 440px;">
+            <div class="px-5 py-3.5 flex items-center justify-between text-white shrink-0"
+                 style="background: linear-gradient(135deg, #075e54 0%, #128c7e 60%, #00a884 100%);">
+                <div>
+                    <h3 class="text-sm font-bold tracking-wide">Edit Pesan</h3>
+                    <p class="text-[10.5px] text-emerald-100">Memperbarui catatan teks pesan di riwayat IMS</p>
+                </div>
+                <button type="button" @click="editMsgModalOpen = false" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-4 space-y-3">
+                <textarea x-model="editMsgText"
+                          rows="4"
+                          placeholder="Ketik isi pesan..."
+                          class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500 resize-y"></textarea>
+            </div>
+            <div class="px-4 py-3 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
+                <button type="button" @click="editMsgModalOpen = false" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 cursor-pointer">Batal</button>
+                <button type="button" @click="saveEditedMessage()" :disabled="editMsgSaving || !editMsgText.trim()" class="px-4 py-1.5 rounded-xl text-xs font-bold text-white cursor-pointer disabled:opacity-50" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <span x-text="editMsgSaving ? 'Menyimpan...' : 'Simpan'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Tambah / Edit Template Pesan -->
     <div x-show="tplFormOpen"
          x-transition.opacity
@@ -2562,6 +2723,11 @@ function waChatApp() {
         contactInfoOpen: false,
         contactProfileLoading: false,
         contactProfile: null,
+        openMsgMenuId: null,
+        editMsgModalOpen: false,
+        editMsgId: null,
+        editMsgText: '',
+        editMsgSaving: false,
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
 
         get totalUnread() {
@@ -3012,6 +3178,8 @@ function waChatApp() {
                 if (e.key === 'Escape') {
                     if (this.lightboxOpen) {
                         this.lightboxOpen = false;
+                    } else if (this.editMsgModalOpen) {
+                        this.editMsgModalOpen = false;
                     } else if (this.tplFormOpen) {
                         this.tplFormOpen = false;
                     } else if (this.contactInfoOpen) {
@@ -3381,6 +3549,75 @@ function waChatApp() {
 
         formatRupiah(num) {
             return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        },
+
+        toggleMsgMenu(id) {
+            this.openMsgMenuId = (this.openMsgMenuId === id) ? null : id;
+        },
+
+        copyMessageText(msg) {
+            this.openMsgMenuId = null;
+            if (!msg || !msg.body) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(msg.body).then(() => {
+                    this.toastMessage = 'Pesan disalin!';
+                    setTimeout(() => { this.toastMessage = ''; }, 2000);
+                }).catch(() => {});
+            }
+        },
+
+        openEditMsgModal(msg) {
+            this.openMsgMenuId = null;
+            this.editMsgId = msg.id;
+            this.editMsgText = msg.body || '';
+            this.editMsgModalOpen = true;
+        },
+
+        async saveEditedMessage() {
+            if (!this.editMsgId || !this.editMsgText.trim() || this.editMsgSaving) return;
+            this.editMsgSaving = true;
+            try {
+                const res = await fetch(`{{ url('/admin/whatsapp-chat/messages') }}/${this.editMsgId}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify({ body: this.editMsgText.trim() }),
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const target = this.messages.find(m => m.id === this.editMsgId);
+                    if (target) target.body = data.body;
+                    this.editMsgModalOpen = false;
+                    this.fetchConversations();
+                    this.toastMessage = 'Pesan berhasil diperbarui!';
+                    setTimeout(() => { this.toastMessage = ''; }, 2500);
+                }
+            } finally {
+                this.editMsgSaving = false;
+            }
+        },
+
+        async deleteChatMessage(msg) {
+            this.openMsgMenuId = null;
+            if (!msg || !confirm('Hapus pesan ini dari riwayat chat IMS?')) return;
+            try {
+                const res = await fetch(`{{ url('/admin/whatsapp-chat/messages') }}/${msg.id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                });
+                if (res.ok) {
+                    this.messages = this.messages.filter(m => m.id !== msg.id);
+                    this.fetchConversations();
+                    this.toastMessage = 'Pesan dihapus.';
+                    setTimeout(() => { this.toastMessage = ''; }, 2000);
+                }
+            } catch (e) {}
         },
 
         async fetchMessages(waNumber, scrollBottom = true) {

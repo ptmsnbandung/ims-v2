@@ -109,21 +109,26 @@ class WebPushService
         DB::table('tb_wa_push_subscriptions')->where('endpoint_hash', hash('sha256', $endpoint))->delete();
     }
 
-    public function sendToAll(string $title, string $body, string $url = '/admin/whatsapp-chat', ?string $tag = null): int
+    public function sendToAll(string $title, string $body, string $url = '/admin/whatsapp-chat', ?string $tag = null): array
     {
+        $result = ['sent' => 0, 'total' => 0, 'last_http' => 0, 'last_error' => ''];
         try {
             if (!Schema::hasTable('tb_wa_push_subscriptions')) {
-                return 0;
+                $result['last_error'] = 'Tabel tb_wa_push_subscriptions belum ada.';
+                return $result;
             }
 
             $subs = DB::table('tb_wa_push_subscriptions')->get();
+            $result['total'] = $subs->count();
             if ($subs->isEmpty()) {
-                return 0;
+                $result['last_error'] = 'Belum ada device terdaftar untuk Web Push.';
+                return $result;
             }
 
             $vapid = $this->getVapidKeys();
             if (!$vapid) {
-                return 0;
+                $result['last_error'] = 'Gagal membuat/membaca VAPID keypair OpenSSL.';
+                return $result;
             }
 
             $payload = json_encode([
@@ -135,39 +140,42 @@ class WebPushService
                 'badge' => '/icons/pwa-192.png',
             ], JSON_UNESCAPED_UNICODE);
 
-            $sent = 0;
             foreach ($subs as $sub) {
-                $status = $this->sendOne($sub->endpoint, $sub->p256dh, $sub->auth, $payload, $vapid);
-                if ($status >= 200 && $status < 300) {
-                    $sent++;
-                } elseif ($status === 404 || $status === 410) {
-                    DB::table('tb_wa_push_subscriptions')->where('id', $sub->id)->delete();
+                $one = $this->sendOne($sub->endpoint, $sub->p256dh, $sub->auth, $payload, $vapid);
+                $result['last_http'] = $one['http'];
+                if ($one['http'] >= 200 && $one['http'] < 300) {
+                    $result['sent']++;
+                } else {
+                    $result['last_error'] = $one['error'];
+                    if ($one['http'] === 404 || $one['http'] === 410) {
+                        DB::table('tb_wa_push_subscriptions')->where('id', $sub->id)->delete();
+                    }
                 }
             }
 
-            return $sent;
+            return $result;
         } catch (\Throwable $e) {
             Log::warning('WebPushService sendToAll error: ' . $e->getMessage());
-            return 0;
+            $result['last_error'] = $e->getMessage();
+            return $result;
         }
     }
 
-    protected function sendOne(string $endpoint, string $p256dhB64, string $authB64, string $payload, array $vapid): int
+    protected function sendOne(string $endpoint, string $p256dhB64, string $authB64, string $payload, array $vapid): array
     {
         $encrypted = $this->encryptPayload($payload, $p256dhB64, $authB64);
         if ($encrypted === null) {
-            return 0;
+            return ['http' => 0, 'error' => 'Gagal mengenkripsi payload Web Push (aes128gcm).'];
         }
 
         $jwt = $this->createVapidJwt($endpoint, $vapid['private_key_pem']);
         if ($jwt === null) {
-            return 0;
+            return ['http' => 0, 'error' => 'Gagal menandatangani VAPID JWT (ES256).'];
         }
 
         $headers = [
             'Content-Type: application/octet-stream',
             'Content-Encoding: aes128gcm',
-            'Content-Length: ' . strlen($encrypted),
             'TTL: 86400',
             'Urgency: high',
             'Authorization: vapid t=' . $jwt . ', k=' . $vapid['public_key'],
@@ -178,9 +186,10 @@ class WebPushService
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => $encrypted,
             CURLOPT_HTTPHEADER     => $headers,
+            CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 6,
-            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT        => 8,
+            CURLOPT_CONNECTTIMEOUT => 4,
         ]);
 
         $resp = curl_exec($ch);
@@ -189,10 +198,12 @@ class WebPushService
         curl_close($ch);
 
         if ($httpCode < 200 || $httpCode >= 300) {
-            Log::warning("WebPushService push failed (HTTP {$httpCode}): {$err} {$resp}");
+            $errMsg = trim("HTTP {$httpCode} {$err} " . (is_string($resp) ? $resp : ''));
+            Log::warning("WebPushService push failed: {$errMsg}");
+            return ['http' => $httpCode, 'error' => $errMsg];
         }
 
-        return $httpCode;
+        return ['http' => $httpCode, 'error' => ''];
     }
 
     public function encryptPayload(string $payload, string $p256dhB64, string $authB64): ?string

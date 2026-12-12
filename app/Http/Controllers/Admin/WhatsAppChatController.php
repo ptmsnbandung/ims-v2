@@ -1181,6 +1181,24 @@ class WhatsAppChatController extends Controller
         return response()->json(['success' => true]);
     }
 
+    public function pushTest(WebPushService $webPush): JsonResponse
+    {
+        $res = $webPush->sendToAll(
+            'Push Background IMS Aktif',
+            'Tes Web Push dari server berhasil! Notifikasi tetap masuk ke HP & Desktop walau aplikasi ditutup.',
+            '/admin/whatsapp-chat',
+            'ims-wa-test-' . time()
+        );
+
+        return response()->json([
+            'success'    => $res['sent'] > 0,
+            'sent'       => $res['sent'],
+            'total'      => $res['total'],
+            'last_http'  => $res['last_http'],
+            'last_error' => $res['last_error'],
+        ]);
+    }
+
     protected function matchCustomersByPhone(array $waNumbers): array
     {
         if (empty($waNumbers)) {

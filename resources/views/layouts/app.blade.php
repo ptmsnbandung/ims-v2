@@ -4232,30 +4232,49 @@
         window._imsWebPushSubscribed = false;
         window.imsSubscribeWebPush = async function() {
             @if(!auth()->user()?->hasRole(['admin', 'direktur']))
-            return false;
+            return { ok: false, error: 'Role tidak diizinkan' };
             @endif
-            if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
-            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+            if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+                return { ok: false, error: 'Browser tidak mendukung Web Push (PushManager)' };
+            }
+            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+                return { ok: false, error: 'Izin notifikasi belum aktif' };
+            }
 
             try {
+                await navigator.serviceWorker.register('/sw.js', { scope: '/' });
                 const reg = await navigator.serviceWorker.ready;
-                if (!reg || !reg.pushManager) return false;
+                if (!reg || !reg.pushManager) {
+                    return { ok: false, error: 'Service Worker PushManager tidak tersedia' };
+                }
+
+                const keyRes = await fetch('{{ route("admin.wa-chat.push.vapid-key") }}', {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!keyRes.ok) {
+                    return { ok: false, error: 'Gagal mengambil VAPID key (HTTP ' + keyRes.status + ')' };
+                }
+                const keyData = await keyRes.json();
+                if (!keyData.public_key) {
+                    return { ok: false, error: 'VAPID public key kosong di server' };
+                }
+
+                const padding = '='.repeat((4 - (keyData.public_key.length % 4)) % 4);
+                const b64 = (keyData.public_key + padding).replace(/-/g, '+').replace(/_/g, '/');
+                const raw = atob(b64);
+                const appServerKey = new Uint8Array(raw.length);
+                for (let i = 0; i < raw.length; i++) appServerKey[i] = raw.charCodeAt(i);
 
                 let sub = await reg.pushManager.getSubscription();
+                if (sub && sub.options && sub.options.applicationServerKey) {
+                    const existing = new Uint8Array(sub.options.applicationServerKey);
+                    const mismatch = existing.length !== appServerKey.length || existing.some((v, idx) => v !== appServerKey[idx]);
+                    if (mismatch) {
+                        await sub.unsubscribe();
+                        sub = null;
+                    }
+                }
                 if (!sub) {
-                    const keyRes = await fetch('{{ route("admin.wa-chat.push.vapid-key") }}', {
-                        headers: { 'Accept': 'application/json' }
-                    });
-                    if (!keyRes.ok) return false;
-                    const keyData = await keyRes.json();
-                    if (!keyData.public_key) return false;
-
-                    const padding = '='.repeat((4 - (keyData.public_key.length % 4)) % 4);
-                    const b64 = (keyData.public_key + padding).replace(/-/g, '+').replace(/_/g, '/');
-                    const raw = atob(b64);
-                    const appServerKey = new Uint8Array(raw.length);
-                    for (let i = 0; i < raw.length; i++) appServerKey[i] = raw.charCodeAt(i);
-
                     sub = await reg.pushManager.subscribe({
                         userVisibleOnly: true,
                         applicationServerKey: appServerKey,
@@ -4272,27 +4291,33 @@
                     },
                     body: JSON.stringify(sub.toJSON()),
                 });
-                if (saveRes.ok) {
-                    window._imsWebPushSubscribed = true;
-                    return true;
+                if (!saveRes.ok) {
+                    return { ok: false, error: 'Gagal simpan subscription ke server (HTTP ' + saveRes.status + ')' };
                 }
+
+                window._imsWebPushSubscribed = true;
+                return { ok: true, error: '' };
             } catch (e) {
                 console.warn('Web Push subscribe error:', e);
+                return { ok: false, error: e && e.message ? e.message : String(e) };
             }
-            return false;
         };
 
         (function() {
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                    navigator.serviceWorker.register('/sw.js', { scope: '/' })
-                        .then(function() {
-                            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-                                window.imsSubscribeWebPush();
-                            }
-                        })
-                        .catch(function() {});
-                });
+            const bootSw = function() {
+                if (!('serviceWorker' in navigator)) return;
+                navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                    .then(function() {
+                        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                            window.imsSubscribeWebPush();
+                        }
+                    })
+                    .catch(function() {});
+            };
+            if (document.readyState === 'complete') {
+                bootSw();
+            } else {
+                window.addEventListener('load', bootSw);
             }
 
             let deferredPrompt = null;

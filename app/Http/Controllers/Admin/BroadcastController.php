@@ -1833,12 +1833,13 @@ class BroadcastController extends Controller
                                 $pushTag = 'ims-wa-push-' . substr(md5($msgId), 0, 12);
 
                                 app()->terminating(function () use ($pushSender, $pushBody, $pushTag) {
-                                    app(WebPushService::class)->sendToAll(
+                                    $pushRes = app(WebPushService::class)->sendToAll(
                                         "WhatsApp • {$pushSender}",
                                         mb_substr($pushBody, 0, 140),
                                         '/admin/whatsapp-chat',
                                         $pushTag
                                     );
+                                    Log::info('WebPushService webhook dispatch: ' . json_encode($pushRes));
                                 });
 
                                 $this->handleAutoReply($from, $contactsMap[$from] ?? null, $msgId, $msgTime);

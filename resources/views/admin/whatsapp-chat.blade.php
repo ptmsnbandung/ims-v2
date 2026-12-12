@@ -3026,9 +3026,30 @@ function waChatApp() {
             this.notifPermission = perm;
             if (perm === 'granted') {
                 if (typeof window.imsSubscribeWebPush === 'function') {
-                    await window.imsSubscribeWebPush();
+                    const subRes = await window.imsSubscribeWebPush();
+                    if (subRes && subRes.ok) {
+                        try {
+                            const testRes = await fetch(`{{ route('admin.wa-chat.push.test') }}`, {
+                                method: 'POST',
+                                headers: {
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                },
+                            });
+                            const testData = await testRes.json();
+                            if (testRes.ok && testData.success) {
+                                this.toastMessage = `Push background aktif (${testData.sent} device terdaftar)!`;
+                                setTimeout(() => { this.toastMessage = ''; }, 3500);
+                                return;
+                            }
+                            alert('Device terdaftar, tetapi tes Push server gagal: ' + (testData.last_error || ('HTTP ' + testData.last_http)));
+                            return;
+                        } catch (e) {}
+                    } else if (subRes && subRes.error) {
+                        alert('Gagal mendaftarkan Push Background: ' + subRes.error);
+                    }
                 }
-                await this.dispatchOsNotification('Notifikasi WhatsApp IMS Aktif', 'Push background aktif: notifikasi tetap masuk ke HP & Desktop meskipun aplikasi ditutup.', 'ims-wa-test-' + Date.now());
+                await this.dispatchOsNotification('Notifikasi WhatsApp IMS Aktif', 'Tes notifikasi lokal aktif.', 'ims-wa-test-' + Date.now());
             }
         },
 

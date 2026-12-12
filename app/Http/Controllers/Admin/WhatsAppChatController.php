@@ -851,6 +851,38 @@ class WhatsAppChatController extends Controller
         return response()->json(['items' => $items->values()]);
     }
 
+    public function deleteMedia(int $id): JsonResponse
+    {
+        if (!Schema::hasTable('tb_wa_messages')) {
+            return response()->json(['success' => false, 'message' => 'Tabel tidak tersedia.'], 500);
+        }
+
+        $msg = DB::table('tb_wa_messages')->where('id', $id)->first();
+        if (!$msg) {
+            return response()->json(['success' => false, 'message' => 'Media tidak ditemukan.'], 404);
+        }
+
+        $rel = ltrim((string) ($msg->media_url ?? ''), '/');
+        if ($rel !== '' && str_starts_with($rel, 'uploads/') && !str_starts_with($rel, 'uploads/wa_templates/') && !str_contains($rel, '..')) {
+            $fullPath = public_path($rel);
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
+
+        $update = [
+            'media_url'  => null,
+            'updated_at' => now(),
+        ];
+        if (trim((string) ($msg->body ?? '')) === '') {
+            $update['body'] = '[Media dihapus]';
+        }
+
+        DB::table('tb_wa_messages')->where('id', $id)->update($update);
+
+        return response()->json(['success' => true]);
+    }
+
     public static function ensureAutoReplyTable(): void
     {
         if (Schema::hasTable('tb_wa_auto_reply_settings')) {

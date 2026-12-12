@@ -57,7 +57,7 @@
     .wa-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
     .wa-no-scrollbar::-webkit-scrollbar { display: none !important; }
 
-    /* Far-Left WhatsApp-Style Icon Rail */
+    /* Far-Left WhatsApp-Style Icon Rail (Desktop) -> Bottom Nav (Mobile) */
     .wa-rail {
         width: 58px;
         flex-shrink: 0;
@@ -68,6 +68,12 @@
     .dark .wa-rail {
         background: #202c33;
         border-right-color: #2a3942;
+    }
+    .wa-rail-items {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
     }
     .wa-rail-btn {
         position: relative;
@@ -97,19 +103,61 @@
         background: #374248;
         color: #ffffff;
     }
+    .wa-rail-label {
+        display: none;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 1.1;
+        margin-top: 3px;
+        white-space: nowrap;
+    }
+    .wa-rail-profile {
+        width: 36px;
+        height: 36px;
+        border-radius: 9999px;
+        overflow: hidden;
+        border: 2px solid #cbd5e1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #054859 0%, #0d9488 100%);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+        flex-shrink: 0;
+    }
+    .wa-rail-profile:hover {
+        border-color: #10b981;
+        transform: scale(1.05);
+    }
+    .dark .wa-rail-profile {
+        border-color: #374248;
+    }
+    .wa-rail-profile-wrap {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #54656f;
+    }
+    .dark .wa-rail-profile-wrap {
+        color: #aebac1;
+    }
     .wa-rail-badge {
         position: absolute;
-        top: 1px;
-        right: 1px;
-        min-width: 18px;
-        height: 18px;
-        padding: 0 5px;
+        top: -5px;
+        right: -8px;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
         border-radius: 999px;
         background: #25d366;
         color: #0b141a;
         font-size: 10px;
         font-weight: 800;
-        line-height: 18px;
+        line-height: 17px;
         text-align: center;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
@@ -122,11 +170,58 @@
         border-right: 1px solid #cbd5e1;
     }
     @media (max-width: 1023px) {
+        .wa-shell {
+            flex-direction: column !important;
+        }
         .wa-sidebar {
-            width: auto;
+            order: 1;
+            width: 100%;
             flex: 1 1 0%;
             min-width: 0;
+            min-height: 0;
             border-right: 0;
+        }
+        .wa-rail {
+            order: 2;
+            width: 100% !important;
+            height: 60px !important;
+            padding: 4px 6px env(safe-area-inset-bottom, 4px) 6px !important;
+            flex-direction: row !important;
+            justify-content: space-around !important;
+            align-items: center !important;
+            border-right: 0 !important;
+            border-top: 1px solid #cbd5e1;
+            box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+            z-index: 20;
+        }
+        .dark .wa-rail {
+            border-top-color: #2a3942;
+            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.35);
+        }
+        .wa-rail-items {
+            display: contents !important;
+        }
+        .wa-rail-btn {
+            width: auto !important;
+            min-width: 58px;
+            height: 48px !important;
+            padding: 0 10px;
+            border-radius: 14px !important;
+            flex-direction: column;
+        }
+        .wa-rail-label {
+            display: block !important;
+        }
+        .wa-rail-profile {
+            width: 24px !important;
+            height: 24px !important;
+            font-size: 9px !important;
+        }
+        .wa-rail-profile-wrap {
+            min-width: 54px;
+            height: 48px;
+            padding: 0 8px;
+            border-radius: 14px;
         }
     }
     .dark .wa-sidebar {
@@ -575,8 +670,8 @@
     }
     .wa-rail-dot {
         position: absolute;
-        top: 6px;
-        right: 6px;
+        top: -2px;
+        right: -3px;
         width: 8px;
         height: 8px;
         border-radius: 9999px;
@@ -603,23 +698,26 @@
     <!-- Main WhatsApp Business Inbox (Rail + Chat List + Active Thread) -->
     <div :class="isFullscreen ? 'wa-shell wa-fullscreen flex' : 'wa-shell flex'">
 
-        <!-- Far-Left Vertical Icon Rail (WhatsApp Style) -->
+        <!-- Far-Left Vertical Icon Rail (Desktop) / Bottom Nav (Mobile) -->
         <div :class="activeConv ? 'hidden lg:flex' : 'flex'"
              class="wa-rail flex-col items-center justify-between h-full">
-            <div class="flex flex-col items-center gap-2.5">
+            <div class="wa-rail-items">
                 <!-- 1. Pesan / Chats -->
                 <button type="button"
                         @click="activeRailTab = 'chats'"
                         title="Pesan"
                         :class="activeRailTab === 'chats' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
                         class="cursor-pointer">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M4.913 2.658c2.075-.27 4.19-.408 6.337-.408 2.147 0 4.262.139 6.337.408 1.922.25 3.291 1.861 3.405 3.727a4.403 4.403 0 0 0-1.032-.211 50.89 50.89 0 0 0-8.42 0c-2.358.196-4.04 2.19-4.04 4.434v4.286a4.47 4.47 0 0 0 2.433 3.984L7.28 21.53A.75.75 0 0 1 6 21v-4.03a48.527 48.527 0 0 1-1.087-.128C2.905 16.58 1.5 14.833 1.5 12.862V6.638c0-1.97 1.405-3.718 3.413-3.979Z" />
-                        <path d="M15.75 7.5c-1.376 0-2.739.057-4.086.169C10.124 7.797 9 9.103 9 10.609v4.285c0 1.507 1.128 2.814 2.67 2.94 1.243.102 2.5.157 3.768.165l2.782 2.781a.75.75 0 0 0 1.28-.53v-2.39l.33-.026c1.542-.125 2.67-1.433 2.67-2.94v-4.286c0-1.505-1.125-2.811-2.664-2.94A49.392 49.392 0 0 0 15.75 7.5Z" />
-                    </svg>
-                    <template x-if="totalUnread > 0">
-                        <span class="wa-rail-badge font-mono" x-text="totalUnread > 99 ? '99+' : totalUnread"></span>
-                    </template>
+                    <span class="relative inline-flex items-center justify-center">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M4.913 2.658c2.075-.27 4.19-.408 6.337-.408 2.147 0 4.262.139 6.337.408 1.922.25 3.291 1.861 3.405 3.727a4.403 4.403 0 0 0-1.032-.211 50.89 50.89 0 0 0-8.42 0c-2.358.196-4.04 2.19-4.04 4.434v4.286a4.47 4.47 0 0 0 2.433 3.984L7.28 21.53A.75.75 0 0 1 6 21v-4.03a48.527 48.527 0 0 1-1.087-.128C2.905 16.58 1.5 14.833 1.5 12.862V6.638c0-1.97 1.405-3.718 3.413-3.979Z" />
+                            <path d="M15.75 7.5c-1.376 0-2.739.057-4.086.169C10.124 7.797 9 9.103 9 10.609v4.285c0 1.507 1.128 2.814 2.67 2.94 1.243.102 2.5.157 3.768.165l2.782 2.781a.75.75 0 0 0 1.28-.53v-2.39l.33-.026c1.542-.125 2.67-1.433 2.67-2.94v-4.286c0-1.505-1.125-2.811-2.664-2.94A49.392 49.392 0 0 0 15.75 7.5Z" />
+                        </svg>
+                        <template x-if="totalUnread > 0">
+                            <span class="wa-rail-badge font-mono" x-text="totalUnread > 99 ? '99+' : totalUnread"></span>
+                        </template>
+                    </span>
+                    <span class="wa-rail-label">Pesan</span>
                 </button>
 
                 <!-- 2. Template Pesan (/) -->
@@ -628,9 +726,12 @@
                         title="Template Pesan (/)"
                         :class="activeRailTab === 'templates' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
                         class="cursor-pointer">
-                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                    </svg>
+                    <span class="relative inline-flex items-center justify-center">
+                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                        </svg>
+                    </span>
+                    <span class="wa-rail-label">Template</span>
                 </button>
 
                 <!-- 3. Galeri Media & Bukti Transfer -->
@@ -639,9 +740,12 @@
                         title="Galeri Media & Bukti Transfer"
                         :class="activeRailTab === 'media' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
                         class="cursor-pointer">
-                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
-                    </svg>
+                    <span class="relative inline-flex items-center justify-center">
+                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                        </svg>
+                    </span>
+                    <span class="wa-rail-label">Galeri</span>
                 </button>
 
                 <!-- 4. Auto-Reply (Jam Operasional & Pesan Sambutan) -->
@@ -650,14 +754,37 @@
                         title="Auto-Reply (Jam Operasional & Sambutan)"
                         :class="activeRailTab === 'autoreply' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
                         class="cursor-pointer">
-                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                    </svg>
-                    <template x-if="autoReply.welcome_enabled || autoReply.away_enabled">
-                        <span class="wa-rail-dot"></span>
-                    </template>
+                    <span class="relative inline-flex items-center justify-center">
+                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                        <template x-if="autoReply.welcome_enabled || autoReply.away_enabled">
+                            <span class="wa-rail-dot"></span>
+                        </template>
+                    </span>
+                    <span class="wa-rail-label">Auto-Reply</span>
                 </button>
             </div>
+
+            <!-- Admin Profile Avatar (Bottom on Desktop Rail / Rightmost on Mobile Bottom Nav) -->
+            <a href="{{ route('profile') }}"
+               title="{{ auth()->user()?->nama ?? 'Profil Admin' }}"
+               class="wa-rail-profile-wrap">
+                <span class="wa-rail-profile">
+                    @if(auth()->user()?->foto_url)
+                        <img src="{{ auth()->user()->foto_url }}"
+                             alt="{{ auth()->user()->nama }}"
+                             class="w-full h-full object-cover"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <span style="display:none;" class="w-full h-full items-center justify-center uppercase">
+                            {{ strtoupper(substr(auth()->user()?->nama ?? 'AD', 0, 2)) }}
+                        </span>
+                    @else
+                        <span class="uppercase">{{ strtoupper(substr(auth()->user()?->nama ?? 'AD', 0, 2)) }}</span>
+                    @endif
+                </span>
+                <span class="wa-rail-label">Profil</span>
+            </a>
         </div>
 
         <!-- Middle Pane: Conversations OR Template Manager -->

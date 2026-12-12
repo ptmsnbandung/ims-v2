@@ -1227,23 +1227,40 @@
                         <div class="p-8 text-center text-xs text-slate-400">Memuat pengaturan...</div>
                     </template>
 
-                    <div x-show="!autoReplyLoading" class="space-y-3.5">
-                        <!-- Card 1: Pesan Sambutan -->
-                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 p-3 space-y-2.5">
-                            <div class="flex items-start justify-between gap-2">
-                                <div>
-                                    <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">Pesan Sambutan</h3>
-                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Balas otomatis saat pelanggan chat pertama kali.</p>
+                    <div x-show="!autoReplyLoading" class="space-y-2.5">
+                        <!-- Dropdown 1: Pesan Sambutan -->
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 overflow-hidden">
+                            <button type="button"
+                                    @click="openSettingWelcome = !openSettingWelcome"
+                                    class="w-full text-left p-3 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">Pesan Sambutan</h3>
+                                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold"
+                                              :style="autoReply.welcome_enabled
+                                                ? 'background: #d1fae5; color: #065f46;'
+                                                : 'background: #f1f5f9; color: #64748b;'"
+                                              x-text="autoReply.welcome_enabled ? 'Aktif' : 'Nonaktif'"></span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Balas otomatis saat pelanggan chat pertama kali.</p>
                                 </div>
-                                <button type="button"
-                                        @click="autoReply.welcome_enabled = !autoReply.welcome_enabled"
-                                        :class="autoReply.welcome_enabled ? 'wa-switch wa-switch-on' : 'wa-switch'"
-                                        aria-label="Toggle Pesan Sambutan">
-                                    <span class="wa-switch-thumb"></span>
-                                </button>
-                            </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200"
+                                     :style="openSettingWelcome ? 'transform: rotate(180deg);' : ''"
+                                     xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                </svg>
+                            </button>
 
-                            <div x-show="autoReply.welcome_enabled" class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/70">
+                            <div x-show="openSettingWelcome" x-cloak class="px-3 pb-3 pt-2.5 space-y-2.5 border-t border-slate-100 dark:border-slate-700/70">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Aktifkan Pesan Sambutan</span>
+                                    <button type="button"
+                                            @click="autoReply.welcome_enabled = !autoReply.welcome_enabled"
+                                            :class="autoReply.welcome_enabled ? 'wa-switch wa-switch-on' : 'wa-switch'"
+                                            aria-label="Toggle Pesan Sambutan">
+                                        <span class="wa-switch-thumb"></span>
+                                    </button>
+                                </div>
                                 <div>
                                     <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Kirim ulang sambutan jika tidak chat selama</label>
                                     <select x-model.number="autoReply.welcome_cooldown_hours"
@@ -1263,25 +1280,49 @@
                                               placeholder="Halo *{nama}*, selamat datang..."
                                               class="wa-search w-full px-2.5 py-2 text-xs rounded-lg resize-y"></textarea>
                                 </div>
+                                <button type="button"
+                                        @click="saveAutoReply('welcome')"
+                                        :disabled="autoReplySaving"
+                                        class="wa-send-btn w-full py-2 rounded-xl text-xs font-bold cursor-pointer">
+                                    <span x-text="autoReplySaving ? 'Menyimpan...' : 'Simpan & Jalankan'"></span>
+                                </button>
                             </div>
                         </div>
 
-                        <!-- Card 2: Di Luar Jam Operasional -->
-                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 p-3 space-y-2.5">
-                            <div class="flex items-start justify-between gap-2">
-                                <div>
-                                    <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">Di Luar Jam Operasional</h3>
-                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Balas otomatis saat malam hari / hari libur.</p>
+                        <!-- Dropdown 2: Di Luar Jam Operasional -->
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 overflow-hidden">
+                            <button type="button"
+                                    @click="openSettingAway = !openSettingAway"
+                                    class="w-full text-left p-3 flex items-center justify-between gap-2 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">Di Luar Jam Operasional</h3>
+                                        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold"
+                                              :style="autoReply.away_enabled
+                                                ? 'background: #d1fae5; color: #065f46;'
+                                                : 'background: #f1f5f9; color: #64748b;'"
+                                              x-text="autoReply.away_enabled ? 'Aktif' : 'Nonaktif'"></span>
+                                    </div>
+                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Balas otomatis saat malam hari / hari libur.</p>
                                 </div>
-                                <button type="button"
-                                        @click="autoReply.away_enabled = !autoReply.away_enabled"
-                                        :class="autoReply.away_enabled ? 'wa-switch wa-switch-on' : 'wa-switch'"
-                                        aria-label="Toggle Auto-Reply Jam Operasional">
-                                    <span class="wa-switch-thumb"></span>
-                                </button>
-                            </div>
+                                <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200"
+                                     :style="openSettingAway ? 'transform: rotate(180deg);' : ''"
+                                     xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                </svg>
+                            </button>
 
-                            <div x-show="autoReply.away_enabled" class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/70">
+                            <div x-show="openSettingAway" x-cloak class="px-3 pb-3 pt-2.5 space-y-2.5 border-t border-slate-100 dark:border-slate-700/70">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-200">Aktifkan Di Luar Jam Kerja</span>
+                                    <button type="button"
+                                            @click="autoReply.away_enabled = !autoReply.away_enabled"
+                                            :class="autoReply.away_enabled ? 'wa-switch wa-switch-on' : 'wa-switch'"
+                                            aria-label="Toggle Auto-Reply Jam Operasional">
+                                        <span class="wa-switch-thumb"></span>
+                                    </button>
+                                </div>
+
                                 <div>
                                     <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Hari Kerja Aktif</label>
                                     <div class="wa-day-grid">
@@ -1328,19 +1369,19 @@
                                               placeholder="Saat ini kami sedang di luar jam operasional..."
                                               class="wa-search w-full px-2.5 py-2 text-xs rounded-lg resize-y"></textarea>
                                 </div>
+
+                                <button type="button"
+                                        @click="saveAutoReply('away')"
+                                        :disabled="autoReplySaving"
+                                        class="wa-send-btn w-full py-2 rounded-xl text-xs font-bold cursor-pointer">
+                                    <span x-text="autoReplySaving ? 'Menyimpan...' : 'Simpan & Jalankan'"></span>
+                                </button>
                             </div>
                         </div>
 
                         <template x-if="autoReplyError">
                             <p class="text-[11px] text-rose-600 dark:text-rose-400 font-medium" x-text="autoReplyError"></p>
                         </template>
-
-                        <button type="button"
-                                @click="saveAutoReply()"
-                                :disabled="autoReplySaving"
-                                class="wa-send-btn w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">
-                            <span x-text="autoReplySaving ? 'Menyimpan...' : 'Simpan Pengaturan'"></span>
-                        </button>
                     </div>
                 </div>
 
@@ -2237,6 +2278,8 @@ function waChatApp() {
         autoReplyLoading: false,
         autoReplySaving: false,
         autoReplyError: '',
+        openSettingWelcome: false,
+        openSettingAway: false,
         autoReplyMeta: { server_time: '', is_within_hours: true, schedule_label: '' },
         autoReply: {
             welcome_enabled: false,
@@ -2559,7 +2602,7 @@ function waChatApp() {
             }
         },
 
-        async saveAutoReply() {
+        async saveAutoReply(section = null) {
             this.autoReplySaving = true;
             this.autoReplyError = '';
             try {
@@ -2582,7 +2625,9 @@ function waChatApp() {
                         is_within_hours: !!data.is_within_hours,
                         schedule_label: data.schedule_label || '',
                     };
-                    this.toastMessage = 'Pengaturan berhasil disimpan!';
+                    if (section === 'welcome') this.openSettingWelcome = false;
+                    if (section === 'away') this.openSettingAway = false;
+                    this.toastMessage = 'Pengaturan disimpan & dijalankan!';
                     setTimeout(() => { this.toastMessage = ''; }, 3000);
                 }
             } catch (e) {

@@ -57,10 +57,77 @@
     .wa-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
     .wa-no-scrollbar::-webkit-scrollbar { display: none !important; }
 
+    /* Far-Left WhatsApp-Style Icon Rail */
+    .wa-rail {
+        width: 58px;
+        flex-shrink: 0;
+        background: #f0f2f5;
+        border-right: 1px solid #cbd5e1;
+        padding: 12px 0;
+    }
+    .dark .wa-rail {
+        background: #202c33;
+        border-right-color: #2a3942;
+    }
+    .wa-rail-btn {
+        position: relative;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #54656f;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .wa-rail-btn:hover {
+        background: rgba(15, 23, 42, 0.07);
+    }
+    .wa-rail-btn.wa-rail-active {
+        background: #d9fdd3;
+        color: #008069;
+    }
+    .dark .wa-rail-btn {
+        color: #aebac1;
+    }
+    .dark .wa-rail-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+    .dark .wa-rail-btn.wa-rail-active {
+        background: #374248;
+        color: #ffffff;
+    }
+    .wa-rail-badge {
+        position: absolute;
+        top: 1px;
+        right: 1px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #25d366;
+        color: #0b141a;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 18px;
+        text-align: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
     /* Left Sidebar */
     .wa-sidebar {
+        width: 350px;
+        flex-shrink: 0;
         background: #ffffff;
         border-right: 1px solid #cbd5e1;
+    }
+    @media (max-width: 1023px) {
+        .wa-sidebar {
+            width: auto;
+            flex: 1 1 0%;
+            min-width: 0;
+            border-right: 0;
+        }
     }
     .dark .wa-sidebar {
         background: #111b21;
@@ -467,12 +534,33 @@
     </div>
     @endif
 
-    <!-- Main 2-Pane WhatsApp Business Inbox -->
-    <div :class="isFullscreen ? 'wa-shell wa-fullscreen grid grid-cols-1 lg:grid-cols-12' : 'wa-shell grid grid-cols-1 lg:grid-cols-12'">
+    <!-- Main WhatsApp Business Inbox (Rail + Chat List + Active Thread) -->
+    <div :class="isFullscreen ? 'wa-shell wa-fullscreen flex' : 'wa-shell flex'">
 
-        <!-- Left Pane: Conversations -->
+        <!-- Far-Left Vertical Icon Rail (WhatsApp Style) -->
         <div :class="activeConv ? 'hidden lg:flex' : 'flex'"
-             class="wa-sidebar lg:col-span-4 flex-col h-full min-h-0">
+             class="wa-rail flex-col items-center justify-between h-full">
+            <div class="flex flex-col items-center gap-2.5">
+                <!-- 1. Pesan / Chats -->
+                <button type="button"
+                        @click="activeRailTab = 'chats'"
+                        title="Pesan"
+                        :class="activeRailTab === 'chats' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
+                        class="cursor-pointer">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M4.913 2.658c2.075-.27 4.19-.408 6.337-.408 2.147 0 4.262.139 6.337.408 1.922.25 3.291 1.861 3.405 3.727a4.403 4.403 0 0 0-1.032-.211 50.89 50.89 0 0 0-8.42 0c-2.358.196-4.04 2.19-4.04 4.434v4.286a4.47 4.47 0 0 0 2.433 3.984L7.28 21.53A.75.75 0 0 1 6 21v-4.03a48.527 48.527 0 0 1-1.087-.128C2.905 16.58 1.5 14.833 1.5 12.862V6.638c0-1.97 1.405-3.718 3.413-3.979Z" />
+                        <path d="M15.75 7.5c-1.376 0-2.739.057-4.086.169C10.124 7.797 9 9.103 9 10.609v4.285c0 1.507 1.128 2.814 2.67 2.94 1.243.102 2.5.157 3.768.165l2.782 2.781a.75.75 0 0 0 1.28-.53v-2.39l.33-.026c1.542-.125 2.67-1.433 2.67-2.94v-4.286c0-1.505-1.125-2.811-2.664-2.94A49.392 49.392 0 0 0 15.75 7.5Z" />
+                    </svg>
+                    <template x-if="totalUnread > 0">
+                        <span class="wa-rail-badge font-mono" x-text="totalUnread > 99 ? '99+' : totalUnread"></span>
+                    </template>
+                </button>
+            </div>
+        </div>
+
+        <!-- Middle Pane: Conversations -->
+        <div :class="activeConv ? 'hidden lg:flex' : 'flex'"
+             class="wa-sidebar flex-col h-full min-h-0">
 
             <!-- Brand Header (Oceanic Teal matching IMS2) -->
             <div class="wa-sidebar-header px-4 py-3.5 flex items-center justify-between">
@@ -630,7 +718,7 @@
 
         <!-- Right Pane: Active Thread -->
         <div :class="activeConv ? 'flex' : 'hidden lg:flex'"
-             class="lg:col-span-8 flex-col h-full min-h-0 wa-canvas">
+             class="flex-1 min-w-0 flex-col h-full min-h-0 wa-canvas">
 
             <!-- Empty State -->
             <template x-if="!activeConv">
@@ -1237,6 +1325,7 @@ function waChatApp() {
         messages: [],
         searchQuery: '',
         filterMode: 'all',
+        activeRailTab: 'chats',
         replyText: '',
         selectedFile: null,
         selectedFilePreview: null,

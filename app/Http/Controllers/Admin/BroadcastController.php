@@ -1729,12 +1729,20 @@ class BroadcastController extends Controller
                             
                             if ($msgId && $status) {
                                 if (Schema::hasTable('tb_broadcast_wa_log') && Schema::hasColumn('tb_broadcast_wa_log', 'meta_message_id')) {
+                                    $logUpdate = [
+                                        'status_kirim' => $status,
+                                        'updated_at'   => now(),
+                                    ];
+                                    if ($status === 'failed' && !empty($st['errors']) && Schema::hasColumn('tb_broadcast_wa_log', 'meta_error_message')) {
+                                        $firstErr = $st['errors'][0] ?? [];
+                                        $errCode = $firstErr['code'] ?? '';
+                                        $errTitle = $firstErr['title'] ?? ($firstErr['message'] ?? 'Unknown Meta error');
+                                        $errDetails = $firstErr['error_data']['details'] ?? '';
+                                        $logUpdate['meta_error_message'] = trim("[{$errCode}] {$errTitle}" . ($errDetails ? " - {$errDetails}" : ''));
+                                    }
                                     DB::table('tb_broadcast_wa_log')
                                         ->where('meta_message_id', $msgId)
-                                        ->update([
-                                            'status_kirim' => $status,
-                                            'updated_at'   => now(),
-                                        ]);
+                                        ->update($logUpdate);
                                 }
                                 if (Schema::hasTable('tb_wa_messages')) {
                                     $current = DB::table('tb_wa_messages')

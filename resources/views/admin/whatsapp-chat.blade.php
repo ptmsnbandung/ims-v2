@@ -59,15 +59,16 @@
 
     /* Far-Left WhatsApp-Style Icon Rail (Desktop) -> Bottom Nav (Mobile) */
     .wa-rail {
-        width: 58px;
+        width: 64px;
         flex-shrink: 0;
-        background: #f0f2f5;
-        border-right: 1px solid #cbd5e1;
-        padding: 12px 0;
+        background: linear-gradient(180deg, #032b35 0%, #043845 55%, #03252e 100%);
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 14px 0 14px 0;
+        box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.15);
     }
     .dark .wa-rail {
-        background: #202c33;
-        border-right-color: #2a3942;
+        background: linear-gradient(180deg, #111b21 0%, #0b141a 100%);
+        border-right-color: #222e35;
     }
     .wa-rail-items {
         display: flex;
@@ -79,29 +80,47 @@
         position: relative;
         width: 42px;
         height: 42px;
-        border-radius: 50%;
+        border-radius: 13px;
+        border: 1px solid transparent;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: #54656f;
-        transition: background-color 0.15s ease, color 0.15s ease;
+        color: rgba(203, 213, 225, 0.75);
+        transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .wa-rail-btn:hover {
-        background: rgba(15, 23, 42, 0.07);
+        background: rgba(255, 255, 255, 0.10);
+        color: #ffffff;
     }
     .wa-rail-btn.wa-rail-active {
-        background: #d9fdd3;
-        color: #008069;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(20, 184, 166, 0.22) 100%);
+        border-color: rgba(52, 211, 153, 0.45);
+        color: #6ee7b7;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.22);
+    }
+    .wa-rail-btn.wa-rail-active::before {
+        content: "";
+        position: absolute;
+        left: -11px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 20px;
+        border-radius: 0 4px 4px 0;
+        background: #34d399;
+        box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
     }
     .dark .wa-rail-btn {
-        color: #aebac1;
+        color: #94a3b8;
     }
     .dark .wa-rail-btn:hover {
         background: rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
     }
     .dark .wa-rail-btn.wa-rail-active {
-        background: #374248;
-        color: #ffffff;
+        background: rgba(16, 185, 129, 0.18);
+        border-color: rgba(52, 211, 153, 0.4);
+        color: #34d399;
     }
     .wa-rail-label {
         display: none;
@@ -112,54 +131,58 @@
         white-space: nowrap;
     }
     .wa-rail-profile {
-        width: 36px;
-        height: 36px;
+        position: relative;
+        width: 38px;
+        height: 38px;
         border-radius: 9999px;
         overflow: hidden;
-        border: 2px solid #cbd5e1;
+        border: 2px solid rgba(52, 211, 153, 0.65);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, #054859 0%, #0d9488 100%);
+        background: linear-gradient(135deg, #0d9488 0%, #059669 100%);
         color: #ffffff;
         font-size: 11px;
         font-weight: 700;
-        transition: border-color 0.15s ease, transform 0.15s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+        transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
         flex-shrink: 0;
     }
     .wa-rail-profile:hover {
-        border-color: #10b981;
-        transform: scale(1.05);
-    }
-    .dark .wa-rail-profile {
-        border-color: #374248;
+        border-color: #6ee7b7;
+        transform: scale(1.06);
+        box-shadow: 0 4px 16px rgba(52, 211, 153, 0.35);
     }
     .wa-rail-profile-wrap {
+        position: relative;
         display: inline-flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         text-decoration: none;
-        color: #54656f;
+        color: rgba(203, 213, 225, 0.78);
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.10);
+        width: 40px;
     }
-    .dark .wa-rail-profile-wrap {
-        color: #aebac1;
+    .wa-rail-profile-wrap:hover {
+        color: #ffffff;
     }
     .wa-rail-badge {
         position: absolute;
-        top: -5px;
+        top: -6px;
         right: -8px;
-        min-width: 17px;
-        height: 17px;
-        padding: 0 4px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
         border-radius: 999px;
         background: #25d366;
-        color: #0b141a;
+        color: #032b35;
         font-size: 10px;
         font-weight: 800;
-        line-height: 17px;
+        line-height: 18px;
         text-align: center;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 2px 6px rgba(37, 211, 102, 0.45);
     }
 
     /* Left Sidebar */
@@ -184,19 +207,19 @@
         .wa-rail {
             order: 2;
             width: 100% !important;
-            height: 60px !important;
+            height: 62px !important;
             padding: 4px 6px env(safe-area-inset-bottom, 4px) 6px !important;
             flex-direction: row !important;
             justify-content: space-around !important;
             align-items: center !important;
             border-right: 0 !important;
-            border-top: 1px solid #cbd5e1;
-            box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 -4px 16px rgba(3, 43, 53, 0.25);
             z-index: 20;
         }
         .dark .wa-rail {
-            border-top-color: #2a3942;
-            box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.35);
+            border-top-color: #222e35;
+            box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.45);
         }
         .wa-rail-items {
             display: contents !important;
@@ -206,8 +229,16 @@
             min-width: 58px;
             height: 48px !important;
             padding: 0 10px;
-            border-radius: 14px !important;
+            border-radius: 12px !important;
             flex-direction: column;
+        }
+        .wa-rail-btn.wa-rail-active::before {
+            left: 50%;
+            top: -5px;
+            transform: translateX(-50%);
+            width: 22px;
+            height: 3px;
+            border-radius: 0 0 4px 4px;
         }
         .wa-rail-label {
             display: block !important;
@@ -218,10 +249,12 @@
             font-size: 9px !important;
         }
         .wa-rail-profile-wrap {
+            width: auto !important;
             min-width: 54px;
             height: 48px;
-            padding: 0 8px;
-            border-radius: 14px;
+            padding: 0 8px !important;
+            border-top: 0 !important;
+            border-radius: 12px;
         }
     }
     .dark .wa-sidebar {
@@ -672,13 +705,14 @@
         position: absolute;
         top: -2px;
         right: -3px;
-        width: 8px;
-        height: 8px;
+        width: 9px;
+        height: 9px;
         border-radius: 9999px;
-        background: #25d366;
-        border: 2px solid #f0f2f5;
+        background: #34d399;
+        border: 2px solid #043845;
+        box-shadow: 0 0 6px rgba(52, 211, 153, 0.75);
     }
-    .dark .wa-rail-dot { border-color: #182229; }
+    .dark .wa-rail-dot { border-color: #111b21; }
 
     /* WhatsApp-Style Contact Info Drawer (Right Pane on Desktop / Fullscreen on Mobile) */
     .wa-info-pane {

@@ -2629,7 +2629,10 @@ function waChatApp() {
         messages: [],
         searchQuery: '',
         filterMode: 'all',
-        activeRailTab: 'chats',
+        activeRailTab: (() => {
+            const saved = localStorage.getItem('ims_wa_active_rail_tab');
+            return ['chats', 'templates', 'media', 'autoreply'].includes(saved) ? saved : 'chats';
+        })(),
         replyText: '',
         selectedFile: null,
         selectedFilePreview: null,
@@ -3140,6 +3143,9 @@ function waChatApp() {
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('/sw.js').catch(() => {});
             }
+            this.$watch('activeRailTab', (val) => {
+                try { localStorage.setItem('ims_wa_active_rail_tab', val); } catch (e) {}
+            });
             this.$watch('replyText', () => {
                 this.$nextTick(() => requestAnimationFrame(() => this.autoResizeInput()));
             });
@@ -3150,6 +3156,9 @@ function waChatApp() {
             });
             this.fetchQuickReplies();
             this.fetchAutoReply();
+            if (this.activeRailTab === 'media') {
+                this.fetchMediaGallery();
+            }
 
             // Fallback polling setiap 5 detik jika SSE terputus/terjeda (penting untuk multi-device & mobile)
             this.pollTimer = setInterval(() => {

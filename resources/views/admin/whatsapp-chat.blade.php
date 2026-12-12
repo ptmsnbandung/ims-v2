@@ -1547,10 +1547,13 @@ function waChatApp() {
         autoResizeInput() {
             const el = this.$refs.replyInput;
             if (!el) return;
+            if (el.value !== this.replyText) {
+                el.value = this.replyText;
+            }
             el.style.height = 'auto';
-            const nextH = Math.min(el.scrollHeight, 140);
-            el.style.height = nextH + 'px';
-            el.style.overflowY = el.scrollHeight > 140 ? 'auto' : 'hidden';
+            const nextH = Math.min(el.scrollHeight, 150);
+            el.style.height = Math.max(nextH, 38) + 'px';
+            el.style.overflowY = el.scrollHeight > 150 ? 'auto' : 'hidden';
         },
 
         onReplyInput() {
@@ -1612,6 +1615,7 @@ function waChatApp() {
             this.slashMenuOpen = false;
             this.$nextTick(() => {
                 this.autoResizeInput();
+                requestAnimationFrame(() => this.autoResizeInput());
                 if (this.$refs.replyInput) this.$refs.replyInput.focus();
             });
         },
@@ -1771,6 +1775,9 @@ function waChatApp() {
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('/sw.js').catch(() => {});
             }
+            this.$watch('replyText', () => {
+                this.$nextTick(() => requestAnimationFrame(() => this.autoResizeInput()));
+            });
             this.fetchConversations().then(() => {
                 this.lastKnownUnread = this.totalUnread;
                 this.updateTabTitle();

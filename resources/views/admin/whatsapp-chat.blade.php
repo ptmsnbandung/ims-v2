@@ -679,6 +679,51 @@
         border: 2px solid #f0f2f5;
     }
     .dark .wa-rail-dot { border-color: #182229; }
+
+    /* WhatsApp-Style Contact Info Drawer (Right Pane on Desktop / Fullscreen on Mobile) */
+    .wa-info-pane {
+        width: 340px;
+        flex-shrink: 0;
+        background: #f0f2f5;
+        border-left: 1px solid #cbd5e1;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        animation: waInfoEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .dark .wa-info-pane {
+        background: #0b141a;
+        border-left-color: #2a3942;
+    }
+    @keyframes waInfoEnter {
+        from { opacity: 0; transform: translateX(18px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+    @media (max-width: 1023px) {
+        .wa-info-pane {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            z-index: 75 !important;
+            border-left: 0 !important;
+        }
+    }
+    .wa-info-card {
+        background: #ffffff;
+        border-top: 1px solid rgba(15, 23, 42, 0.05);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .dark .wa-info-card {
+        background: #111b21;
+        border-color: #222e35;
+    }
+    .wa-info-media-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
 </style>
 
 <div x-data="waChatApp()" x-init="init()">
@@ -1332,34 +1377,39 @@
                     <!-- Chat Header -->
                     <div class="wa-chat-header px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                            <button type="button" @click="activeConv = null" class="lg:hidden p-1.5 -ml-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 cursor-pointer shrink-0" title="Kembali">
+                            <button type="button" @click="activeConv = null; contactInfoOpen = false" class="lg:hidden p-1.5 -ml-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 cursor-pointer shrink-0" title="Kembali">
                                 <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                                 </svg>
                             </button>
-                            <div :class="activeConv.nomor_internet ? 'wa-avatar' : 'wa-avatar-wa'"
-                                 class="w-9 h-9 sm:w-10 sm:h-10 rounded-full font-bold text-xs flex items-center justify-center shrink-0 uppercase">
-                                <template x-if="activeConv.display_name && !activeConv.display_name.startsWith('+')">
-                                    <span x-text="activeConv.display_name.substring(0, 2)"></span>
-                                </template>
-                                <template x-if="!activeConv.display_name || activeConv.display_name.startsWith('+')">
-                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                                    </svg>
-                                </template>
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                    <h3 class="text-[13px] sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate" x-text="activeConv.display_name"></h3>
-                                    <template x-if="activeConv.nomor_internet">
-                                        <a :href="'{{ url('/finance/pelanggan') }}/' + encodeURIComponent(activeConv.nomor_internet)"
-                                           target="_blank"
-                                           class="px-1.5 py-0.5 rounded bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30 text-[10px] font-mono font-semibold hover:bg-cyan-100 transition shrink-0"
-                                           x-text="'#' + activeConv.nomor_internet"></a>
+                            <div @click="toggleContactInfo()"
+                                 title="Klik untuk lihat info kontak"
+                                 class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer rounded-xl py-1 px-1.5 -mx-1.5 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition">
+                                <div :class="activeConv.nomor_internet ? 'wa-avatar' : 'wa-avatar-wa'"
+                                     class="w-9 h-9 sm:w-10 sm:h-10 rounded-full font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                                    <template x-if="activeConv.display_name && !activeConv.display_name.startsWith('+')">
+                                        <span x-text="activeConv.display_name.substring(0, 2)"></span>
+                                    </template>
+                                    <template x-if="!activeConv.display_name || activeConv.display_name.startsWith('+')">
+                                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                                        </svg>
                                     </template>
                                 </div>
-                                <p class="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate"
-                                   x-text="activeConv.display_name && activeConv.display_name.startsWith('+') ? 'Kontak WhatsApp' : ('+' + activeConv.wa_number)"></p>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <h3 class="text-[13px] sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate" x-text="activeConv.display_name"></h3>
+                                        <template x-if="activeConv.nomor_internet">
+                                            <a :href="'{{ url('/finance/pelanggan') }}/' + encodeURIComponent(activeConv.nomor_internet)"
+                                               @click.stop
+                                               target="_blank"
+                                               class="px-1.5 py-0.5 rounded bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30 text-[10px] font-mono font-semibold hover:bg-cyan-100 transition shrink-0"
+                                               x-text="'#' + activeConv.nomor_internet"></a>
+                                        </template>
+                                    </div>
+                                    <p class="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate"
+                                       x-text="activeConv.display_name && activeConv.display_name.startsWith('+') ? 'Klik untuk info kontak' : ('+' + activeConv.wa_number + ' • klik info')"></p>
+                                </div>
                             </div>
                         </div>
 
@@ -1638,6 +1688,188 @@
                 </div>
             </template>
         </div>
+
+        <!-- WhatsApp-Style Contact Info Drawer (Right Pane) -->
+        <template x-if="contactInfoOpen && activeConv">
+            <div class="wa-info-pane">
+                <!-- Info Header -->
+                <div class="wa-chat-header px-4 flex items-center gap-3">
+                    <button type="button"
+                            @click="contactInfoOpen = false"
+                            title="Tutup Info Kontak"
+                            class="p-1.5 -ml-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">
+                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                    <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Info Kontak</h3>
+                </div>
+
+                <!-- Scrollable Profile Content -->
+                <div class="wa-scroll flex-1 overflow-y-auto space-y-2.5 pb-6">
+                    <!-- Hero Avatar + Name + Phone -->
+                    <div class="wa-info-card px-5 py-6 flex flex-col items-center text-center">
+                        <div :class="activeConv.nomor_internet ? 'wa-avatar' : 'wa-avatar-wa'"
+                             class="rounded-full font-bold text-2xl flex items-center justify-center uppercase mb-3 shadow-md"
+                             style="width: 88px; height: 88px;">
+                            <template x-if="activeConv.display_name && !activeConv.display_name.startsWith('+')">
+                                <span x-text="activeConv.display_name.substring(0, 2)"></span>
+                            </template>
+                            <template x-if="!activeConv.display_name || activeConv.display_name.startsWith('+')">
+                                <svg class="w-10 h-10" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                                </svg>
+                            </template>
+                        </div>
+
+                        <h4 class="text-base font-bold text-slate-900 dark:text-slate-100 leading-snug" x-text="activeConv.display_name"></h4>
+                        <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5" x-text="'+' + activeConv.wa_number"></p>
+
+                        <template x-if="contactProfile && contactProfile.wa_profile_name && contactProfile.wa_profile_name !== activeConv.display_name">
+                            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5" x-text="'~ ' + contactProfile.wa_profile_name"></p>
+                        </template>
+
+                        <!-- Badges -->
+                        <div class="flex flex-wrap items-center justify-center gap-1.5 mt-3">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
+                                  :style="activeConv.nomor_internet ? 'background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc;' : 'background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;'"
+                                  x-text="activeConv.nomor_internet ? ('Pelanggan #' + activeConv.nomor_internet) : 'Kontak WhatsApp'"></span>
+                            <template x-if="contactProfile && contactProfile.customer && contactProfile.customer.status">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
+                                      style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;"
+                                      x-text="contactProfile.customer.status"></span>
+                            </template>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="flex items-center justify-center gap-2 mt-4 w-full">
+                            <button type="button"
+                                    @click="copyPhone('+' + activeConv.wa_number)"
+                                    class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                                <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" /></svg>
+                                <span>Salin Nomor</span>
+                            </button>
+                            <template x-if="activeConv.nomor_internet">
+                                <a :href="'{{ url('/finance/pelanggan') }}/' + encodeURIComponent(activeConv.nomor_internet)"
+                                   target="_blank"
+                                   class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
+                                   style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+                                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" /></svg>
+                                    <span>Profil IMS</span>
+                                </a>
+                            </template>
+                        </div>
+                    </div>
+
+                    <template x-if="contactProfileLoading">
+                        <div class="wa-info-card p-5 text-center text-xs text-slate-400">Memuat detail profil...</div>
+                    </template>
+
+                    <!-- Info Layanan (Registered Customer) -->
+                    <template x-if="!contactProfileLoading && contactProfile && contactProfile.customer">
+                        <div class="wa-info-card px-4 py-3.5 space-y-2.5">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Info Layanan</p>
+                            <div class="space-y-2 text-xs">
+                                <div class="flex items-start justify-between gap-3">
+                                    <span class="text-slate-500 dark:text-slate-400 shrink-0">ID Internet</span>
+                                    <span class="font-mono font-bold text-slate-800 dark:text-slate-100 text-right" x-text="contactProfile.customer.nomor_internet"></span>
+                                </div>
+                                <template x-if="contactProfile.customer.paket">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <span class="text-slate-500 dark:text-slate-400 shrink-0">Paket</span>
+                                        <span class="font-semibold text-slate-800 dark:text-slate-100 text-right" x-text="contactProfile.customer.paket"></span>
+                                    </div>
+                                </template>
+                                <template x-if="contactProfile.customer.alamat">
+                                    <div class="pt-1.5 border-t border-slate-100 dark:border-slate-800">
+                                        <span class="block text-[11px] text-slate-500 dark:text-slate-400 mb-0.5">Alamat Pemasangan</span>
+                                        <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed" x-text="contactProfile.customer.alamat"></p>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Ringkasan Tagihan -->
+                    <template x-if="!contactProfileLoading && contactProfile && contactProfile.billing && contactProfile.billing.recent.length > 0">
+                        <div class="wa-info-card px-4 py-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tagihan Terakhir</p>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                                      :style="contactProfile.billing.unpaid_count > 0
+                                        ? 'background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;'
+                                        : 'background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;'"
+                                      x-text="contactProfile.billing.unpaid_count > 0 ? (contactProfile.billing.unpaid_count + ' Belum Bayar') : 'Semua Lunas'"></span>
+                            </div>
+                            <div class="space-y-1.5">
+                                <template x-for="inv in contactProfile.billing.recent" :key="inv.kode_billing">
+                                    <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/70 flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <p class="text-[11px] font-mono font-bold text-slate-800 dark:text-slate-100 truncate" x-text="inv.periode"></p>
+                                            <p class="text-[10px] font-mono text-slate-400 truncate" x-text="inv.kode_billing"></p>
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <p class="text-[11px] font-mono font-bold text-slate-800 dark:text-slate-100" x-text="formatRupiah(inv.total)"></p>
+                                            <span class="text-[9px] font-bold uppercase"
+                                                  :class="inv.is_paid ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'"
+                                                  x-text="inv.status_label"></span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Media, Tautan & Dokumen -->
+                    <template x-if="!contactProfileLoading && contactProfile && contactProfile.media">
+                        <div class="wa-info-card px-4 py-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Media &amp; Dokumen</p>
+                                <span class="text-[11px] font-mono text-slate-400" x-text="contactProfile.media.total"></span>
+                            </div>
+                            <template x-if="contactProfile.media.items.length === 0">
+                                <p class="text-xs text-slate-400">Belum ada media yang dibagikan.</p>
+                            </template>
+                            <div x-show="contactProfile.media.items.length > 0" class="wa-info-media-grid">
+                                <template x-for="m in contactProfile.media.items" :key="m.id">
+                                    <div class="rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center" style="height: 82px;">
+                                        <template x-if="m.message_type === 'image' || m.message_type === 'sticker'">
+                                            <img :src="m.media_url"
+                                                 @click="openLightbox(m.media_url)"
+                                                 alt="Media"
+                                                 class="w-full h-full object-cover cursor-pointer hover:scale-105 transition">
+                                        </template>
+                                        <template x-if="m.message_type !== 'image' && m.message_type !== 'sticker'">
+                                            <a :href="m.media_url" target="_blank" class="flex flex-col items-center justify-center p-1 text-cyan-600 dark:text-cyan-400">
+                                                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                                <span class="text-[9px] font-bold uppercase mt-0.5" x-text="m.message_type"></span>
+                                            </a>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Statistik Chat -->
+                    <template x-if="!contactProfileLoading && contactProfile && contactProfile.stats">
+                        <div class="wa-info-card px-4 py-3.5 space-y-2 text-xs">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Info Percakapan</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Total Pesan</span>
+                                <span class="font-mono font-bold text-slate-700 dark:text-slate-200" x-text="contactProfile.stats.total_messages"></span>
+                            </div>
+                            <template x-if="contactProfile.stats.first_message_at">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-slate-500 dark:text-slate-400">Pertama Chat</span>
+                                    <span class="font-mono text-slate-700 dark:text-slate-200" x-text="contactProfile.stats.first_message_at"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
     </div>
     <!-- Modal: Konfirmasi Bayar (Sama persis dengan Modal Billing Layanan) -->
     <div x-show="proofModalOpen"
@@ -2026,6 +2258,9 @@ function waChatApp() {
             { num: 6, label: 'Sab' },
             { num: 7, label: 'Min' },
         ],
+        contactInfoOpen: false,
+        contactProfileLoading: false,
+        contactProfile: null,
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
 
         get totalUnread() {
@@ -2428,6 +2663,8 @@ function waChatApp() {
                 if (e.key === 'Escape') {
                     if (this.lightboxOpen) {
                         this.lightboxOpen = false;
+                    } else if (this.contactInfoOpen) {
+                        this.contactInfoOpen = false;
                     } else if (this.isFullscreen && !this.proofModalOpen) {
                         this.isFullscreen = false;
                     }
@@ -2739,6 +2976,10 @@ function waChatApp() {
             if (!isSame) {
                 this.messages = [];
                 this.loadingMessages = true;
+                this.contactProfile = null;
+                if (this.contactInfoOpen) {
+                    this.fetchContactProfile(conv.wa_number);
+                }
             }
             try {
                 await this.fetchMessages(conv.wa_number, true);
@@ -2746,6 +2987,39 @@ function waChatApp() {
             } finally {
                 this.loadingMessages = false;
             }
+        },
+
+        async toggleContactInfo() {
+            if (!this.activeConv) return;
+            this.contactInfoOpen = !this.contactInfoOpen;
+            if (this.contactInfoOpen) {
+                await this.fetchContactProfile(this.activeConv.wa_number);
+            }
+        },
+
+        async fetchContactProfile(waNumber) {
+            this.contactProfileLoading = true;
+            try {
+                const url = `{{ url('/admin/whatsapp-chat/contact-profile') }}/${encodeURIComponent(waNumber)}`;
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) return;
+                this.contactProfile = await res.json();
+            } finally {
+                this.contactProfileLoading = false;
+            }
+        },
+
+        copyPhone(phone) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(phone).then(() => {
+                    this.toastMessage = `Nomor ${phone} disalin!`;
+                    setTimeout(() => { this.toastMessage = ''; }, 2500);
+                }).catch(() => {});
+            }
+        },
+
+        formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
         },
 
         async fetchMessages(waNumber, scrollBottom = true) {

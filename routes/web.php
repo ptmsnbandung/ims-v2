@@ -81,6 +81,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/media-gallery', [WhatsAppChatController::class, 'mediaGallery'])->name('media-gallery');
             Route::get('/auto-reply', [WhatsAppChatController::class, 'getAutoReply'])->name('auto-reply.get');
             Route::post('/auto-reply', [WhatsAppChatController::class, 'saveAutoReply'])->name('auto-reply.save');
+            Route::get('/contact-profile/{waNumber}', [WhatsAppChatController::class, 'contactProfile'])->name('contact-profile');
         });
 
         // 4. Monitoring AI (Gemini Multi-Key Pooling & Token Usage)

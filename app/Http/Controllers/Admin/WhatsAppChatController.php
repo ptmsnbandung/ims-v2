@@ -965,6 +965,150 @@ class WhatsAppChatController extends Controller
         return $this->getAutoReply();
     }
 
+    public function contactProfile(string $waNumber): JsonResponse
+    {
+        $clean = preg_replace('/[^0-9]/', '', $waNumber);
+        if ($clean === '') {
+            return response()->json(['error' => 'Nomor tidak valid'], 422);
+        }
+
+        $customerMap = $this->matchCustomersByPhone([$clean]);
+        $matched = $customerMap[$clean] ?? null;
+        $nomorInternet = $matched->nomor_internet ?? null;
+
+        $waProfileName = null;
+        $totalMessages = 0;
+        $firstMessageAt = null;
+        $mediaTotal = 0;
+        $mediaItems = [];
+
+        if (Schema::hasTable('tb_wa_messages')) {
+            $waProfileName = DB::table('tb_wa_messages')
+                ->where('wa_number', $clean)
+                ->whereNotNull('contact_name')
+                ->where('contact_name', '!=', '')
+                ->orderByDesc('id')
+                ->value('contact_name');
+
+            $statsRow = DB::table('tb_wa_messages')
+                ->where('wa_number', $clean)
+                ->selectRaw('COUNT(*) as total, MIN(message_at) as first_at')
+                ->first();
+            $totalMessages = (int) ($statsRow->total ?? 0);
+            $firstMessageAt = !empty($statsRow->first_at)
+                ? Carbon::parse($statsRow->first_at)->format('d M Y')
+                : null;
+
+            $mediaBase = DB::table('tb_wa_messages')
+                ->where('wa_number', $clean)
+                ->whereNotNull('media_url')
+                ->where('media_url', '!=', '');
+
+            $mediaTotal = (clone $mediaBase)->count();
+            $mediaItems = (clone $mediaBase)
+                ->orderByDesc('message_at')
+                ->orderByDesc('id')
+                ->limit(9)
+                ->get(['id', 'media_url', 'message_type', 'body', 'direction', 'message_at'])
+                ->map(fn ($m) => [
+                    'id'           => $m->id,
+                    'media_url'    => asset(ltrim((string) $m->media_url, '/')),
+                    'message_type' => $m->message_type,
+                    'body'         => (string) ($m->body ?? ''),
+                    'direction'    => $m->direction,
+                    'time'         => $m->message_at ? Carbon::parse($m->message_at)->format('d M H:i') : '',
+                ])
+                ->values()
+                ->all();
+        }
+
+        $customerInfo = null;
+        $billingInfo = ['unpaid_count' => 0, 'recent' => []];
+
+        if ($nomorInternet) {
+            $paket = $matched->nama_kategori_bandwith ?? null;
+            $alamat = null;
+            $status = null;
+
+            try {
+                if (Schema::hasTable('view_batchjob')) {
+                    $vCols = Schema::getColumnListing('view_batchjob');
+                    $select = ['nomor_internet'];
+                    foreach (['nama_kategori_bandwith', 'alamat_pasang', 'alamat_p', 'alamat', 'desc_status_layanan', 'status_layanan', 'status_pelanggan', 'email'] as $c) {
+                        if (in_array($c, $vCols, true)) {
+                            $select[] = $c;
+                        }
+                    }
+                    $vRow = DB::table('view_batchjob')->where('nomor_internet', $nomorInternet)->select($select)->first();
+                    if ($vRow) {
+                        $paket = $vRow->nama_kategori_bandwith ?? $paket;
+                        $alamat = $vRow->alamat_pasang ?? $vRow->alamat_p ?? $vRow->alamat ?? null;
+                        $status = $vRow->desc_status_layanan ?? $vRow->status_layanan ?? $vRow->status_pelanggan ?? null;
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::warning('WhatsAppChatController contactProfile view_batchjob error: ' . $e->getMessage());
+            }
+
+            $customerInfo = [
+                'nomor_internet' => $nomorInternet,
+                'nama'           => $matched->nama_pelanggan ?? $waProfileName ?? ('+' . $clean),
+                'paket'          => $paket,
+                'alamat'         => $alamat,
+                'status'         => $status,
+            ];
+
+            try {
+                if (Schema::hasTable('trx_billing_layanan')) {
+                    $billingInfo['unpaid_count'] = DB::table('trx_billing_layanan')
+                        ->where('nomor_internet', $nomorInternet)
+                        ->where('status_bill_lay', '!=', '15')
+                        ->count();
+
+                    $invQuery = DB::table('trx_billing_layanan as b')
+                        ->where('b.nomor_internet', $nomorInternet)
+                        ->orderByDesc('b.tahun_tagihan')
+                        ->orderByDesc('b.bulan_tagihan')
+                        ->limit(4);
+
+                    if (Schema::hasTable('m_status_billing_layanan')) {
+                        $invQuery->leftJoin('m_status_billing_layanan as st', 'st.status_bill_lay', '=', 'b.status_bill_lay')
+                            ->select('b.kode_billing_layanan', 'b.periode_tagihan', 'b.bulan_tagihan', 'b.tahun_tagihan', 'b.total_layanan', 'b.status_bill_lay', DB::raw("COALESCE(st.desc_bill_lay, '') as status_label"));
+                    } else {
+                        $invQuery->select('b.kode_billing_layanan', 'b.periode_tagihan', 'b.bulan_tagihan', 'b.tahun_tagihan', 'b.total_layanan', 'b.status_bill_lay', DB::raw("'' as status_label"));
+                    }
+
+                    $billingInfo['recent'] = $invQuery->get()->map(fn ($inv) => [
+                        'kode_billing' => $inv->kode_billing_layanan,
+                        'periode'      => $inv->periode_tagihan ?: ($inv->bulan_tagihan . '/' . $inv->tahun_tagihan),
+                        'total'        => (float) ($inv->total_layanan ?? 0),
+                        'is_paid'      => (string) $inv->status_bill_lay === '15',
+                        'status_label' => (string) $inv->status_bill_lay === '15' ? 'Lunas' : ($inv->status_label ?: 'Belum Bayar'),
+                    ])->values()->all();
+                }
+            } catch (\Throwable $e) {
+                Log::warning('WhatsAppChatController contactProfile billing error: ' . $e->getMessage());
+            }
+        }
+
+        return response()->json([
+            'wa_number'       => $clean,
+            'display_name'    => $matched->nama_pelanggan ?? $waProfileName ?: ('+' . $clean),
+            'wa_profile_name' => $waProfileName,
+            'nomor_internet'  => $nomorInternet,
+            'customer'        => $customerInfo,
+            'billing'         => $billingInfo,
+            'media'           => [
+                'total' => $mediaTotal,
+                'items' => $mediaItems,
+            ],
+            'stats'           => [
+                'total_messages'   => $totalMessages,
+                'first_message_at' => $firstMessageAt,
+            ],
+        ]);
+    }
+
     protected function matchCustomersByPhone(array $waNumbers): array
     {
         if (empty($waNumbers)) {

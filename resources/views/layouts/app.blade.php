@@ -214,12 +214,15 @@
         }
     </style>
 
-    <!-- Anti-flicker Theme Initialization (Default to Light Mode) -->
+    <!-- Anti-flicker Theme & Sidebar Initialization -->
     <script>
         if (localStorage.getItem('theme') === 'dark') {
             document.documentElement.classList.add('dark');
         } else {
             document.documentElement.classList.remove('dark');
+        }
+        if (localStorage.getItem('ims_sidebar_collapsed') === 'true') {
+            document.documentElement.classList.add('ims-sidebar-pre-collapsed');
         }
     </script>
 
@@ -871,6 +874,11 @@
             border-right: 1px solid #0d2a38 !important;
             transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
+        @media (min-width: 1024px) {
+            html.ims-sidebar-pre-collapsed .ims-sidebar {
+                width: 4.75rem !important;
+            }
+        }
         .ims-sidebar.collapsed {
             width: 4.75rem !important;
         }
@@ -1147,7 +1155,9 @@
                   localStorage.setItem('theme', 'light');
               }
           },
-          sidebarCollapsed: false,
+          sidebarCollapsed: (() => {
+              try { return localStorage.getItem('ims_sidebar_collapsed') === 'true'; } catch (e) { return false; }
+          })(),
           mobileSidebarOpen: false,
           activeFlyout: null,
           flyoutTop: 0,
@@ -1159,6 +1169,8 @@
                   this.mobileSidebarOpen = !this.mobileSidebarOpen;
               } else {
                   this.sidebarCollapsed = !this.sidebarCollapsed;
+                  try { localStorage.setItem('ims_sidebar_collapsed', this.sidebarCollapsed ? 'true' : 'false'); } catch (e) {}
+                  document.documentElement.classList.toggle('ims-sidebar-pre-collapsed', this.sidebarCollapsed);
                   if (!this.sidebarCollapsed) {
                       this.activeFlyout = null;
                   }
@@ -1997,12 +2009,21 @@
                 <!-- Top Navbar (Mobile Dashboard Green Gradient, Desktop Dual Mode) -->
                 <header class="ims-top-navbar min-h-14 sm:min-h-16 shrink-0 flex items-center justify-between px-3 sm:px-6 lg:px-8 sticky top-0 z-50 py-2 shadow-xs transition-colors duration-200">
                     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                        <!-- Sidebar Toggle Button in Navbar (Tombol Hamburger) -->
+                        <!-- Sidebar Toggle Button in Navbar (Panah Kiri Tutup / Panah Kanan Buka) -->
                         <button @click="toggleSidebar()" 
                                 :title="sidebarCollapsed ? 'Buka Sidebar Penuh' : 'Tutup Sidebar ke Mode Ikon'"
                                 class="ims-nav-btn p-2 rounded-xl transition flex items-center justify-center flex-shrink-0 cursor-pointer shadow-xs">
-                            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                            <!-- Desktop Arrow -->
+                            <svg class="hidden lg:block w-4 h-4 transition-transform duration-200"
+                                 :style="sidebarCollapsed ? 'transform: rotate(180deg);' : ''"
+                                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                            </svg>
+                            <!-- Mobile Arrow -->
+                            <svg class="lg:hidden w-4 h-4 transition-transform duration-200"
+                                 :style="!mobileSidebarOpen ? 'transform: rotate(180deg);' : ''"
+                                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                             </svg>
                         </button>
 

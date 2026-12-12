@@ -2277,6 +2277,7 @@ function waChatApp() {
         liveConnected: false,
         lastKnownUnread: 0,
         lastNotifiedInboundId: 0,
+        hasLoadedInitialConversations: false,
         isFullscreen: false,
         loadingMessages: false,
         lightboxOpen: false,
@@ -2998,39 +2999,9 @@ function waChatApp() {
             }
         },
 
-        async dispatchOsNotification(title, body, tag = 'ims-wa-chat') {
-            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-
-            const options = {
-                body: body || 'Pesan baru masuk',
-                icon: '{{ asset("favicon.png") }}',
-                badge: '{{ asset("favicon.png") }}',
-                tag,
-                renotify: true,
-                vibrate: [150, 80, 150],
-                data: { url: '{{ route("admin.wa-chat.index") }}' },
-            };
-
-            // Desktop Chrome/Edge: new Notification() langsung memunculkan toast kanan bawah Windows
-            try {
-                const notif = new Notification(title, options);
-                notif.onclick = () => {
-                    window.focus();
-                    notif.close();
-                };
-                return;
-            } catch (e) {
-                // Android Chrome melempar Illegal constructor -> fallback ke Service Worker
-            }
-
-            if ('serviceWorker' in navigator) {
-                try {
-                    const reg = await navigator.serviceWorker.getRegistration('/sw.js')
-                        || await navigator.serviceWorker.register('/sw.js');
-                    if (reg && typeof reg.showNotification === 'function') {
-                        await reg.showNotification(title, options);
-                    }
-                } catch (e) {}
+        async dispatchOsNotification(title, body, tag = 'ims-wa-chat', waMsgId = null) {
+            if (typeof window.imsShowOsNotification === 'function') {
+                return await window.imsShowOsNotification(title, body, tag, '{{ route("admin.wa-chat.index") }}', waMsgId);
             }
         },
 
@@ -3038,7 +3009,7 @@ function waChatApp() {
             const conv = this.conversations.find(c => c.wa_number === inbound.wa_number);
             const sender = (conv && conv.display_name) || inbound.contact_name || ('+' + inbound.wa_number);
             const body = inbound.body || 'Mengirim media / pesan baru';
-            this.dispatchOsNotification(`WhatsApp • ${sender}`, body, 'ims-wa-msg-' + (inbound.id || inbound.wa_number));
+            this.dispatchOsNotification(`WhatsApp • ${sender}`, body, 'ims-wa-msg-' + (inbound.id || inbound.wa_number), inbound.id || null);
         },
 
         updateTabTitle() {
@@ -3076,11 +3047,14 @@ function waChatApp() {
                 if (updated) this.activeConv = updated;
             }
             if (data.latest_inbound && data.latest_inbound.id) {
-                if (isInitial || !this.lastNotifiedInboundId) {
+                if (isInitial && !this.hasLoadedInitialConversations) {
                     this.lastNotifiedInboundId = data.latest_inbound.id;
                 } else {
                     this.notifyIfNewInbound(data.latest_inbound, false);
                 }
+            }
+            if (isInitial) {
+                this.hasLoadedInitialConversations = true;
             }
         },
 

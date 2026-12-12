@@ -3457,12 +3457,10 @@
                     this.pollNotifications();
                 }, 1000);
 
-                // Periodic check every 25 seconds when browser tab is active
+                // Periodic check every 12 seconds (tetap berjalan saat tab/PWA di background agar notif OS muncul)
                 setInterval(() => {
-                    if (!document.hidden) {
-                        this.pollNotifications();
-                    }
-                }, 25000);
+                    this.pollNotifications();
+                }, 12000);
 
                 // Check immediately when user switches back to this tab
                 document.addEventListener('visibilitychange', () => {
@@ -3499,11 +3497,21 @@
                 try {
                     const allowNotify = item._forcePlay || !window.ImsTabCoordinator || window.ImsTabCoordinator.isAllowedToNotify();
 
+                    if (item.type === 'whatsapp' && typeof window.imsShowOsNotification === 'function') {
+                        await window.imsShowOsNotification(
+                            item.title || 'WhatsApp Business',
+                            item.message || 'Pesan baru masuk',
+                            'ims-wa-msg-' + (item.wa_id || item.id),
+                            item.url || '{{ route("admin.wa-chat.index") }}',
+                            item.wa_id || null
+                        );
+                    }
+
                     if (allowNotify) {
                         window.dispatchEvent(new CustomEvent('ims-new-toast', { detail: item }));
                     }
 
-                    if (this.soundEnabled && allowNotify) {
+                    if (this.soundEnabled && allowNotify && item.type !== 'whatsapp') {
                         await this.playChimeAndSpeak(item);
                     }
                 } catch (e) {
@@ -4158,6 +4166,66 @@
     </script>
 
     <script>
+        // Helper global OS Notification (Desktop Chrome/Edge + Android Chrome + PWA Standalone)
+        window.imsShowOsNotification = async function(title, body, tag = 'ims-wa-chat', url = '{{ route("admin.wa-chat.index") }}', waMsgId = null) {
+            if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
+
+            // Deduplikasi per device agar tidak dobel antara halaman Chat & Global Poller
+            if (waMsgId) {
+                try {
+                    const key = 'ims_wa_notified_ids';
+                    const seen = JSON.parse(localStorage.getItem(key) || '[]');
+                    if (seen.includes(Number(waMsgId))) return false;
+                    seen.push(Number(waMsgId));
+                    if (seen.length > 60) seen.splice(0, seen.length - 60);
+                    localStorage.setItem(key, JSON.stringify(seen));
+                } catch (e) {}
+            }
+
+            const options = {
+                body: body || 'Pesan baru masuk',
+                icon: '{{ asset("icons/pwa-192.png") }}',
+                badge: '{{ asset("icons/pwa-192.png") }}',
+                tag: tag || ('ims-wa-' + Date.now()),
+                renotify: true,
+                vibrate: [150, 80, 150],
+                data: { url: url || '{{ route("admin.wa-chat.index") }}' },
+            };
+
+            // 1. Desktop Chrome/Edge: new Notification() langsung memunculkan toast kanan bawah OS
+            try {
+                const notif = new Notification(title, options);
+                notif.onclick = function() {
+                    window.focus();
+                    if (url && !window.location.href.includes(url)) {
+                        window.location.href = url;
+                    }
+                    notif.close();
+                };
+                return true;
+            } catch (e) {
+                // 2. Android Chrome & PWA Standalone melempar Illegal constructor -> pakai Service Worker
+            }
+
+            if ('serviceWorker' in navigator) {
+                try {
+                    let reg = await navigator.serviceWorker.getRegistration('/');
+                    if (!reg) {
+                        const regs = await navigator.serviceWorker.getRegistrations();
+                        reg = regs && regs.length > 0 ? regs[0] : null;
+                    }
+                    if (!reg) {
+                        reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+                    }
+                    if (reg && typeof reg.showNotification === 'function') {
+                        await reg.showNotification(title, options);
+                        return true;
+                    }
+                } catch (e) {}
+            }
+            return false;
+        };
+
         (function() {
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', function() {

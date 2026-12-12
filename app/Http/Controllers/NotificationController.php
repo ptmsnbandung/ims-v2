@@ -651,6 +651,52 @@ class NotificationController extends Controller
             }
         }
 
+        // -------------------------------------------------------------
+        // 8. PESAN WHATSAPP BUSINESS MASUK -> ADMIN & DIREKTUR (GLOBAL DI SEMUA HALAMAN & PWA)
+        // -------------------------------------------------------------
+        if ($isAdminOrDirektur && $this->hasTableFast('tb_wa_messages')) {
+            try {
+                $newWaMessages = DB::table('tb_wa_messages')
+                    ->where('direction', 'inbound')
+                    ->where(function ($q) use ($sinceFormatted) {
+                        $q->where('created_at', '>=', $sinceFormatted)
+                          ->orWhere('message_at', '>=', $sinceFormatted);
+                    })
+                    ->orderBy('id', 'desc')
+                    ->limit(5)
+                    ->get(['id', 'wa_number', 'contact_name', 'message_type', 'body', 'created_at']);
+
+                foreach ($newWaMessages as $wm) {
+                    $sender = trim((string) ($wm->contact_name ?? '')) ?: ('+' . $wm->wa_number);
+                    $body = trim((string) ($wm->body ?? ''));
+                    if ($body === '') {
+                        $body = match ($wm->message_type ?? 'text') {
+                            'image'    => '[Gambar]',
+                            'document' => '[Dokumen]',
+                            'audio'    => '[Pesan Suara]',
+                            'video'    => '[Video]',
+                            'sticker'  => '[Stiker]',
+                            default    => 'Pesan WhatsApp baru masuk',
+                        };
+                    }
+
+                    $notifications[] = [
+                        'id'          => 'wa_msg_' . $wm->id,
+                        'wa_id'       => (int) $wm->id,
+                        'type'        => 'whatsapp',
+                        'title'       => "WhatsApp • {$sender}",
+                        'message'     => mb_substr($body, 0, 140),
+                        'speech_text' => '',
+                        'skipChime'   => true,
+                        'url'         => route('admin.wa-chat.index'),
+                        'created_at'  => $wm->created_at,
+                    ];
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Poll whatsapp messages error: ' . $e->getMessage());
+            }
+        }
+
         return $notifications;
     }
 

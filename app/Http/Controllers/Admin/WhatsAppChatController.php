@@ -768,6 +768,58 @@ class WhatsAppChatController extends Controller
         return response()->json(['success' => true]);
     }
 
+    public function mediaGallery(Request $request): JsonResponse
+    {
+        if (!Schema::hasTable('tb_wa_messages')) {
+            return response()->json(['items' => []]);
+        }
+
+        $direction = (string) $request->query('direction', 'all');
+        $search = trim((string) $request->query('q', ''));
+
+        $q = DB::table('tb_wa_messages')
+            ->whereNotNull('media_url')
+            ->where('media_url', '!=', '');
+
+        if (in_array($direction, ['inbound', 'outbound'], true)) {
+            $q->where('direction', $direction);
+        }
+
+        $rows = $q->orderByDesc('message_at')
+            ->orderByDesc('id')
+            ->limit(120)
+            ->get(['id', 'wa_number', 'contact_name', 'direction', 'message_type', 'body', 'media_url', 'message_at']);
+
+        $customerMap = $this->matchCustomersByPhone($rows->pluck('wa_number')->unique()->all());
+
+        $items = $rows->map(function ($m) use ($customerMap) {
+            $cust = $customerMap[$m->wa_number] ?? null;
+            $dt = $m->message_at ? Carbon::parse($m->message_at) : null;
+            return [
+                'id'             => $m->id,
+                'wa_number'      => $m->wa_number,
+                'display_name'   => $cust->nama_pelanggan ?? $m->contact_name ?: ('+' . $m->wa_number),
+                'nomor_internet' => $cust->nomor_internet ?? null,
+                'direction'      => $m->direction,
+                'message_type'   => $m->message_type,
+                'body'           => (string) ($m->body ?? ''),
+                'media_url'      => asset(ltrim((string) $m->media_url, '/')),
+                'time'           => $dt ? $dt->format('d M H:i') : '',
+            ];
+        });
+
+        if ($search !== '') {
+            $needle = mb_strtolower($search);
+            $items = $items->filter(fn ($it) => str_contains(mb_strtolower($it['display_name']), $needle)
+                || str_contains($it['wa_number'], $needle)
+                || str_contains(mb_strtolower((string) ($it['nomor_internet'] ?? '')), $needle)
+                || str_contains(mb_strtolower($it['body']), $needle)
+            )->values();
+        }
+
+        return response()->json(['items' => $items->values()]);
+    }
+
     protected function matchCustomersByPhone(array $waNumbers): array
     {
         if (empty($waNumbers)) {

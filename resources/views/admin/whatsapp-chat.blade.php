@@ -410,6 +410,13 @@
         border-color: #334155;
         box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
+    .wa-media-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px;
+    }
+
     .wa-emoji-grid {
         display: grid;
         grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -552,6 +559,17 @@
                         class="cursor-pointer">
                     <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                    </svg>
+                </button>
+
+                <!-- 3. Galeri Media & Bukti Transfer -->
+                <button type="button"
+                        @click="activeRailTab = 'media'; fetchMediaGallery()"
+                        title="Galeri Media & Bukti Transfer"
+                        :class="activeRailTab === 'media' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
+                        class="cursor-pointer">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
                     </svg>
                 </button>
             </div>
@@ -814,6 +832,112 @@
                             </div>
                         </div>
                     </template>
+                </div>
+
+                <!-- Sidebar Footer -->
+                <div class="shrink-0 px-4 py-2.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-[#182229] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>&copy; {{ date('Y') }} Media Solusi Network</span>
+                    <span class="font-mono text-[10px] text-slate-400 dark:text-slate-500">IMS-v2 &middot; WA Cloud</span>
+                </div>
+            </div>
+
+            <!-- TAB 3: GALERI MEDIA & BUKTI TRANSFER -->
+            <div x-show="activeRailTab === 'media'" style="display: none;" class="flex flex-col h-full min-h-0">
+                <div class="wa-sidebar-header px-4 py-3.5 flex items-center justify-between shrink-0">
+                    <div>
+                        <h2 class="text-sm font-bold text-white leading-tight">Galeri Media & Bukti</h2>
+                        <p class="text-[11px] text-emerald-200 mt-0.5"><span class="font-mono" x-text="mediaGalleryItems.length"></span> foto & dokumen tersimpan</p>
+                    </div>
+                    <button type="button"
+                            @click="fetchMediaGallery()"
+                            title="Muat Ulang Galeri"
+                            class="p-1.5 rounded-lg text-white/90 hover:text-white cursor-pointer shrink-0"
+                            style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22);">
+                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182" /></svg>
+                    </button>
+                </div>
+
+                <!-- Search & Direction Filter -->
+                <div class="px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800/80 space-y-2 shrink-0">
+                    <input type="text"
+                           x-model.debounce.300ms="mediaSearch"
+                           @input="fetchMediaGallery()"
+                           placeholder="Cari nama pelanggan / nomor..."
+                           class="wa-search w-full px-3 py-1.5 text-xs rounded-xl">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" @click="mediaDirection = 'inbound'; fetchMediaGallery()"
+                                :class="mediaDirection === 'inbound' ? 'wa-pill-active' : 'wa-pill'"
+                                class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">
+                            Dari Pelanggan
+                        </button>
+                        <button type="button" @click="mediaDirection = 'all'; fetchMediaGallery()"
+                                :class="mediaDirection === 'all' ? 'wa-pill-active' : 'wa-pill'"
+                                class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">
+                            Semua
+                        </button>
+                        <button type="button" @click="mediaDirection = 'outbound'; fetchMediaGallery()"
+                                :class="mediaDirection === 'outbound' ? 'wa-pill-active' : 'wa-pill'"
+                                class="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer">
+                            Dari Admin
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Media Grid -->
+                <div class="wa-scroll flex-1 overflow-y-auto">
+                    <template x-if="mediaLoading">
+                        <div class="p-8 text-center text-xs text-slate-400">Memuat galeri media...</div>
+                    </template>
+                    <template x-if="!mediaLoading && mediaGalleryItems.length === 0">
+                        <div class="p-8 text-center text-xs text-slate-400">Belum ada foto atau dokumen.</div>
+                    </template>
+                    <div x-show="!mediaLoading && mediaGalleryItems.length > 0" class="wa-media-grid">
+                        <template x-for="item in mediaGalleryItems" :key="item.id">
+                            <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 overflow-hidden flex flex-col shadow-2xs">
+                                <!-- Thumbnail -->
+                                <div class="relative bg-slate-100 dark:bg-slate-900 flex items-center justify-center overflow-hidden" style="height: 112px;">
+                                    <template x-if="item.message_type === 'image' || item.message_type === 'sticker'">
+                                        <img :src="item.media_url"
+                                             @click="openLightbox(item.media_url)"
+                                             alt="Media"
+                                             class="w-full h-full object-cover cursor-pointer hover:scale-105 transition duration-200">
+                                    </template>
+                                    <template x-if="item.message_type !== 'image' && item.message_type !== 'sticker'">
+                                        <a :href="item.media_url" target="_blank" class="flex flex-col items-center justify-center p-2 text-center text-cyan-600 dark:text-cyan-400">
+                                            <svg class="w-8 h-8 mb-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                            <span class="text-[10px] font-semibold uppercase" x-text="item.message_type"></span>
+                                        </a>
+                                    </template>
+                                    <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-white"
+                                          :style="item.direction === 'inbound' ? 'background: rgba(15,23,42,0.72);' : 'background: rgba(5,150,105,0.85);'"
+                                          x-text="item.time"></span>
+                                </div>
+
+                                <!-- Info + Actions -->
+                                <div class="p-2 space-y-1.5 flex-1 flex flex-col justify-between">
+                                    <div class="min-w-0">
+                                        <p class="text-[11px] font-bold text-slate-800 dark:text-slate-100 truncate" x-text="item.display_name"></p>
+                                        <p class="text-[10px] font-mono text-slate-400 truncate" x-text="item.nomor_internet ? ('#' + item.nomor_internet) : ('+' + item.wa_number)"></p>
+                                    </div>
+                                    <div class="flex items-center gap-1 pt-1">
+                                        <button type="button"
+                                                @click="openChatFromMedia(item)"
+                                                class="flex-1 px-1.5 py-1 rounded-md bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-[10px] font-semibold cursor-pointer">
+                                            Chat
+                                        </button>
+                                        <template x-if="item.direction === 'inbound' && (item.message_type === 'image' || item.message_type === 'document')">
+                                            <button type="button"
+                                                    @click="openProofFromMedia(item)"
+                                                    class="flex-1 px-1.5 py-1 rounded-md text-[10px] font-semibold cursor-pointer"
+                                                    style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+                                                Bukti
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
                 </div>
 
                 <!-- Sidebar Footer -->
@@ -1515,6 +1639,10 @@ function waChatApp() {
         tplImageFile: null,
         tplImagePreview: null,
         tplRemoveImage: false,
+        mediaGalleryItems: [],
+        mediaDirection: 'inbound',
+        mediaSearch: '',
+        mediaLoading: false,
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
 
         get totalUnread() {
@@ -1732,6 +1860,53 @@ function waChatApp() {
                     setTimeout(() => { this.toastMessage = ''; }, 2500);
                 }
             } catch (e) {}
+        },
+
+        async fetchMediaGallery() {
+            this.mediaLoading = true;
+            try {
+                const params = new URLSearchParams({
+                    direction: this.mediaDirection,
+                    q: this.mediaSearch.trim(),
+                });
+                const res = await fetch(`{{ route('admin.wa-chat.media-gallery') }}?${params.toString()}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                this.mediaGalleryItems = data.items || [];
+            } finally {
+                this.mediaLoading = false;
+            }
+        },
+
+        async openChatFromMedia(item) {
+            const conv = this.conversations.find(c => c.wa_number === item.wa_number);
+            this.activeRailTab = 'chats';
+            if (conv) {
+                await this.selectConversation(conv);
+            }
+        },
+
+        async openProofFromMedia(item) {
+            const conv = this.conversations.find(c => c.wa_number === item.wa_number);
+            if (conv) {
+                this.activeConv = conv;
+            } else {
+                this.activeConv = {
+                    wa_number: item.wa_number,
+                    display_name: item.display_name,
+                    nomor_internet: item.nomor_internet,
+                    window_open: true,
+                    window_expires: '',
+                };
+            }
+            await this.openBillingProofModal({
+                id: item.id,
+                media_url: item.media_url,
+                message_type: item.message_type,
+                body: item.body,
+            });
         },
 
         formatWaText(text) {

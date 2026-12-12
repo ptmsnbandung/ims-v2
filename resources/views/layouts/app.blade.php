@@ -3008,6 +3008,8 @@
         
         <template x-for="t in toasts" :key="t.id">
             <div x-data="{ cfg: getTypeConfig(t) }"
+                 @click="if (t.url) window.location.href = t.url"
+                 :class="t.url ? 'cursor-pointer active:scale-[0.99]' : ''"
                  class="pointer-events-auto relative overflow-hidden w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 rounded-2xl shadow-xl shadow-slate-900/10 dark:shadow-black/50 transition-all duration-300 transform"
                  x-transition:enter="transition ease-out duration-300"
                  x-transition:enter-start="opacity-0 translate-y-2 sm:-translate-y-2 scale-95"
@@ -3140,7 +3142,7 @@
 
                                 <!-- Close Button -->
                                 <button type="button" 
-                                        @click="removeToast(t.id)" 
+                                        @click.stop="removeToast(t.id)" 
                                         class="w-6 h-6 -mr-1 -mt-1 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition cursor-pointer flex-shrink-0"
                                         title="Tutup Notifikasi">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
@@ -3154,18 +3156,6 @@
 
                             <!-- Message Body -->
                             <p class="text-[11.5px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed break-words line-clamp-3" x-text="t.message"></p>
-
-                            <!-- Link Action Button -->
-                            <template x-if="t.url">
-                                <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-                                    <a :href="t.url" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition">
-                                        <span>Lihat Detail</span>
-                                        <svg class="w-3 h-3 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                                        </svg>
-                                    </a>
-                                </div>
-                            </template>
                         </div>
                     </div>
                 </div>

@@ -276,10 +276,6 @@
         font-size: 10px;
         line-height: 1;
     }
-    .wa-quick-fade {
-        -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
-        mask-image: linear-gradient(to right, #000 92%, transparent 100%);
-    }
     .wa-bubble-in {
         background: #ffffff;
         color: #111b21;
@@ -335,32 +331,6 @@
     }
     .dark .wa-bubble-out.wa-tail::after {
         background: #005c4b;
-    }
-
-    /* Quick Replies */
-    .wa-quick-chip {
-        background: rgba(255, 255, 255, 0.94);
-        backdrop-filter: blur(6px);
-        color: #334155;
-        border: 1px solid rgba(148, 163, 184, 0.45);
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-        transition: all 0.14s ease;
-    }
-    .wa-quick-chip:hover {
-        background: #ecfdf5;
-        border-color: #10b981;
-        color: #065f46;
-    }
-    .dark .wa-quick-chip {
-        background: rgba(32, 44, 51, 0.92);
-        color: #cbd5e1;
-        border-color: #334155;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-    }
-    .dark .wa-quick-chip:hover {
-        background: rgba(16, 185, 129, 0.18);
-        border-color: #10b981;
-        color: #34d399;
     }
 
     /* Floating WhatsApp-Style Composer */
@@ -1016,20 +986,8 @@
                         </template>
                     </div>
 
-                    <!-- Composer + Quick Replies -->
+                    <!-- Composer -->
                     <div class="wa-composer-bar space-y-2">
-                        <!-- Quick Reply Chips (Dinamis dari Template /) -->
-                        <div class="wa-no-scrollbar wa-quick-fade flex items-center gap-1.5 overflow-x-auto pr-4">
-                            <template x-for="tpl in quickReplyTemplates" :key="tpl.id">
-                                <button type="button"
-                                        @click="applyQuickReply(tpl)"
-                                        class="wa-quick-chip px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0 inline-flex items-center gap-1">
-                                    <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400" x-text="'/' + tpl.shortcut"></span>
-                                    <span x-text="tpl.title"></span>
-                                </button>
-                            </template>
-                        </div>
-
                         <!-- Attachment Preview Chip -->
                         <template x-if="selectedFile">
                             <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-700/60 shadow-sm">
@@ -1523,12 +1481,6 @@ function waChatApp() {
         tplError: '',
         tplForm: { id: null, shortcut: '', title: '', message: '' },
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
-        quickReplies: [
-            'Halo, ada yang bisa dibantu?',
-            'Mohon infokan nomor internet Anda.',
-            'Terima kasih, pembayaran sudah diverifikasi.',
-            'Baik, sedang kami cek ke tim teknis.'
-        ],
 
         get totalUnread() {
             return this.conversations.reduce((sum, c) => sum + (c.unread_count || 0), 0);

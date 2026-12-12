@@ -226,9 +226,10 @@ class WhatsAppChatController extends Controller
     public function send(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'wa_number'  => ['required', 'string', 'max:30'],
-            'message'    => ['nullable', 'string', 'max:4096'],
-            'attachment' => ['nullable', 'file', 'max:16384'],
+            'wa_number'           => ['required', 'string', 'max:30'],
+            'message'             => ['nullable', 'string', 'max:4096'],
+            'attachment'          => ['nullable', 'file', 'max:16384'],
+            'template_media_path' => ['nullable', 'string', 'max:500'],
         ]);
 
         if (!Schema::hasTable('tb_wa_messages')) {
@@ -238,8 +239,9 @@ class WhatsAppChatController extends Controller
         $to = $this->metaWaService->formatPhone($validated['wa_number']);
         $text = trim((string) ($validated['message'] ?? ''));
         $file = $request->file('attachment');
+        $tplMediaPath = trim((string) ($validated['template_media_path'] ?? ''));
 
-        if (!$file && $text === '') {
+        if (!$file && $tplMediaPath === '' && $text === '') {
             return response()->json(['success' => false, 'message' => 'Pesan atau file tidak boleh kosong.'], 422);
         }
 
@@ -265,6 +267,22 @@ class WhatsAppChatController extends Controller
             if ($text === '' && $msgType === 'document') {
                 $text = $origName;
             }
+        } elseif ($tplMediaPath !== '') {
+            // Security: hanya izinkan file di dalam uploads/wa_templates/ tanpa traversal
+            $cleanRel = ltrim(str_replace('\\', '/', $tplMediaPath), '/');
+            if (!str_starts_with($cleanRel, 'uploads/wa_templates/') || str_contains($cleanRel, '..')) {
+                return response()->json(['success' => false, 'message' => 'Path gambar template tidak valid.'], 422);
+            }
+            $fullPath = public_path($cleanRel);
+            if (!is_file($fullPath)) {
+                return response()->json(['success' => false, 'message' => 'File gambar template tidak ditemukan di server.'], 404);
+            }
+            $mime = mime_content_type($fullPath) ?: 'image/jpeg';
+            $origName = basename($fullPath);
+            $msgType = 'image';
+            $mediaUrl = $cleanRel;
+
+            $res = $this->metaWaService->sendMediaMessage($to, 'image', $fullPath, $mime, $origName, $text !== '' ? $text : null);
         } else {
             $res = $this->metaWaService->sendTextMessage($to, $text);
         }
@@ -639,9 +657,20 @@ class WhatsAppChatController extends Controller
             return response()->json(['templates' => [], 'table_ready' => false]);
         }
 
+        $hasMedia = Schema::hasColumn('tb_wa_quick_replies', 'media_url');
+        $cols = $hasMedia ? ['id', 'shortcut', 'title', 'message', 'media_url'] : ['id', 'shortcut', 'title', 'message'];
+
         $templates = DB::table('tb_wa_quick_replies')
             ->orderBy('shortcut')
-            ->get(['id', 'shortcut', 'title', 'message']);
+            ->get($cols)
+            ->map(fn ($t) => [
+                'id'         => $t->id,
+                'shortcut'   => $t->shortcut,
+                'title'      => $t->title,
+                'message'    => $t->message,
+                'media_path' => ($hasMedia && !empty($t->media_url)) ? ltrim((string) $t->media_url, '/') : null,
+                'media_url'  => ($hasMedia && !empty($t->media_url)) ? asset(ltrim((string) $t->media_url, '/')) : null,
+            ]);
 
         return response()->json(['templates' => $templates, 'table_ready' => true]);
     }
@@ -653,10 +682,12 @@ class WhatsAppChatController extends Controller
         }
 
         $validated = $request->validate([
-            'id'       => ['nullable', 'integer'],
-            'shortcut' => ['required', 'string', 'max:50'],
-            'title'    => ['required', 'string', 'max:120'],
-            'message'  => ['required', 'string', 'max:4096'],
+            'id'           => ['nullable', 'integer'],
+            'shortcut'     => ['required', 'string', 'max:50'],
+            'title'        => ['required', 'string', 'max:120'],
+            'message'      => ['nullable', 'string', 'max:4096'],
+            'image'        => ['nullable', 'image', 'max:5120'],
+            'remove_image' => ['nullable'],
         ]);
 
         $shortcut = strtolower(preg_replace('/[^a-zA-Z0-9_-]/', '', ltrim(trim($validated['shortcut']), '/')));
@@ -673,23 +704,54 @@ class WhatsAppChatController extends Controller
             return response()->json(['success' => false, 'message' => "Shortcut /{$shortcut} sudah digunakan."], 422);
         }
 
+        $hasMediaCol = Schema::hasColumn('tb_wa_quick_replies', 'media_url');
+        $newMediaPath = null;
+        $removeImage = filter_var($request->input('remove_image', false), FILTER_VALIDATE_BOOLEAN);
+
+        if ($hasMediaCol && $request->hasFile('image')) {
+            $img = $request->file('image');
+            $ext = strtolower($img->getClientOriginalExtension() ?: 'jpg');
+            $dir = public_path('uploads/wa_templates');
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0775, true);
+            }
+            $filename = 'tpl_' . $shortcut . '_' . time() . '.' . $ext;
+            $img->move($dir, $filename);
+            $newMediaPath = 'uploads/wa_templates/' . $filename;
+        }
+
+        $msgText = trim((string) ($validated['message'] ?? ''));
+        if ($msgText === '' && !$newMediaPath && empty($validated['id'])) {
+            return response()->json(['success' => false, 'message' => 'Isi pesan atau gambar template wajib diisi.'], 422);
+        }
+
         if (!empty($validated['id'])) {
-            DB::table('tb_wa_quick_replies')
-                ->where('id', $validated['id'])
-                ->update([
-                    'shortcut'   => $shortcut,
-                    'title'      => trim($validated['title']),
-                    'message'    => trim($validated['message']),
-                    'updated_at' => now(),
-                ]);
-        } else {
-            DB::table('tb_wa_quick_replies')->insert([
+            $update = [
                 'shortcut'   => $shortcut,
                 'title'      => trim($validated['title']),
-                'message'    => trim($validated['message']),
+                'message'    => $msgText,
+                'updated_at' => now(),
+            ];
+            if ($hasMediaCol) {
+                if ($newMediaPath) {
+                    $update['media_url'] = $newMediaPath;
+                } elseif ($removeImage) {
+                    $update['media_url'] = null;
+                }
+            }
+            DB::table('tb_wa_quick_replies')->where('id', $validated['id'])->update($update);
+        } else {
+            $insert = [
+                'shortcut'   => $shortcut,
+                'title'      => trim($validated['title']),
+                'message'    => $msgText,
                 'created_at' => now(),
                 'updated_at' => now(),
-            ]);
+            ];
+            if ($hasMediaCol) {
+                $insert['media_url'] = $newMediaPath;
+            }
+            DB::table('tb_wa_quick_replies')->insert($insert);
         }
 
         return response()->json(['success' => true]);

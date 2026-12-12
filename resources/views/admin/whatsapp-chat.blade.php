@@ -754,6 +754,25 @@
                         <label class="block text-[10px] font-semibold text-slate-500">Isi Pesan <span class="font-normal text-slate-400">(bisa pakai {nama}, {nomor_internet})</span></label>
                         <textarea x-model="tplForm.message" rows="3" placeholder="Ketik isi pesan template..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"></textarea>
                     </div>
+                    <div class="space-y-1">
+                        <label class="block text-[10px] font-semibold text-slate-500">Gambar Template <span class="font-normal text-slate-400">(opsional, maks. 5 MB)</span></label>
+                        <input type="file" x-ref="tplImageInput" @change="onTplImageSelected($event)" accept="image/*" class="hidden">
+                        <template x-if="tplImagePreview">
+                            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-700/60">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <img :src="tplImagePreview" @click="openLightbox(tplImagePreview)" class="w-10 h-10 rounded-lg object-cover border border-slate-200 cursor-pointer shrink-0" alt="Preview">
+                                    <span class="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate" x-text="tplImageFile ? tplImageFile.name : 'Gambar terpasang'"></span>
+                                </div>
+                                <button type="button" @click="removeTplImage()" class="px-2 py-1 rounded-md bg-rose-50 text-rose-600 text-[10px] font-semibold hover:bg-rose-100 cursor-pointer shrink-0">Hapus</button>
+                            </div>
+                        </template>
+                        <template x-if="!tplImagePreview">
+                            <button type="button" @click="$refs.tplImageInput.click()" class="w-full px-3 py-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-emerald-500 text-[11px] font-semibold text-slate-600 dark:text-slate-300 inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                                <svg class="w-4 h-4 text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" /></svg>
+                                <span>Pilih Gambar (QRIS / Promo / Panduan)</span>
+                            </button>
+                        </template>
+                    </div>
                     <template x-if="tplError">
                         <div class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px]" x-text="tplError"></div>
                     </template>
@@ -787,7 +806,12 @@
                                     <button type="button" @click="deleteQuickReply(tpl)" class="px-2 py-1 rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-semibold hover:bg-rose-100 cursor-pointer">Hapus</button>
                                 </div>
                             </div>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 whitespace-pre-wrap" x-text="tpl.message"></p>
+                            <div class="flex items-start gap-2.5">
+                                <template x-if="tpl.media_url">
+                                    <img :src="tpl.media_url" @click="openLightbox(tpl.media_url)" class="w-11 h-11 rounded-lg object-cover border border-slate-200 dark:border-slate-700 cursor-pointer shrink-0" alt="Gambar template">
+                                </template>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 whitespace-pre-wrap flex-1" x-text="tpl.message || '(Hanya gambar)'"></p>
+                            </div>
                         </div>
                     </template>
                 </div>
@@ -988,14 +1012,14 @@
 
                     <!-- Composer -->
                     <div class="wa-composer-bar space-y-2">
-                        <!-- Attachment Preview Chip -->
-                        <template x-if="selectedFile">
+                        <!-- Attachment Preview Chip (File Upload OR Template Image) -->
+                        <template x-if="selectedFile || selectedTemplateMedia">
                             <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-emerald-700/60 shadow-sm">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <template x-if="selectedFilePreview">
-                                        <img :src="selectedFilePreview" class="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" alt="Preview">
+                                    <template x-if="selectedFilePreview || (selectedTemplateMedia && selectedTemplateMedia.url)">
+                                        <img :src="selectedFilePreview || selectedTemplateMedia.url" @click="openLightbox(selectedFilePreview || selectedTemplateMedia.url)" class="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-slate-700 cursor-pointer shrink-0" alt="Preview">
                                     </template>
-                                    <template x-if="!selectedFilePreview">
+                                    <template x-if="!selectedFilePreview && !selectedTemplateMedia">
                                         <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                                             <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
@@ -1003,8 +1027,8 @@
                                         </div>
                                     </template>
                                     <div class="min-w-0">
-                                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate" x-text="selectedFile.name"></p>
-                                        <p class="text-[10px] font-mono text-slate-400" x-text="(selectedFile.size / 1024).toFixed(1) + ' KB'"></p>
+                                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate" x-text="selectedFile ? selectedFile.name : ('Gambar Template ' + selectedTemplateMedia.name)"></p>
+                                        <p class="text-[10px] font-mono text-slate-400" x-text="selectedFile ? ((selectedFile.size / 1024).toFixed(1) + ' KB') : 'Otomatis ikut terkirim bersama pesan'"></p>
                                     </div>
                                 </div>
                                 <button type="button" @click="clearAttachment()" class="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-rose-500 cursor-pointer shrink-0" title="Hapus lampiran">
@@ -1042,11 +1066,18 @@
                                                     @click="applyQuickReply(tpl)"
                                                     :class="sIdx === slashSelectedIndex ? 'bg-emerald-50 dark:bg-emerald-500/15' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'"
                                                     class="w-full text-left px-3.5 py-2.5 transition cursor-pointer block">
-                                                <div class="flex items-center gap-2">
-                                                    <span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono font-bold" x-text="'/' + tpl.shortcut"></span>
-                                                    <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate" x-text="tpl.title"></span>
+                                                <div class="flex items-center gap-2.5">
+                                                    <template x-if="tpl.media_url">
+                                                        <img :src="tpl.media_url" class="w-9 h-9 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" alt="">
+                                                    </template>
+                                                    <div class="min-w-0 flex-1">
+                                                        <div class="flex items-center gap-2">
+                                                            <span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono font-bold shrink-0" x-text="'/' + tpl.shortcut"></span>
+                                                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate" x-text="tpl.title"></span>
+                                                        </div>
+                                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-1" x-text="tpl.message || '(Gambar)'"></p>
+                                                    </div>
                                                 </div>
-                                                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-1" x-text="tpl.message"></p>
                                             </button>
                                         </template>
                                     </div>
@@ -1112,7 +1143,7 @@
                                 </button>
                             </div>
                             <button type="submit"
-                                    :disabled="sending || (!replyText.trim() && !selectedFile)"
+                                    :disabled="sending || (!replyText.trim() && !selectedFile && !selectedTemplateMedia)"
                                     title="Kirim Pesan"
                                     class="wa-send-btn w-11 h-11 rounded-full flex items-center justify-center cursor-pointer shrink-0">
                                 <svg class="w-4 h-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
@@ -1430,6 +1461,7 @@ function waChatApp() {
         replyText: '',
         selectedFile: null,
         selectedFilePreview: null,
+        selectedTemplateMedia: null,
         emojiOpen: false,
         emojiTab: 'sering',
         emojiCategories: [
@@ -1480,6 +1512,9 @@ function waChatApp() {
         tplSaving: false,
         tplError: '',
         tplForm: { id: null, shortcut: '', title: '', message: '' },
+        tplImageFile: null,
+        tplImagePreview: null,
+        tplRemoveImage: false,
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
 
         get totalUnread() {
@@ -1566,6 +1601,14 @@ function waChatApp() {
             this.replyText = String(tpl.message || '')
                 .replace(/\{nama\}/gi, nama)
                 .replace(/\{nomor_internet\}/gi, noInt);
+            if (tpl.media_url && tpl.media_path) {
+                this.clearAttachment();
+                this.selectedTemplateMedia = {
+                    path: tpl.media_path,
+                    url: tpl.media_url,
+                    name: '/' + tpl.shortcut,
+                };
+            }
             this.slashMenuOpen = false;
             this.$nextTick(() => {
                 this.autoResizeInput();
@@ -1584,14 +1627,43 @@ function waChatApp() {
 
         openNewTemplateForm() {
             this.tplForm = { id: null, shortcut: '', title: '', message: '' };
+            this.tplImageFile = null;
+            this.tplImagePreview = null;
+            this.tplRemoveImage = false;
+            if (this.$refs.tplImageInput) this.$refs.tplImageInput.value = '';
             this.tplError = '';
             this.tplFormOpen = true;
         },
 
         editQuickReply(tpl) {
             this.tplForm = { id: tpl.id, shortcut: tpl.shortcut, title: tpl.title, message: tpl.message };
+            this.tplImageFile = null;
+            this.tplImagePreview = tpl.media_url || null;
+            this.tplRemoveImage = false;
+            if (this.$refs.tplImageInput) this.$refs.tplImageInput.value = '';
             this.tplError = '';
             this.tplFormOpen = true;
+        },
+
+        onTplImageSelected(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+                this.tplError = 'Ukuran gambar template maksimal 5 MB.';
+                event.target.value = '';
+                return;
+            }
+            this.tplError = '';
+            this.tplImageFile = file;
+            this.tplRemoveImage = false;
+            this.tplImagePreview = URL.createObjectURL(file);
+        },
+
+        removeTplImage() {
+            this.tplImageFile = null;
+            this.tplImagePreview = null;
+            this.tplRemoveImage = true;
+            if (this.$refs.tplImageInput) this.$refs.tplImageInput.value = '';
         },
 
         async saveQuickReply() {
@@ -1599,14 +1671,25 @@ function waChatApp() {
             this.tplSaving = true;
             this.tplError = '';
             try {
+                const fd = new FormData();
+                if (this.tplForm.id) fd.append('id', this.tplForm.id);
+                fd.append('shortcut', this.tplForm.shortcut || '');
+                fd.append('title', this.tplForm.title || '');
+                fd.append('message', this.tplForm.message || '');
+                if (this.tplImageFile) {
+                    fd.append('image', this.tplImageFile);
+                }
+                if (this.tplRemoveImage) {
+                    fd.append('remove_image', '1');
+                }
+
                 const res = await fetch(`{{ route('admin.wa-chat.quick-replies.store') }}`, {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': '{{ csrf_token() }}',
                     },
-                    body: JSON.stringify(this.tplForm),
+                    body: fd,
                 });
                 const data = await res.json();
                 if (!res.ok || !data.success) {
@@ -2066,6 +2149,7 @@ function waChatApp() {
 
         clearAttachment() {
             this.selectedFile = null;
+            this.selectedTemplateMedia = null;
             if (this.selectedFilePreview) {
                 URL.revokeObjectURL(this.selectedFilePreview);
                 this.selectedFilePreview = null;
@@ -2076,7 +2160,7 @@ function waChatApp() {
         },
 
         async sendMessage() {
-            if (!this.activeConv || (!this.replyText.trim() && !this.selectedFile) || this.sending) return;
+            if (!this.activeConv || (!this.replyText.trim() && !this.selectedFile && !this.selectedTemplateMedia) || this.sending) return;
             this.sending = true;
             this.sendError = '';
 
@@ -2106,6 +2190,7 @@ function waChatApp() {
                         body: JSON.stringify({
                             wa_number: this.activeConv.wa_number,
                             message: this.replyText.trim(),
+                            template_media_path: this.selectedTemplateMedia ? this.selectedTemplateMedia.path : null,
                         }),
                     });
                 }

@@ -892,7 +892,7 @@ class WhatsAppChatController extends Controller
         ];
 
         try {
-            return Cache::remember('ims_wa_auto_reply_settings_v1', 300, function () use ($default) {
+            $arr = Cache::remember('ims_wa_auto_reply_settings_v2', 300, function () use ($default) {
                 self::ensureAutoReplyTable();
 
                 $row = DB::table('tb_wa_auto_reply_settings')->where('id', 1)->first();
@@ -901,8 +901,10 @@ class WhatsAppChatController extends Controller
                     $row = DB::table('tb_wa_auto_reply_settings')->where('id', 1)->first();
                 }
 
-                return $row ?: (object) $default;
+                return $row ? (array) $row : $default;
             });
+
+            return is_array($arr) ? (object) $arr : (object) $default;
         } catch (\Throwable $e) {
             Log::warning('getAutoReplySettings fallback: ' . $e->getMessage());
             return (object) $default;
@@ -1009,6 +1011,7 @@ class WhatsAppChatController extends Controller
         }
 
         Cache::forget('ims_wa_auto_reply_settings_v1');
+        Cache::forget('ims_wa_auto_reply_settings_v2');
 
         return $this->getAutoReply();
     }

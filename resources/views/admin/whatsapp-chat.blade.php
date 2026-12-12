@@ -815,8 +815,9 @@
     <!-- Main WhatsApp Business Inbox (Rail + Chat List + Active Thread) -->
     <div :class="isFullscreen ? 'wa-shell wa-fullscreen flex' : 'wa-shell flex'">
 
-        <!-- Far-Left Vertical Icon Rail (Desktop) / Always-Visible Bottom Nav (Mobile) -->
-        <div class="wa-rail flex flex-col items-center justify-between h-full">
+        <!-- Far-Left Vertical Icon Rail (Desktop) / Bottom Nav (Mobile, hidden inside active chat) -->
+        <div :class="activeConv ? 'hidden lg:flex' : 'flex'"
+             class="wa-rail flex-col items-center justify-between h-full">
             <div class="wa-rail-items">
                 <!-- 1. Pesan / Chats -->
                 <button type="button"

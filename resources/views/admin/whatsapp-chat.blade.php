@@ -1529,9 +1529,8 @@
                         <div class="flex items-center shrink-0">
                             <span :class="activeConv.window_open ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'"
                                   class="px-2 sm:px-3 py-1 rounded-full border text-[10px] sm:text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
-                                <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="activeConv.window_open ? 'bg-emerald-500' : 'bg-amber-500'"></span>
-                                <span class="hidden sm:inline" x-text="activeConv.window_open ? ('Sesi 24j • s/d ' + activeConv.window_expires) : 'Di luar sesi 24j'"></span>
-                                <span class="sm:hidden" x-text="activeConv.window_open ? '24j' : 'Expired'"></span>
+                                <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="activeConv.window_open ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
+                                <span x-text="activeConv.window_open ? 'Live' : 'Expired'"></span>
                             </span>
                         </div>
                     </div>

@@ -513,10 +513,15 @@
     }
 
     .wa-composer-input {
-        background: transparent;
-        border: 0;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
         color: #111b21;
-        outline: none;
+        outline: none !important;
+    }
+    .dark .wa-composer-input {
+        background: transparent !important;
+        color: #e9edef !important;
     }
     .dark .wa-composer-input {
         color: #f8fafc;
@@ -1755,7 +1760,7 @@
                                           @keydown="onReplyKeydown($event)"
                                           rows="1"
                                           style="height: 36px; max-height: 150px; overflow-y: hidden; line-height: 20px; padding: 8px 6px;"
-                                          :placeholder="selectedFile ? 'Tambahkan keterangan (opsional)...' : 'Ketik pesan balasan atau / untuk template...'"
+                                          :placeholder="selectedFile ? (isMobile ? 'Keterangan...' : 'Tambahkan keterangan (opsional)...') : (isMobile ? 'Ketik pesan...' : 'Ketik pesan balasan atau / untuk template...')"
                                           class="wa-composer-input wa-scroll flex-1 resize-none text-[13.5px] placeholder-slate-400"></textarea>
 
                                 <!-- Attachment Button (Right inside pill, like WhatsApp) -->
@@ -2287,6 +2292,7 @@ function waChatApp() {
         lastNotifiedInboundId: 0,
         hasLoadedInitialConversations: false,
         isFullscreen: false,
+        isMobile: window.innerWidth < 640,
         loadingMessages: false,
         lightboxOpen: false,
         lightboxUrl: '',
@@ -2725,6 +2731,7 @@ function waChatApp() {
 
         init() {
             const syncNavHeight = () => {
+                this.isMobile = window.innerWidth < 640;
                 const nav = document.querySelector('.ims-top-navbar');
                 if (nav) {
                     document.documentElement.style.setProperty('--wa-nav-h', nav.offsetHeight + 'px');

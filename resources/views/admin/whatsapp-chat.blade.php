@@ -1128,9 +1128,9 @@
                                           @input="onReplyInput()"
                                           @keydown="onReplyKeydown($event)"
                                           rows="1"
-                                          style="max-height: 140px; overflow-y: hidden; line-height: 1.45;"
+                                          style="height: 36px; max-height: 150px; overflow-y: hidden; line-height: 20px; padding: 8px 6px;"
                                           :placeholder="selectedFile ? 'Tambahkan keterangan (opsional)...' : 'Ketik pesan balasan atau / untuk template...'"
-                                          class="wa-composer-input wa-scroll flex-1 resize-none px-1.5 py-2 text-[13.5px] placeholder-slate-400"></textarea>
+                                          class="wa-composer-input wa-scroll flex-1 resize-none text-[13.5px] placeholder-slate-400"></textarea>
 
                                 <!-- Attachment Button (Right inside pill, like WhatsApp) -->
                                 <button type="button"
@@ -1550,9 +1550,14 @@ function waChatApp() {
             if (el.value !== this.replyText) {
                 el.value = this.replyText;
             }
-            el.style.height = 'auto';
+            if (!this.replyText) {
+                el.style.height = '36px';
+                el.style.overflowY = 'hidden';
+                return;
+            }
+            el.style.height = '36px';
             const nextH = Math.min(el.scrollHeight, 150);
-            el.style.height = Math.max(nextH, 38) + 'px';
+            el.style.height = Math.max(nextH, 36) + 'px';
             el.style.overflowY = el.scrollHeight > 150 ? 'auto' : 'hidden';
         },
 

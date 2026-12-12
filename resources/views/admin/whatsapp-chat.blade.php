@@ -1061,14 +1061,14 @@
                             <div class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-700 dark:text-rose-300" x-text="sendError"></div>
                         </template>
 
-                        <form @submit.prevent="sendMessage()" class="flex items-center gap-2.5">
+                        <form @submit.prevent="sendMessage()" class="flex items-end gap-2.5">
                             <input type="file"
                                    x-ref="fileInput"
                                    @change="onFileSelected($event)"
                                    accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip"
                                    class="hidden">
 
-                            <div class="wa-composer-pill relative flex-1 flex items-center gap-1" style="padding: 4px 8px;" @click.away="emojiOpen = false">
+                            <div class="wa-composer-pill relative flex-1 flex items-end gap-1" style="padding: 4px 8px;" @click.away="emojiOpen = false">
                                 <!-- Slash (/) Command Quick Reply Picker -->
                                 <div x-show="slashMenuOpen && filteredSlashTemplates.length > 0"
                                      x-transition.opacity
@@ -1133,14 +1133,15 @@
                                     </svg>
                                 </button>
 
-                                <!-- Message Input (Center) -->
+                                <!-- Message Input (Center, Auto-Grow Upward) -->
                                 <textarea x-ref="replyInput"
                                           x-model="replyText"
                                           @input="onReplyInput()"
                                           @keydown="onReplyKeydown($event)"
                                           rows="1"
+                                          style="max-height: 140px; overflow-y: hidden; line-height: 1.45;"
                                           :placeholder="selectedFile ? 'Tambahkan keterangan (opsional)...' : 'Ketik pesan balasan atau / untuk template...'"
-                                          class="wa-composer-input wa-no-scrollbar flex-1 resize-none px-1.5 py-2 text-[13.5px] placeholder-slate-400 max-h-32"></textarea>
+                                          class="wa-composer-input wa-scroll flex-1 resize-none px-1.5 py-2 text-[13.5px] placeholder-slate-400"></textarea>
 
                                 <!-- Attachment Button (Right inside pill, like WhatsApp) -->
                                 <button type="button"
@@ -1556,7 +1557,17 @@ function waChatApp() {
             );
         },
 
+        autoResizeInput() {
+            const el = this.$refs.replyInput;
+            if (!el) return;
+            el.style.height = 'auto';
+            const nextH = Math.min(el.scrollHeight, 140);
+            el.style.height = nextH + 'px';
+            el.style.overflowY = el.scrollHeight > 140 ? 'auto' : 'hidden';
+        },
+
         onReplyInput() {
+            this.autoResizeInput();
             if (this.replyText.startsWith('/')) {
                 this.slashMenuOpen = true;
                 this.slashSelectedIndex = 0;
@@ -1604,7 +1615,10 @@ function waChatApp() {
                 .replace(/\{nama\}/gi, nama)
                 .replace(/\{nomor_internet\}/gi, noInt);
             this.slashMenuOpen = false;
-            this.$nextTick(() => this.$refs.replyInput && this.$refs.replyInput.focus());
+            this.$nextTick(() => {
+                this.autoResizeInput();
+                if (this.$refs.replyInput) this.$refs.replyInput.focus();
+            });
         },
 
         async fetchQuickReplies() {
@@ -1699,11 +1713,13 @@ function waChatApp() {
                 const end = el.selectionEnd;
                 this.replyText = this.replyText.slice(0, start) + em + this.replyText.slice(end);
                 this.$nextTick(() => {
+                    this.autoResizeInput();
                     el.focus();
                     el.setSelectionRange(start + em.length, start + em.length);
                 });
             } else {
                 this.replyText += em;
+                this.$nextTick(() => this.autoResizeInput());
             }
         },
 
@@ -2148,6 +2164,7 @@ function waChatApp() {
                 } else {
                     this.replyText = '';
                     this.clearAttachment();
+                    this.$nextTick(() => this.autoResizeInput());
                     await this.fetchMessages(this.activeConv.wa_number, true);
                     await this.fetchConversations();
                 }

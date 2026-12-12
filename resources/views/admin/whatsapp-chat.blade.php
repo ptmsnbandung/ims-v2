@@ -405,6 +405,24 @@
         color: #f8fafc;
     }
 
+    .wa-slash-popover {
+        position: absolute;
+        bottom: calc(100% + 10px);
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 16px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+        z-index: 45;
+        overflow: hidden;
+    }
+    .dark .wa-slash-popover {
+        background: #202c33;
+        border-color: #334155;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
     .wa-emoji-popover {
         position: absolute;
         bottom: calc(100% + 10px);
@@ -555,12 +573,26 @@
                         <span class="wa-rail-badge font-mono" x-text="totalUnread > 99 ? '99+' : totalUnread"></span>
                     </template>
                 </button>
+
+                <!-- 2. Template Pesan (/) -->
+                <button type="button"
+                        @click="activeRailTab = 'templates'; fetchQuickReplies()"
+                        title="Template Pesan (/)"
+                        :class="activeRailTab === 'templates' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
+                        class="cursor-pointer">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z" />
+                    </svg>
+                </button>
             </div>
         </div>
 
-        <!-- Middle Pane: Conversations -->
+        <!-- Middle Pane: Conversations OR Template Manager -->
         <div :class="activeConv ? 'hidden lg:flex' : 'flex'"
              class="wa-sidebar flex-col h-full min-h-0">
+
+            <!-- TAB 1: CONVERSATIONS -->
+            <div x-show="activeRailTab === 'chats'" class="flex flex-col h-full min-h-0">
 
             <!-- Brand Header (Oceanic Teal matching IMS2) -->
             <div class="wa-sidebar-header px-4 py-3.5 flex items-center justify-between">
@@ -713,6 +745,88 @@
             <div class="shrink-0 px-4 py-2.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-[#182229] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                 <span>&copy; {{ date('Y') }} Media Solusi Network</span>
                 <span class="font-mono text-[10px] text-slate-400 dark:text-slate-500">IMS-v2 &middot; WA Cloud</span>
+            </div>
+            </div>
+
+            <!-- TAB 2: TEMPLATE BALASAN CEPAT (/) -->
+            <div x-show="activeRailTab === 'templates'" style="display: none;" class="flex flex-col h-full min-h-0">
+                <div class="wa-sidebar-header px-4 py-3.5 flex items-center justify-between shrink-0">
+                    <div>
+                        <h2 class="text-sm font-bold text-white leading-tight">Template Pesan (/)</h2>
+                        <p class="text-[11px] text-emerald-200 mt-0.5">Ketik <span class="font-mono font-bold">/shortcut</span> di kolom chat</p>
+                    </div>
+                    <button type="button"
+                            @click="openNewTemplateForm()"
+                            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-white cursor-pointer shrink-0"
+                            style="background: rgba(16,185,129,0.28); border: 1px solid rgba(52,211,153,0.45);">
+                        + Tambah
+                    </button>
+                </div>
+
+                <!-- Form Tambah / Edit Template -->
+                <div x-show="tplFormOpen" style="display: none;" class="p-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 space-y-2.5 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100" x-text="tplForm.id ? 'Edit Template' : 'Tambah Template Baru'"></span>
+                        <button type="button" @click="tplFormOpen = false" class="text-slate-400 hover:text-slate-600 text-lg leading-none cursor-pointer">&times;</button>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-[10px] font-semibold text-slate-500">Shortcut (tanpa spasi)</label>
+                        <div class="flex items-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden">
+                            <span class="px-2.5 py-1.5 text-xs font-mono font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 border-r border-slate-200 dark:border-slate-700">/</span>
+                            <input type="text" x-model="tplForm.shortcut" placeholder="contoh: halo, rek, gangguan" class="flex-1 px-2.5 py-1.5 text-xs font-mono bg-transparent text-slate-800 dark:text-slate-100 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-[10px] font-semibold text-slate-500">Judul Template</label>
+                        <input type="text" x-model="tplForm.title" placeholder="Contoh: Info Rekening BCA" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-[10px] font-semibold text-slate-500">Isi Pesan <span class="font-normal text-slate-400">(bisa pakai {nama}, {nomor_internet})</span></label>
+                        <textarea x-model="tplForm.message" rows="3" placeholder="Ketik isi pesan template..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500"></textarea>
+                    </div>
+                    <template x-if="tplError">
+                        <div class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px]" x-text="tplError"></div>
+                    </template>
+                    <div class="flex items-center justify-end gap-2">
+                        <button type="button" @click="tplFormOpen = false" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-200/70 cursor-pointer">Batal</button>
+                        <button type="button" @click="saveQuickReply()" :disabled="tplSaving" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white cursor-pointer disabled:opacity-50" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                            <span x-text="tplSaving ? 'Menyimpan...' : 'Simpan'"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Daftar Template -->
+                <div class="wa-scroll flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70">
+                    <template x-if="quickReplyTemplates.length === 0">
+                        <div class="p-8 text-center text-xs text-slate-400">
+                            Belum ada template. Klik <strong>+ Tambah</strong> di atas.
+                        </div>
+                    </template>
+                    <template x-for="tpl in quickReplyTemplates" :key="tpl.id">
+                        <div class="p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-[11px] font-mono font-bold shrink-0" x-text="'/' + tpl.shortcut"></span>
+                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" x-text="tpl.title"></span>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <template x-if="activeConv">
+                                        <button type="button" @click="applyQuickReply(tpl); activeRailTab = 'chats';" class="px-2 py-1 rounded-md bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[10px] font-semibold hover:bg-cyan-100 cursor-pointer">Pakai</button>
+                                    </template>
+                                    <button type="button" @click="editQuickReply(tpl)" class="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-semibold hover:bg-slate-200 cursor-pointer">Edit</button>
+                                    <button type="button" @click="deleteQuickReply(tpl)" class="px-2 py-1 rounded-md bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-semibold hover:bg-rose-100 cursor-pointer">Hapus</button>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 whitespace-pre-wrap" x-text="tpl.message"></p>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Sidebar Footer -->
+                <div class="shrink-0 px-4 py-2.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-[#182229] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>&copy; {{ date('Y') }} Media Solusi Network</span>
+                    <span class="font-mono text-[10px] text-slate-400 dark:text-slate-500">IMS-v2 &middot; WA Cloud</span>
+                </div>
             </div>
         </div>
 
@@ -904,13 +1018,15 @@
 
                     <!-- Composer + Quick Replies -->
                     <div class="wa-composer-bar space-y-2">
-                        <!-- Quick Reply Chips -->
+                        <!-- Quick Reply Chips (Dinamis dari Template /) -->
                         <div class="wa-no-scrollbar wa-quick-fade flex items-center gap-1.5 overflow-x-auto pr-4">
-                            <template x-for="tpl in quickReplies" :key="tpl">
+                            <template x-for="tpl in quickReplyTemplates" :key="tpl.id">
                                 <button type="button"
-                                        @click="replyText = tpl; $nextTick(() => $refs.replyInput.focus())"
-                                        class="wa-quick-chip px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0"
-                                        x-text="tpl"></button>
+                                        @click="applyQuickReply(tpl)"
+                                        class="wa-quick-chip px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer shrink-0 inline-flex items-center gap-1">
+                                    <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400" x-text="'/' + tpl.shortcut"></span>
+                                    <span x-text="tpl.title"></span>
+                                </button>
                             </template>
                         </div>
 
@@ -953,6 +1069,31 @@
                                    class="hidden">
 
                             <div class="wa-composer-pill relative flex-1 flex items-center gap-1" style="padding: 4px 8px;" @click.away="emojiOpen = false">
+                                <!-- Slash (/) Command Quick Reply Picker -->
+                                <div x-show="slashMenuOpen && filteredSlashTemplates.length > 0"
+                                     x-transition.opacity
+                                     style="display: none;"
+                                     class="wa-slash-popover">
+                                    <div class="px-3.5 py-2 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-900/40 flex items-center justify-between text-[11px]">
+                                        <span class="font-bold text-slate-700 dark:text-slate-200">Balasan Cepat (<span class="font-mono text-emerald-600">/</span>)</span>
+                                        <span class="text-[10px] text-slate-400">↑↓ pilih • Enter pakai</span>
+                                    </div>
+                                    <div class="wa-scroll max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/70">
+                                        <template x-for="(tpl, sIdx) in filteredSlashTemplates" :key="tpl.id">
+                                            <button type="button"
+                                                    @click="applyQuickReply(tpl)"
+                                                    :class="sIdx === slashSelectedIndex ? 'bg-emerald-50 dark:bg-emerald-500/15' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'"
+                                                    class="w-full text-left px-3.5 py-2.5 transition cursor-pointer block">
+                                                <div class="flex items-center gap-2">
+                                                    <span class="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[11px] font-mono font-bold" x-text="'/' + tpl.shortcut"></span>
+                                                    <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate" x-text="tpl.title"></span>
+                                                </div>
+                                                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-1" x-text="tpl.message"></p>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+
                                 <!-- Emoji Picker Popover -->
                                 <div x-show="emojiOpen"
                                      x-transition:enter="transition ease-out duration-150"
@@ -995,9 +1136,10 @@
                                 <!-- Message Input (Center) -->
                                 <textarea x-ref="replyInput"
                                           x-model="replyText"
-                                          @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); sendMessage(); }"
+                                          @input="onReplyInput()"
+                                          @keydown="onReplyKeydown($event)"
                                           rows="1"
-                                          :placeholder="selectedFile ? 'Tambahkan keterangan (opsional)...' : 'Ketik pesan balasan...'"
+                                          :placeholder="selectedFile ? 'Tambahkan keterangan (opsional)...' : 'Ketik pesan balasan atau / untuk template...'"
                                           class="wa-composer-input wa-no-scrollbar flex-1 resize-none px-1.5 py-2 text-[13.5px] placeholder-slate-400 max-h-32"></textarea>
 
                                 <!-- Attachment Button (Right inside pill, like WhatsApp) -->
@@ -1372,6 +1514,13 @@ function waChatApp() {
         proofFeedback: '',
         proofFeedbackError: false,
         toastMessage: '',
+        quickReplyTemplates: [],
+        slashMenuOpen: false,
+        slashSelectedIndex: 0,
+        tplFormOpen: false,
+        tplSaving: false,
+        tplError: '',
+        tplForm: { id: null, shortcut: '', title: '', message: '' },
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
         quickReplies: [
             'Halo, ada yang bisa dibantu?',
@@ -1394,6 +1543,137 @@ function waChatApp() {
         get activeEmojis() {
             const found = this.emojiCategories.find(c => c.key === this.emojiTab);
             return found ? found.items : [];
+        },
+
+        get filteredSlashTemplates() {
+            if (!this.replyText.startsWith('/')) return [];
+            const q = this.replyText.slice(1).trim().toLowerCase();
+            if (!q) return this.quickReplyTemplates;
+            return this.quickReplyTemplates.filter(t =>
+                t.shortcut.toLowerCase().includes(q)
+                || t.title.toLowerCase().includes(q)
+                || t.message.toLowerCase().includes(q)
+            );
+        },
+
+        onReplyInput() {
+            if (this.replyText.startsWith('/')) {
+                this.slashMenuOpen = true;
+                this.slashSelectedIndex = 0;
+            } else {
+                this.slashMenuOpen = false;
+            }
+        },
+
+        onReplyKeydown(e) {
+            if (this.slashMenuOpen && this.filteredSlashTemplates.length > 0) {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    this.slashSelectedIndex = (this.slashSelectedIndex + 1) % this.filteredSlashTemplates.length;
+                    return;
+                }
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    this.slashSelectedIndex = (this.slashSelectedIndex - 1 + this.filteredSlashTemplates.length) % this.filteredSlashTemplates.length;
+                    return;
+                }
+                if (e.key === 'Enter' || e.key === 'Tab') {
+                    e.preventDefault();
+                    this.applyQuickReply(this.filteredSlashTemplates[this.slashSelectedIndex]);
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    this.slashMenuOpen = false;
+                    return;
+                }
+            }
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                this.sendMessage();
+            }
+        },
+
+        applyQuickReply(tpl) {
+            if (!tpl) return;
+            const nama = (this.activeConv && this.activeConv.display_name && !this.activeConv.display_name.startsWith('+'))
+                ? this.activeConv.display_name
+                : 'Pelanggan';
+            const noInt = (this.activeConv && this.activeConv.nomor_internet) ? this.activeConv.nomor_internet : '-';
+            this.replyText = String(tpl.message || '')
+                .replace(/\{nama\}/gi, nama)
+                .replace(/\{nomor_internet\}/gi, noInt);
+            this.slashMenuOpen = false;
+            this.$nextTick(() => this.$refs.replyInput && this.$refs.replyInput.focus());
+        },
+
+        async fetchQuickReplies() {
+            try {
+                const res = await fetch(`{{ route('admin.wa-chat.quick-replies.index') }}`, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                this.quickReplyTemplates = data.templates || [];
+            } catch (e) {}
+        },
+
+        openNewTemplateForm() {
+            this.tplForm = { id: null, shortcut: '', title: '', message: '' };
+            this.tplError = '';
+            this.tplFormOpen = true;
+        },
+
+        editQuickReply(tpl) {
+            this.tplForm = { id: tpl.id, shortcut: tpl.shortcut, title: tpl.title, message: tpl.message };
+            this.tplError = '';
+            this.tplFormOpen = true;
+        },
+
+        async saveQuickReply() {
+            if (this.tplSaving) return;
+            this.tplSaving = true;
+            this.tplError = '';
+            try {
+                const res = await fetch(`{{ route('admin.wa-chat.quick-replies.store') }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify(this.tplForm),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    this.tplError = data.message || 'Gagal menyimpan template.';
+                } else {
+                    this.tplFormOpen = false;
+                    await this.fetchQuickReplies();
+                    this.toastMessage = 'Template pesan berhasil disimpan!';
+                    setTimeout(() => { this.toastMessage = ''; }, 3000);
+                }
+            } catch (e) {
+                this.tplError = 'Terjadi kesalahan jaringan.';
+            } finally {
+                this.tplSaving = false;
+            }
+        },
+
+        async deleteQuickReply(tpl) {
+            if (!confirm(`Hapus template /${tpl.shortcut}?`)) return;
+            try {
+                const res = await fetch(`{{ url('/admin/whatsapp-chat/quick-replies') }}/${tpl.id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                });
+                if (res.ok) {
+                    await this.fetchQuickReplies();
+                    this.toastMessage = `Template /${tpl.shortcut} dihapus.`;
+                    setTimeout(() => { this.toastMessage = ''; }, 2500);
+                }
+            } catch (e) {}
         },
 
         formatWaText(text) {
@@ -1444,6 +1724,7 @@ function waChatApp() {
                 this.lastKnownUnread = this.totalUnread;
                 this.updateTabTitle();
             });
+            this.fetchQuickReplies();
             this.connectLiveStream();
 
             // Fallback ringan tiap 12 detik jika SSE terputus sementara

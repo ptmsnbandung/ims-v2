@@ -75,6 +75,9 @@ Route::middleware('auth')->group(function () {
             Route::post('/send', [WhatsAppChatController::class, 'send'])->name('send');
             Route::get('/customer-invoices', [WhatsAppChatController::class, 'customerInvoices'])->name('customer-invoices');
             Route::post('/attach-proof', [WhatsAppChatController::class, 'attachPaymentProof'])->name('attach-proof');
+            Route::get('/quick-replies', [WhatsAppChatController::class, 'quickReplies'])->name('quick-replies.index');
+            Route::post('/quick-replies', [WhatsAppChatController::class, 'saveQuickReply'])->name('quick-replies.store');
+            Route::delete('/quick-replies/{id}', [WhatsAppChatController::class, 'deleteQuickReply'])->name('quick-replies.delete');
         });
 
         // 4. Monitoring AI (Gemini Multi-Key Pooling & Token Usage)

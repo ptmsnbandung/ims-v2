@@ -633,6 +633,79 @@ class WhatsAppChatController extends Controller
         ]);
     }
 
+    public function quickReplies(): JsonResponse
+    {
+        if (!Schema::hasTable('tb_wa_quick_replies')) {
+            return response()->json(['templates' => [], 'table_ready' => false]);
+        }
+
+        $templates = DB::table('tb_wa_quick_replies')
+            ->orderBy('shortcut')
+            ->get(['id', 'shortcut', 'title', 'message']);
+
+        return response()->json(['templates' => $templates, 'table_ready' => true]);
+    }
+
+    public function saveQuickReply(Request $request): JsonResponse
+    {
+        if (!Schema::hasTable('tb_wa_quick_replies')) {
+            return response()->json(['success' => false, 'message' => 'Tabel tb_wa_quick_replies belum tersedia. Jalankan php artisan migrate.'], 500);
+        }
+
+        $validated = $request->validate([
+            'id'       => ['nullable', 'integer'],
+            'shortcut' => ['required', 'string', 'max:50'],
+            'title'    => ['required', 'string', 'max:120'],
+            'message'  => ['required', 'string', 'max:4096'],
+        ]);
+
+        $shortcut = strtolower(preg_replace('/[^a-zA-Z0-9_-]/', '', ltrim(trim($validated['shortcut']), '/')));
+        if ($shortcut === '') {
+            return response()->json(['success' => false, 'message' => 'Shortcut hanya boleh berisi huruf, angka, garis bawah, atau strip.'], 422);
+        }
+
+        $exists = DB::table('tb_wa_quick_replies')
+            ->where('shortcut', $shortcut)
+            ->when(!empty($validated['id']), fn ($q) => $q->where('id', '!=', $validated['id']))
+            ->exists();
+
+        if ($exists) {
+            return response()->json(['success' => false, 'message' => "Shortcut /{$shortcut} sudah digunakan."], 422);
+        }
+
+        if (!empty($validated['id'])) {
+            DB::table('tb_wa_quick_replies')
+                ->where('id', $validated['id'])
+                ->update([
+                    'shortcut'   => $shortcut,
+                    'title'      => trim($validated['title']),
+                    'message'    => trim($validated['message']),
+                    'updated_at' => now(),
+                ]);
+        } else {
+            DB::table('tb_wa_quick_replies')->insert([
+                'shortcut'   => $shortcut,
+                'title'      => trim($validated['title']),
+                'message'    => trim($validated['message']),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    public function deleteQuickReply(int $id): JsonResponse
+    {
+        if (!Schema::hasTable('tb_wa_quick_replies')) {
+            return response()->json(['success' => false, 'message' => 'Tabel belum tersedia.'], 500);
+        }
+
+        DB::table('tb_wa_quick_replies')->where('id', $id)->delete();
+
+        return response()->json(['success' => true]);
+    }
+
     protected function matchCustomersByPhone(array $waNumbers): array
     {
         if (empty($waNumbers)) {

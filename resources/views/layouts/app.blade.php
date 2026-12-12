@@ -4315,11 +4315,10 @@
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
             window.addEventListener('beforeinstallprompt', function(e) {
+                if (!installBtn || isStandalone) return;
                 e.preventDefault();
                 deferredPrompt = e;
-                if (installBtn && !isStandalone) {
-                    installBtn.style.display = 'inline-flex';
-                }
+                installBtn.style.display = 'inline-flex';
             });
 
             if (installBtn) {

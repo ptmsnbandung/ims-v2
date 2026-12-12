@@ -922,31 +922,41 @@ class WhatsAppChatController extends Controller
 
     public function getAutoReply(): JsonResponse
     {
-        $cfg = self::getAutoReplySettings();
-        $now = now('Asia/Jakarta');
-        $days = array_values(array_filter(array_map('intval', explode(',', (string) $cfg->work_days))));
-        $currHm = $now->format('H:i');
-        $inTimeRange = $cfg->work_start <= $cfg->work_end
-            ? ($currHm >= $cfg->work_start && $currHm < $cfg->work_end)
-            : ($currHm >= $cfg->work_start || $currHm < $cfg->work_end);
-        $isWithinHours = in_array((int) $now->dayOfWeekIso, $days, true) && $inTimeRange;
+        try {
+            $cfg = self::getAutoReplySettings();
+            $now = now('Asia/Jakarta');
+            $days = array_values(array_filter(array_map('intval', explode(',', (string) ($cfg->work_days ?? '1,2,3,4,5,6')))));
+            $workStart = (string) ($cfg->work_start ?? '08:00');
+            $workEnd = (string) ($cfg->work_end ?? '17:00');
+            $currHm = $now->format('H:i');
+            $inTimeRange = $workStart <= $workEnd
+                ? ($currHm >= $workStart && $currHm < $workEnd)
+                : ($currHm >= $workStart || $currHm < $workEnd);
+            $isWithinHours = in_array((int) $now->dayOfWeekIso, $days, true) && $inTimeRange;
 
-        return response()->json([
-            'settings' => [
-                'welcome_enabled'        => (bool) $cfg->welcome_enabled,
-                'welcome_message'        => (string) ($cfg->welcome_message ?? ''),
-                'welcome_cooldown_hours' => (int) $cfg->welcome_cooldown_hours,
-                'away_enabled'           => (bool) $cfg->away_enabled,
-                'away_message'           => (string) ($cfg->away_message ?? ''),
-                'work_days'              => $days,
-                'work_start'             => (string) $cfg->work_start,
-                'work_end'               => (string) $cfg->work_end,
-                'away_cooldown_hours'    => (int) $cfg->away_cooldown_hours,
-            ],
-            'server_time'     => $now->format('H:i'),
-            'is_within_hours' => $isWithinHours,
-            'schedule_label'  => self::formatWorkSchedule((string) $cfg->work_days, (string) $cfg->work_start, (string) $cfg->work_end),
-        ]);
+            return response()->json([
+                'settings' => [
+                    'welcome_enabled'        => (bool) ($cfg->welcome_enabled ?? false),
+                    'welcome_message'        => (string) ($cfg->welcome_message ?? ''),
+                    'welcome_cooldown_hours' => (int) ($cfg->welcome_cooldown_hours ?? 24),
+                    'away_enabled'           => (bool) ($cfg->away_enabled ?? false),
+                    'away_message'           => (string) ($cfg->away_message ?? ''),
+                    'work_days'              => $days,
+                    'work_start'             => $workStart,
+                    'work_end'               => $workEnd,
+                    'away_cooldown_hours'    => (int) ($cfg->away_cooldown_hours ?? 6),
+                ],
+                'server_time'     => $now->format('H:i'),
+                'is_within_hours' => $isWithinHours,
+                'schedule_label'  => self::formatWorkSchedule((string) ($cfg->work_days ?? '1,2,3,4,5,6'), $workStart, $workEnd),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('WhatsAppChatController getAutoReply error: ' . $e->getMessage());
+            return response()->json([
+                'error'   => $e->getMessage(),
+                'message' => 'Gagal memuat pengaturan Auto-Reply.',
+            ], 500);
+        }
     }
 
     public function saveAutoReply(Request $request): JsonResponse

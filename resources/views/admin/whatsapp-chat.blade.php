@@ -513,6 +513,77 @@
     .dark .wa-tick-muted { color: rgba(233, 237, 239, 0.65); }
     .wa-tick-read { color: #0284c7; }
     .dark .wa-tick-read { color: #53bdeb; }
+
+    /* Auto-Reply Switch & Day Picker */
+    .wa-switch {
+        position: relative;
+        width: 38px;
+        height: 22px;
+        border-radius: 9999px;
+        background: #cbd5e1;
+        transition: background-color 0.18s ease;
+        cursor: pointer;
+        flex-shrink: 0;
+        border: none;
+        padding: 0;
+    }
+    .dark .wa-switch { background: #334155; }
+    .wa-switch-on { background: #10b981 !important; }
+    .wa-switch-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 9999px;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        transition: transform 0.18s ease;
+    }
+    .wa-switch-on .wa-switch-thumb { transform: translateX(16px); }
+
+    .wa-day-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+    }
+    .wa-day-btn {
+        height: 28px;
+        border-radius: 8px;
+        font-size: 10px;
+        font-weight: 700;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.14s ease;
+    }
+    .dark .wa-day-btn {
+        border-color: #334155;
+        background: #1e293b;
+        color: #94a3b8;
+    }
+    .wa-day-btn-on {
+        background: #d1fae5 !important;
+        color: #065f46 !important;
+        border-color: #6ee7b7 !important;
+    }
+    .dark .wa-day-btn-on {
+        background: rgba(16, 185, 129, 0.22) !important;
+        color: #34d399 !important;
+        border-color: rgba(16, 185, 129, 0.45) !important;
+    }
+    .wa-rail-dot {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        background: #25d366;
+        border: 2px solid #f0f2f5;
+    }
+    .dark .wa-rail-dot { border-color: #182229; }
 </style>
 
 <div x-data="waChatApp()" x-init="init()">
@@ -571,6 +642,20 @@
                     <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
                     </svg>
+                </button>
+
+                <!-- 4. Auto-Reply (Jam Operasional & Pesan Sambutan) -->
+                <button type="button"
+                        @click="activeRailTab = 'autoreply'; fetchAutoReply()"
+                        title="Auto-Reply (Jam Operasional & Sambutan)"
+                        :class="activeRailTab === 'autoreply' ? 'wa-rail-btn wa-rail-active' : 'wa-rail-btn'"
+                        class="cursor-pointer">
+                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    <template x-if="autoReply.welcome_enabled || autoReply.away_enabled">
+                        <span class="wa-rail-dot"></span>
+                    </template>
                 </button>
             </div>
         </div>
@@ -937,6 +1022,152 @@
                                 </div>
                             </div>
                         </template>
+                    </div>
+                </div>
+
+                <!-- Sidebar Footer -->
+                <div class="shrink-0 px-4 py-2.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/80 dark:bg-[#182229] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>&copy; {{ date('Y') }} Media Solusi Network</span>
+                    <span class="font-mono text-[10px] text-slate-400 dark:text-slate-500">IMS-v2 &middot; WA Cloud</span>
+                </div>
+            </div>
+
+            <!-- TAB 4: AUTO-REPLY (JAM OPERASIONAL & PESAN SAMBUTAN) -->
+            <div x-show="activeRailTab === 'autoreply'" x-cloak class="flex flex-col h-full min-h-0">
+                <div class="wa-sidebar-header px-4 py-3.5 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-bold text-white leading-tight tracking-wide">Auto-Reply</h2>
+                        <p class="text-[11px] text-emerald-300 mt-0.5 font-mono">
+                            <span x-text="autoReplyMeta.server_time ? (autoReplyMeta.server_time + ' WIB') : 'Memuat...'"></span>
+                            <span x-show="autoReplyMeta.server_time" x-text="autoReplyMeta.is_within_hours ? ' • Jam Kerja' : ' • Di Luar Jam Kerja'"></span>
+                        </p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                          :style="(autoReply.welcome_enabled || autoReply.away_enabled)
+                            ? 'background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4);'
+                            : 'background: rgba(255,255,255,0.12); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.2);'"
+                          x-text="(autoReply.welcome_enabled || autoReply.away_enabled) ? 'Aktif' : 'Nonaktif'"></span>
+                </div>
+
+                <div class="wa-scroll flex-1 overflow-y-auto p-3.5 space-y-3.5">
+                    <template x-if="autoReplyLoading">
+                        <div class="p-8 text-center text-xs text-slate-400">Memuat pengaturan Auto-Reply...</div>
+                    </template>
+
+                    <div x-show="!autoReplyLoading" class="space-y-3.5">
+                        <!-- Card 1: Pesan Sambutan -->
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 p-3 space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">Pesan Sambutan</h3>
+                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Balas otomatis saat pelanggan chat pertama kali.</p>
+                                </div>
+                                <button type="button"
+                                        @click="autoReply.welcome_enabled = !autoReply.welcome_enabled"
+                                        :class="autoReply.welcome_enabled ? 'wa-switch wa-switch-on' : 'wa-switch'"
+                                        aria-label="Toggle Pesan Sambutan">
+                                    <span class="wa-switch-thumb"></span>
+                                </button>
+                            </div>
+
+                            <div x-show="autoReply.welcome_enabled" class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/70">
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Kirim ulang sambutan jika tidak chat selama</label>
+                                    <select x-model.number="autoReply.welcome_cooldown_hours"
+                                            class="wa-search w-full px-2.5 py-1.5 text-xs rounded-lg">
+                                        <option value="0">Hanya 1x (Chat pertama selamanya)</option>
+                                        <option value="12">12 Jam</option>
+                                        <option value="24">24 Jam (1 Hari)</option>
+                                        <option value="168">7 Hari</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                                        Isi Pesan Sambutan <span class="font-mono text-emerald-600 dark:text-emerald-400">({nama})</span>
+                                    </label>
+                                    <textarea x-model="autoReply.welcome_message"
+                                              rows="4"
+                                              placeholder="Halo *{nama}*, selamat datang..."
+                                              class="wa-search w-full px-2.5 py-2 text-xs rounded-lg resize-y"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Di Luar Jam Operasional -->
+                        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 p-3 space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">Di Luar Jam Operasional</h3>
+                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Balas otomatis saat malam hari / hari libur.</p>
+                                </div>
+                                <button type="button"
+                                        @click="autoReply.away_enabled = !autoReply.away_enabled"
+                                        :class="autoReply.away_enabled ? 'wa-switch wa-switch-on' : 'wa-switch'"
+                                        aria-label="Toggle Auto-Reply Jam Operasional">
+                                    <span class="wa-switch-thumb"></span>
+                                </button>
+                            </div>
+
+                            <div x-show="autoReply.away_enabled" class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/70">
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Hari Kerja Aktif</label>
+                                    <div class="wa-day-grid">
+                                        <template x-for="d in dayOptions" :key="d.num">
+                                            <button type="button"
+                                                    @click="toggleWorkDay(d.num)"
+                                                    :class="autoReply.work_days.includes(d.num) ? 'wa-day-btn wa-day-btn-on' : 'wa-day-btn'"
+                                                    x-text="d.label"></button>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                    <div>
+                                        <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Jam Buka (WIB)</label>
+                                        <input type="time" x-model="autoReply.work_start"
+                                               class="wa-search w-full px-2.5 py-1.5 text-xs font-mono rounded-lg">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Jam Tutup (WIB)</label>
+                                        <input type="time" x-model="autoReply.work_end"
+                                               class="wa-search w-full px-2.5 py-1.5 text-xs font-mono rounded-lg">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Jeda antar balasan otomatis (anti-spam)</label>
+                                    <select x-model.number="autoReply.away_cooldown_hours"
+                                            class="wa-search w-full px-2.5 py-1.5 text-xs rounded-lg">
+                                        <option value="1">1 Jam</option>
+                                        <option value="3">3 Jam</option>
+                                        <option value="6">6 Jam</option>
+                                        <option value="12">12 Jam</option>
+                                        <option value="24">24 Jam</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                                        Isi Pesan Di Luar Jam Kerja <span class="font-mono text-emerald-600 dark:text-emerald-400">({nama}, {jam_operasional})</span>
+                                    </label>
+                                    <textarea x-model="autoReply.away_message"
+                                              rows="4"
+                                              placeholder="Saat ini kami sedang di luar jam operasional..."
+                                              class="wa-search w-full px-2.5 py-2 text-xs rounded-lg resize-y"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <template x-if="autoReplyError">
+                            <p class="text-[11px] text-rose-600 dark:text-rose-400 font-medium" x-text="autoReplyError"></p>
+                        </template>
+
+                        <button type="button"
+                                @click="saveAutoReply()"
+                                :disabled="autoReplySaving"
+                                class="wa-send-btn w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">
+                            <span x-text="autoReplySaving ? 'Menyimpan...' : 'Simpan Pengaturan Auto-Reply'"></span>
+                        </button>
                     </div>
                 </div>
 
@@ -1643,6 +1874,30 @@ function waChatApp() {
         mediaDirection: 'inbound',
         mediaSearch: '',
         mediaLoading: false,
+        autoReplyLoading: false,
+        autoReplySaving: false,
+        autoReplyError: '',
+        autoReplyMeta: { server_time: '', is_within_hours: true, schedule_label: '' },
+        autoReply: {
+            welcome_enabled: false,
+            welcome_message: '',
+            welcome_cooldown_hours: 24,
+            away_enabled: false,
+            away_message: '',
+            work_days: [1, 2, 3, 4, 5, 6],
+            work_start: '08:00',
+            work_end: '17:00',
+            away_cooldown_hours: 6,
+        },
+        dayOptions: [
+            { num: 1, label: 'Sen' },
+            { num: 2, label: 'Sel' },
+            { num: 3, label: 'Rab' },
+            { num: 4, label: 'Kam' },
+            { num: 5, label: 'Jum' },
+            { num: 6, label: 'Sab' },
+            { num: 7, label: 'Min' },
+        ],
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
 
         get totalUnread() {
@@ -1909,6 +2164,71 @@ function waChatApp() {
             });
         },
 
+        async fetchAutoReply() {
+            this.autoReplyLoading = true;
+            this.autoReplyError = '';
+            try {
+                const res = await fetch(`{{ route('admin.wa-chat.auto-reply.get') }}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.settings) {
+                    this.autoReply = data.settings;
+                }
+                this.autoReplyMeta = {
+                    server_time: data.server_time || '',
+                    is_within_hours: !!data.is_within_hours,
+                    schedule_label: data.schedule_label || '',
+                };
+            } finally {
+                this.autoReplyLoading = false;
+            }
+        },
+
+        toggleWorkDay(dayNum) {
+            const idx = this.autoReply.work_days.indexOf(dayNum);
+            if (idx >= 0) {
+                this.autoReply.work_days.splice(idx, 1);
+            } else {
+                this.autoReply.work_days.push(dayNum);
+                this.autoReply.work_days.sort((a, b) => a - b);
+            }
+        },
+
+        async saveAutoReply() {
+            this.autoReplySaving = true;
+            this.autoReplyError = '';
+            try {
+                const res = await fetch(`{{ route('admin.wa-chat.auto-reply.save') }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify(this.autoReply),
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    this.autoReplyError = data.message || 'Gagal menyimpan pengaturan Auto-Reply.';
+                } else {
+                    if (data.settings) this.autoReply = data.settings;
+                    this.autoReplyMeta = {
+                        server_time: data.server_time || '',
+                        is_within_hours: !!data.is_within_hours,
+                        schedule_label: data.schedule_label || '',
+                    };
+                    this.toastMessage = 'Pengaturan Auto-Reply berhasil disimpan!';
+                    setTimeout(() => { this.toastMessage = ''; }, 3000);
+                }
+            } catch (e) {
+                this.autoReplyError = 'Terjadi kesalahan jaringan saat menyimpan.';
+            } finally {
+                this.autoReplySaving = false;
+            }
+        },
+
         formatWaText(text) {
             if (!text) return '';
             const escaped = String(text)
@@ -1963,6 +2283,7 @@ function waChatApp() {
                 this.updateTabTitle();
             });
             this.fetchQuickReplies();
+            this.fetchAutoReply();
             this.connectLiveStream();
 
             // Fallback ringan tiap 12 detik jika SSE terputus sementara

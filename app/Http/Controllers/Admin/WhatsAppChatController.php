@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -818,6 +819,148 @@ class WhatsAppChatController extends Controller
         }
 
         return response()->json(['items' => $items->values()]);
+    }
+
+    public static function ensureAutoReplyTable(): void
+    {
+        if (Schema::hasTable('tb_wa_auto_reply_settings')) {
+            return;
+        }
+
+        Schema::create('tb_wa_auto_reply_settings', function ($table) {
+            $table->id();
+            $table->boolean('welcome_enabled')->default(false);
+            $table->text('welcome_message')->nullable();
+            $table->unsignedSmallInteger('welcome_cooldown_hours')->default(24);
+            $table->boolean('away_enabled')->default(false);
+            $table->text('away_message')->nullable();
+            $table->string('work_days', 30)->default('1,2,3,4,5,6');
+            $table->string('work_start', 5)->default('08:00');
+            $table->string('work_end', 5)->default('17:00');
+            $table->unsignedSmallInteger('away_cooldown_hours')->default(6);
+            $table->timestamps();
+        });
+    }
+
+    public static function getAutoReplySettings(): object
+    {
+        return Cache::remember('ims_wa_auto_reply_settings_v1', 300, function () {
+            self::ensureAutoReplyTable();
+
+            $row = DB::table('tb_wa_auto_reply_settings')->where('id', 1)->first();
+            if (!$row) {
+                $default = [
+                    'id'                     => 1,
+                    'welcome_enabled'        => false,
+                    'welcome_message'        => "Halo *{nama}* 👋\nSelamat datang di layanan pelanggan *PT Media Solusi Network*.\nAda yang bisa kami bantu hari ini? Tim kami akan segera membalas pesan Anda.",
+                    'welcome_cooldown_hours' => 24,
+                    'away_enabled'           => false,
+                    'away_message'           => "Halo *{nama}*, terima kasih telah menghubungi *PT Media Solusi Network* 🙏\nSaat ini kami sedang di luar jam operasional ({jam_operasional}).\nPesan Anda sudah kami terima dan akan segera kami balas pada jam kerja berikutnya.",
+                    'work_days'              => '1,2,3,4,5,6',
+                    'work_start'             => '08:00',
+                    'work_end'               => '17:00',
+                    'away_cooldown_hours'    => 6,
+                    'created_at'             => now(),
+                    'updated_at'             => now(),
+                ];
+                DB::table('tb_wa_auto_reply_settings')->insertOrIgnore($default);
+                $row = DB::table('tb_wa_auto_reply_settings')->where('id', 1)->first();
+            }
+
+            return $row;
+        });
+    }
+
+    public static function formatWorkSchedule(string $workDaysCsv, string $workStart, string $workEnd): string
+    {
+        $dayNames = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
+        $days = array_values(array_unique(array_filter(array_map('intval', explode(',', $workDaysCsv)), fn ($d) => isset($dayNames[$d]))));
+        sort($days);
+
+        if (empty($days)) {
+            $dayLabel = 'Setiap Hari';
+        } elseif (count($days) === 7) {
+            $dayLabel = 'Senin–Minggu';
+        } elseif ($days === range($days[0], $days[count($days) - 1]) && count($days) >= 3) {
+            $dayLabel = $dayNames[$days[0]] . '–' . $dayNames[$days[count($days) - 1]];
+        } else {
+            $dayLabel = implode(', ', array_map(fn ($d) => $dayNames[$d], $days));
+        }
+
+        return "{$dayLabel}, {$workStart}–{$workEnd} WIB";
+    }
+
+    public function getAutoReply(): JsonResponse
+    {
+        $cfg = self::getAutoReplySettings();
+        $now = now('Asia/Jakarta');
+        $days = array_values(array_filter(array_map('intval', explode(',', (string) $cfg->work_days))));
+        $isWithinHours = in_array((int) $now->dayOfWeekIso, $days, true)
+            && $now->format('H:i') >= $cfg->work_start
+            && $now->format('H:i') < $cfg->work_end;
+
+        return response()->json([
+            'settings' => [
+                'welcome_enabled'        => (bool) $cfg->welcome_enabled,
+                'welcome_message'        => (string) ($cfg->welcome_message ?? ''),
+                'welcome_cooldown_hours' => (int) $cfg->welcome_cooldown_hours,
+                'away_enabled'           => (bool) $cfg->away_enabled,
+                'away_message'           => (string) ($cfg->away_message ?? ''),
+                'work_days'              => $days,
+                'work_start'             => (string) $cfg->work_start,
+                'work_end'               => (string) $cfg->work_end,
+                'away_cooldown_hours'    => (int) $cfg->away_cooldown_hours,
+            ],
+            'server_time'     => $now->format('H:i'),
+            'is_within_hours' => $isWithinHours,
+            'schedule_label'  => self::formatWorkSchedule((string) $cfg->work_days, (string) $cfg->work_start, (string) $cfg->work_end),
+        ]);
+    }
+
+    public function saveAutoReply(Request $request): JsonResponse
+    {
+        self::ensureAutoReplyTable();
+
+        $validated = $request->validate([
+            'welcome_enabled'        => ['required', 'boolean'],
+            'welcome_message'        => ['nullable', 'string', 'max:2000'],
+            'welcome_cooldown_hours' => ['required', 'integer', 'min:0', 'max:720'],
+            'away_enabled'           => ['required', 'boolean'],
+            'away_message'           => ['nullable', 'string', 'max:2000'],
+            'work_days'              => ['array'],
+            'work_days.*'            => ['integer', 'min:1', 'max:7'],
+            'work_start'             => ['required', 'regex:/^\d{2}:\d{2}$/'],
+            'work_end'               => ['required', 'regex:/^\d{2}:\d{2}$/'],
+            'away_cooldown_hours'    => ['required', 'integer', 'min:1', 'max:168'],
+        ]);
+
+        $days = array_values(array_unique(array_map('intval', $validated['work_days'] ?? [])));
+        sort($days);
+
+        $payload = [
+            'welcome_enabled'        => (bool) $validated['welcome_enabled'],
+            'welcome_message'        => trim((string) ($validated['welcome_message'] ?? '')),
+            'welcome_cooldown_hours' => (int) $validated['welcome_cooldown_hours'],
+            'away_enabled'           => (bool) $validated['away_enabled'],
+            'away_message'           => trim((string) ($validated['away_message'] ?? '')),
+            'work_days'              => implode(',', $days),
+            'work_start'             => $validated['work_start'],
+            'work_end'               => $validated['work_end'],
+            'away_cooldown_hours'    => (int) $validated['away_cooldown_hours'],
+            'updated_at'             => now(),
+        ];
+
+        if (DB::table('tb_wa_auto_reply_settings')->where('id', 1)->exists()) {
+            DB::table('tb_wa_auto_reply_settings')->where('id', 1)->update($payload);
+        } else {
+            $payload['id'] = 1;
+            $payload['created_at'] = now();
+            DB::table('tb_wa_auto_reply_settings')->insert($payload);
+        }
+
+        Cache::forget('ims_wa_auto_reply_settings_v1');
+
+        return $this->getAutoReply();
     }
 
     protected function matchCustomersByPhone(array $waNumbers): array

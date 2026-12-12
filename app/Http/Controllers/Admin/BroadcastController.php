@@ -1801,7 +1801,7 @@ class BroadcastController extends Controller
                                 ? Carbon::createFromTimestamp((int) $msg['timestamp'], config('app.timezone', 'Asia/Jakarta'))
                                 : now();
 
-                            DB::table('tb_wa_messages')->insertOrIgnore([
+                            $inserted = DB::table('tb_wa_messages')->insertOrIgnore([
                                 'wa_number'       => $from,
                                 'contact_name'    => $contactsMap[$from] ?? null,
                                 'direction'       => 'inbound',
@@ -1815,6 +1815,10 @@ class BroadcastController extends Controller
                                 'created_at'      => now(),
                                 'updated_at'      => now(),
                             ]);
+
+                            if ($inserted > 0) {
+                                $this->handleAutoReply($from, $contactsMap[$from] ?? null, $msgId, $msgTime);
+                            }
                         }
                     }
                 }
@@ -1824,5 +1828,101 @@ class BroadcastController extends Controller
         }
 
         return response()->json(['status' => 'EVENT_RECEIVED']);
+    }
+
+    /**
+     * Trigger Welcome / Outside-Hours Auto-Reply for newly received inbound messages.
+     */
+    protected function handleAutoReply(string $waNumber, ?string $contactName, string $inboundMsgId, Carbon $msgTime): void
+    {
+        try {
+            $now = now('Asia/Jakarta');
+            if ($msgTime->copy()->timezone('Asia/Jakarta')->diffInMinutes($now) > 15) {
+                return;
+            }
+
+            $cfg = WhatsAppChatController::getAutoReplySettings();
+            if (empty($cfg->welcome_enabled) && empty($cfg->away_enabled)) {
+                return;
+            }
+
+            $workDays = array_filter(array_map('intval', explode(',', (string) ($cfg->work_days ?? ''))));
+            $currHm = $now->format('H:i');
+            $isWithinHours = in_array((int) $now->dayOfWeekIso, $workDays, true)
+                && $currHm >= (string) $cfg->work_start
+                && $currHm < (string) $cfg->work_end;
+
+            $replyTemplate = null;
+
+            // Priority 1: Outside operating hours (Away message)
+            if (!$isWithinHours && !empty($cfg->away_enabled) && trim((string) $cfg->away_message) !== '') {
+                $awayCooldown = max(1, (int) ($cfg->away_cooldown_hours ?? 6));
+                $recentlyReplied = DB::table('tb_wa_messages')
+                    ->where('wa_number', $waNumber)
+                    ->where('direction', 'outbound')
+                    ->where('sender_name', 'Auto-Reply')
+                    ->where('message_at', '>=', $now->copy()->subHours($awayCooldown))
+                    ->exists();
+
+                if (!$recentlyReplied) {
+                    $replyTemplate = (string) $cfg->away_message;
+                }
+            }
+
+            // Priority 2: Welcome message (first chat or after inactivity cooldown)
+            if ($replyTemplate === null && !empty($cfg->welcome_enabled) && trim((string) $cfg->welcome_message) !== '') {
+                $welcomeCooldown = max(0, (int) ($cfg->welcome_cooldown_hours ?? 24));
+                $priorQuery = DB::table('tb_wa_messages')
+                    ->where('wa_number', $waNumber)
+                    ->where(function ($q) use ($inboundMsgId) {
+                        $q->whereNull('meta_message_id')
+                          ->orWhere('meta_message_id', '!=', $inboundMsgId);
+                    });
+
+                if ($welcomeCooldown > 0) {
+                    $priorQuery->where('message_at', '>=', $now->copy()->subHours($welcomeCooldown));
+                }
+
+                if (!$priorQuery->exists()) {
+                    $replyTemplate = (string) $cfg->welcome_message;
+                }
+            }
+
+            if ($replyTemplate === null) {
+                return;
+            }
+
+            $scheduleLabel = WhatsAppChatController::formatWorkSchedule(
+                (string) ($cfg->work_days ?? '1,2,3,4,5,6'),
+                (string) ($cfg->work_start ?? '08:00'),
+                (string) ($cfg->work_end ?? '17:00')
+            );
+
+            $replyText = str_replace(
+                ['{nama}', '{jam_operasional}'],
+                [$contactName ?: 'Bapak/Ibu', $scheduleLabel],
+                $replyTemplate
+            );
+
+            $res = $this->metaWaService->sendTextMessage($waNumber, $replyText);
+            if (!empty($res['success'])) {
+                DB::table('tb_wa_messages')->insert([
+                    'wa_number'       => $waNumber,
+                    'contact_name'    => $contactName,
+                    'direction'       => 'outbound',
+                    'message_type'    => 'text',
+                    'body'            => $replyText,
+                    'meta_message_id' => $res['message_id'] ?? null,
+                    'status'          => 'sent',
+                    'is_read'         => 1,
+                    'sender_name'     => 'Auto-Reply',
+                    'message_at'      => now(),
+                    'created_at'      => now(),
+                    'updated_at'      => now(),
+                ]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('WhatsApp Auto-Reply error: ' . $e->getMessage());
+        }
     }
 }

@@ -858,6 +858,8 @@ class WhatsAppChatController extends Controller
         }
 
         Schema::create('tb_wa_auto_reply_settings', function ($table) {
+            $table->charset = 'utf8mb4';
+            $table->collation = 'utf8mb4_unicode_ci';
             $table->id();
             $table->boolean('welcome_enabled')->default(false);
             $table->text('welcome_message')->nullable();
@@ -874,31 +876,37 @@ class WhatsAppChatController extends Controller
 
     public static function getAutoReplySettings(): object
     {
-        return Cache::remember('ims_wa_auto_reply_settings_v1', 300, function () {
-            self::ensureAutoReplyTable();
+        $default = [
+            'id'                     => 1,
+            'welcome_enabled'        => false,
+            'welcome_message'        => "Halo *{nama}*,\nSelamat datang di layanan pelanggan *PT Media Solusi Network*.\nAda yang bisa kami bantu hari ini? Tim kami akan segera membalas pesan Anda.",
+            'welcome_cooldown_hours' => 24,
+            'away_enabled'           => false,
+            'away_message'           => "Halo *{nama}*, terima kasih telah menghubungi *PT Media Solusi Network*.\nSaat ini kami sedang di luar jam operasional ({jam_operasional}).\nPesan Anda sudah kami terima dan akan segera kami balas pada jam kerja berikutnya.",
+            'work_days'              => '1,2,3,4,5,6',
+            'work_start'             => '08:00',
+            'work_end'               => '17:00',
+            'away_cooldown_hours'    => 6,
+            'created_at'             => now(),
+            'updated_at'             => now(),
+        ];
 
-            $row = DB::table('tb_wa_auto_reply_settings')->where('id', 1)->first();
-            if (!$row) {
-                $default = [
-                    'id'                     => 1,
-                    'welcome_enabled'        => false,
-                    'welcome_message'        => "Halo *{nama}* 👋\nSelamat datang di layanan pelanggan *PT Media Solusi Network*.\nAda yang bisa kami bantu hari ini? Tim kami akan segera membalas pesan Anda.",
-                    'welcome_cooldown_hours' => 24,
-                    'away_enabled'           => false,
-                    'away_message'           => "Halo *{nama}*, terima kasih telah menghubungi *PT Media Solusi Network* 🙏\nSaat ini kami sedang di luar jam operasional ({jam_operasional}).\nPesan Anda sudah kami terima dan akan segera kami balas pada jam kerja berikutnya.",
-                    'work_days'              => '1,2,3,4,5,6',
-                    'work_start'             => '08:00',
-                    'work_end'               => '17:00',
-                    'away_cooldown_hours'    => 6,
-                    'created_at'             => now(),
-                    'updated_at'             => now(),
-                ];
-                DB::table('tb_wa_auto_reply_settings')->insertOrIgnore($default);
+        try {
+            return Cache::remember('ims_wa_auto_reply_settings_v1', 300, function () use ($default) {
+                self::ensureAutoReplyTable();
+
                 $row = DB::table('tb_wa_auto_reply_settings')->where('id', 1)->first();
-            }
+                if (!$row) {
+                    DB::table('tb_wa_auto_reply_settings')->insertOrIgnore($default);
+                    $row = DB::table('tb_wa_auto_reply_settings')->where('id', 1)->first();
+                }
 
-            return $row;
-        });
+                return $row ?: (object) $default;
+            });
+        } catch (\Throwable $e) {
+            Log::warning('getAutoReplySettings fallback: ' . $e->getMessage());
+            return (object) $default;
+        }
     }
 
     public static function formatWorkSchedule(string $workDaysCsv, string $workStart, string $workEnd): string

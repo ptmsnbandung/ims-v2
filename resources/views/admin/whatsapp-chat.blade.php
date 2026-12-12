@@ -775,11 +775,17 @@
     @media (max-width: 1023px) {
         .wa-info-pane {
             position: fixed !important;
-            inset: 0 !important;
+            top: var(--wa-nav-h, 58px) !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
             width: 100vw !important;
-            height: 100dvh !important;
+            height: auto !important;
             z-index: 75 !important;
             border-left: 0 !important;
+        }
+        .wa-shell.wa-fullscreen .wa-info-pane {
+            top: 0 !important;
         }
     }
     .wa-info-card {
@@ -1805,16 +1811,23 @@
         <template x-if="contactInfoOpen && activeConv">
             <div class="wa-info-pane">
                 <!-- Info Header -->
-                <div class="wa-chat-header px-4 flex items-center gap-3">
+                <div class="wa-chat-header px-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <button type="button"
+                                @click="contactInfoOpen = false"
+                                title="Kembali ke Chat"
+                                class="p-1.5 -ml-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer inline-flex items-center justify-center">
+                            <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                            </svg>
+                        </button>
+                        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Info Kontak</h3>
+                    </div>
                     <button type="button"
                             @click="contactInfoOpen = false"
-                            title="Tutup Info Kontak"
-                            class="p-1.5 -ml-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">
-                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                        </svg>
+                            class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                        Kembali
                     </button>
-                    <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Info Kontak</h3>
                 </div>
 
                 <!-- Scrollable Profile Content -->

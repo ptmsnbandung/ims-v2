@@ -6,6 +6,7 @@
 
 @section('content')
 <style>
+    [x-cloak] { display: none !important; }
     html, body {
         overflow: hidden !important;
         height: 100% !important;
@@ -959,7 +960,7 @@
     }
 </style>
 
-<div x-data="waChatApp()" x-init="init()">
+<div x-data="waChatApp()" x-init="init()" x-cloak>
 
     @if(!$tableReady)
     <div class="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-700/60 p-3.5 text-xs text-amber-800 dark:text-amber-300">

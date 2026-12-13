@@ -269,6 +269,9 @@ class WhatsAppChatController extends Controller
         if (!$msg) {
             return response()->json(['success' => false, 'message' => 'Pesan tidak ditemukan.'], 404);
         }
+        if ($msg->direction !== 'outbound') {
+            return response()->json(['success' => false, 'message' => 'Pesan masuk dari pelanggan tidak dapat diedit.'], 403);
+        }
 
         $newBody = trim($validated['body']);
         DB::table('tb_wa_messages')->where('id', $id)->update([

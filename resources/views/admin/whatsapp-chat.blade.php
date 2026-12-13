@@ -674,16 +674,21 @@
         background: linear-gradient(135deg, #25d366 0%, #059669 100%);
         color: #ffffff;
         box-shadow: 0 4px 12px rgba(16, 185, 129, 0.32);
-        transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+        transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
     .wa-send-btn:hover:not(:disabled) {
         transform: translateY(-1px);
         box-shadow: 0 6px 16px rgba(16, 185, 129, 0.42);
     }
     .wa-send-btn:disabled {
-        opacity: 0.42;
+        background: #e2e8f0;
+        color: #94a3b8;
         cursor: not-allowed;
         box-shadow: none;
+    }
+    .dark .wa-send-btn:disabled {
+        background: #1e293b;
+        color: #64748b;
     }
 
     .wa-unread-badge {
@@ -1953,7 +1958,7 @@
                                    accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip"
                                    class="hidden">
 
-                            <div class="wa-composer-pill relative flex-1 flex items-end gap-1" style="padding: 4px 8px;" @click.away="emojiOpen = false">
+                            <div class="wa-composer-pill relative flex-1 flex items-end gap-1.5" style="padding: 5px 7px; min-height: 46px;" @click.away="emojiOpen = false">
                                 <!-- Slash (/) Command Quick Reply Picker -->
                                 <div x-show="slashMenuOpen && filteredSlashTemplates.length > 0"
                                      x-transition.opacity
@@ -2032,7 +2037,7 @@
                                           @keydown="onReplyKeydown($event)"
                                           @paste="onPasteReply($event)"
                                           rows="1"
-                                          style="height: 36px; max-height: 150px; overflow-y: hidden; line-height: 20px; padding: 8px 6px;"
+                                          style="height: 36px; max-height: 150px; overflow-y: hidden; line-height: 20px; padding: 8px 4px;"
                                           :placeholder="selectedFile ? (isMobile ? 'Keterangan...' : 'Tambahkan keterangan (opsional)...') : (isMobile ? 'Ketik pesan...' : 'Ketik pesan balasan atau / untuk template...')"
                                           class="wa-composer-input wa-scroll flex-1 resize-none text-[13.5px] placeholder-slate-400"></textarea>
 
@@ -2049,7 +2054,7 @@
                             <button type="submit"
                                     :disabled="sending || (!replyText.trim() && !selectedFile && !selectedTemplateMedia)"
                                     title="Kirim Pesan"
-                                    class="wa-send-btn w-11 h-11 rounded-full flex items-center justify-center cursor-pointer shrink-0">
+                                    class="wa-send-btn w-[46px] h-[46px] rounded-full flex items-center justify-center cursor-pointer shrink-0">
                                 <svg class="w-4 h-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
                                 </svg>

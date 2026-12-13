@@ -2019,11 +2019,13 @@
                         <button @click="toggleSidebar()" 
                                 :title="sidebarCollapsed ? 'Buka Sidebar Penuh' : 'Tutup Sidebar ke Mode Ikon'"
                                 class="ims-nav-btn p-2 rounded-xl transition flex items-center justify-center flex-shrink-0 cursor-pointer shadow-xs">
-                            <!-- Desktop Arrow -->
+                            <!-- Desktop Triple Chevron (<<< Tutup / >>> Buka) -->
                             <svg class="hidden lg:block w-4 h-4 transition-transform duration-200"
                                  :style="sidebarCollapsed ? 'transform: rotate(180deg);' : ''"
-                                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 6.5 3 12l5.5 5.5" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.5 6.5 9 12l5.5 5.5" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.5 6.5 15 12l5.5 5.5" />
                             </svg>
                             <!-- Mobile Hamburger (Garis 3) -->
                             <svg class="lg:hidden w-4 h-4"

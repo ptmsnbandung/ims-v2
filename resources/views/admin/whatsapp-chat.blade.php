@@ -2247,6 +2247,54 @@
             </div>
         </template>
     </div>
+    <!-- Modal: Custom Confirm & Alert (Pengganti confirm/alert bawaan browser) -->
+    <div x-show="confirmModal.open"
+         x-transition.opacity
+         style="display: none; z-index: 9995;"
+         class="fixed inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+        <div @click.stop
+             class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden w-full"
+             style="max-width: 380px;">
+            <div class="p-5 flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                     :style="confirmModal.isDanger
+                        ? 'background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3;'
+                        : 'background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;'">
+                    <template x-if="confirmModal.isDanger">
+                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                        </svg>
+                    </template>
+                    <template x-if="!confirmModal.isDanger">
+                        <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                        </svg>
+                    </template>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h4 class="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug" x-text="confirmModal.title"></h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed" x-text="confirmModal.message"></p>
+                </div>
+            </div>
+            <div class="px-4 py-3 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
+                <template x-if="!confirmModal.alertOnly">
+                    <button type="button"
+                            @click="resolveConfirmModal(false)"
+                            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">
+                        Batal
+                    </button>
+                </template>
+                <button type="button"
+                        @click="resolveConfirmModal(true)"
+                        class="px-4 py-1.5 rounded-xl text-xs font-bold text-white cursor-pointer shadow-xs transition hover:opacity-90"
+                        :style="confirmModal.isDanger
+                            ? 'background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);'
+                            : 'background: linear-gradient(135deg, #10b981 0%, #059669 100%);'"
+                        x-text="confirmModal.confirmText || 'OK'"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Tandai Kontak sebagai Pelanggan MSN -->
     <div x-show="linkCustomerModalOpen"
          x-transition.opacity
@@ -2850,6 +2898,15 @@ function waChatApp() {
         linkCustResults: [],
         linkCustSearching: false,
         linkCustSaving: false,
+        confirmModal: {
+            open: false,
+            title: '',
+            message: '',
+            confirmText: 'OK',
+            isDanger: false,
+            alertOnly: false,
+            resolver: null,
+        },
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
 
         get totalUnread() {
@@ -3062,7 +3119,13 @@ function waChatApp() {
         },
 
         async deleteQuickReply(tpl) {
-            if (!confirm(`Hapus template /${tpl.shortcut}?`)) return;
+            const ok = await this.askConfirm({
+                title: 'Hapus Template',
+                message: `Hapus template /${tpl.shortcut} (${tpl.title})?`,
+                confirmText: 'Hapus',
+                isDanger: true,
+            });
+            if (!ok) return;
             try {
                 const res = await fetch(`{{ url('/admin/whatsapp-chat/quick-replies') }}/${tpl.id}`, {
                     method: 'DELETE',
@@ -3127,7 +3190,13 @@ function waChatApp() {
         },
 
         async deleteMediaItem(item) {
-            if (!confirm(`Hapus media dari ${item.display_name || item.wa_number}?`)) return;
+            const ok = await this.askConfirm({
+                title: 'Hapus Media',
+                message: `Hapus media dari ${item.display_name || item.wa_number}?`,
+                confirmText: 'Hapus',
+                isDanger: true,
+            });
+            if (!ok) return;
             try {
                 const res = await fetch(`{{ url('/admin/whatsapp-chat/media-gallery') }}/${item.id}`, {
                     method: 'DELETE',
@@ -3322,7 +3391,9 @@ function waChatApp() {
             });
             window.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
-                    if (this.lightboxOpen) {
+                    if (this.confirmModal.open) {
+                        this.resolveConfirmModal(false);
+                    } else if (this.lightboxOpen) {
                         this.lightboxOpen = false;
                     } else if (this.linkCustomerModalOpen) {
                         this.linkCustomerModalOpen = false;
@@ -3547,11 +3618,11 @@ function waChatApp() {
 
         async enableBrowserNotif() {
             if (typeof Notification === 'undefined') {
-                alert('Browser Anda tidak mendukung notifikasi.');
+                await this.showAlertModal('Tidak Didukung', 'Browser Anda tidak mendukung notifikasi.');
                 return;
             }
             if (Notification.permission === 'denied') {
-                alert('Notifikasi diblokir oleh browser. Klik ikon gembok di samping URL Chrome lalu ubah Notifications menjadi Allow.');
+                await this.showAlertModal('Notifikasi Diblokir', 'Notifikasi diblokir oleh browser. Klik ikon gembok di samping URL Chrome lalu ubah Notifications menjadi Allow.');
                 return;
             }
             const perm = Notification.permission === 'granted'
@@ -3576,11 +3647,11 @@ function waChatApp() {
                                 setTimeout(() => { this.toastMessage = ''; }, 3500);
                                 return;
                             }
-                            alert('Device terdaftar, tetapi tes Push server gagal: ' + (testData.last_error || ('HTTP ' + testData.last_http)));
+                            await this.showAlertModal('Tes Push Gagal', 'Device terdaftar, tetapi tes Push server gagal: ' + (testData.last_error || ('HTTP ' + testData.last_http)));
                             return;
                         } catch (e) {}
                     } else if (subRes && subRes.error) {
-                        alert('Gagal mendaftarkan Push Background: ' + subRes.error);
+                        await this.showAlertModal('Gagal Mendaftarkan Push', 'Gagal mendaftarkan Push Background: ' + subRes.error);
                     }
                 }
                 await this.dispatchOsNotification('Notifikasi WhatsApp IMS Aktif', 'Tes notifikasi lokal aktif.', 'ims-wa-test-' + Date.now());
@@ -3778,8 +3849,48 @@ function waChatApp() {
             }
         },
 
+        askConfirm({ title = 'Konfirmasi', message = '', confirmText = 'Ya, Lanjutkan', isDanger = false, alertOnly = false } = {}) {
+            return new Promise((resolve) => {
+                this.confirmModal = {
+                    open: true,
+                    title,
+                    message,
+                    confirmText,
+                    isDanger,
+                    alertOnly,
+                    resolver: resolve,
+                };
+            });
+        },
+
+        showAlertModal(title, message) {
+            return this.askConfirm({
+                title,
+                message,
+                confirmText: 'Mengerti',
+                isDanger: false,
+                alertOnly: true,
+            });
+        },
+
+        resolveConfirmModal(result) {
+            const resolver = this.confirmModal.resolver;
+            this.confirmModal.open = false;
+            this.confirmModal.resolver = null;
+            if (typeof resolver === 'function') {
+                resolver(Boolean(result));
+            }
+        },
+
         async unlinkCustomer() {
-            if (!this.activeConv || !confirm('Hapus tanda pelanggan MSN untuk nomor WA ini?')) return;
+            if (!this.activeConv) return;
+            const ok = await this.askConfirm({
+                title: 'Hapus Tanda Pelanggan',
+                message: 'Hapus tanda pelanggan MSN untuk nomor WA ini?',
+                confirmText: 'Hapus Tanda',
+                isDanger: true,
+            });
+            if (!ok) return;
             const res = await fetch(`{{ url('/admin/whatsapp-chat/link-customer') }}/${encodeURIComponent(this.activeConv.wa_number)}`, {
                 method: 'DELETE',
                 headers: {
@@ -3849,7 +3960,14 @@ function waChatApp() {
 
         async deleteChatMessage(msg) {
             this.openMsgMenuId = null;
-            if (!msg || !confirm('Hapus pesan ini dari riwayat chat IMS?')) return;
+            if (!msg) return;
+            const ok = await this.askConfirm({
+                title: 'Hapus Pesan',
+                message: 'Hapus pesan ini dari riwayat chat IMS?',
+                confirmText: 'Hapus',
+                isDanger: true,
+            });
+            if (!ok) return;
             try {
                 const res = await fetch(`{{ url('/admin/whatsapp-chat/messages') }}/${msg.id}`, {
                     method: 'DELETE',

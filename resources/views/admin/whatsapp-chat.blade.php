@@ -1675,12 +1675,22 @@
                                             <a :href="'{{ url('/finance/pelanggan') }}/' + encodeURIComponent(activeConv.nomor_internet)"
                                                @click.stop
                                                target="_blank"
-                                               class="px-1.5 py-0.5 rounded bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30 text-[10px] font-mono font-semibold hover:bg-cyan-100 transition shrink-0"
+                                               class="hidden sm:inline-flex px-1.5 py-0.5 rounded bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30 text-[10px] font-mono font-semibold hover:bg-cyan-100 transition shrink-0"
                                                x-text="'#' + activeConv.nomor_internet"></a>
                                         </template>
                                     </div>
-                                    <p class="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate"
-                                       x-text="activeConv.display_name && activeConv.display_name.startsWith('+') ? 'Klik untuk info kontak' : ('+' + activeConv.wa_number + ' • klik info')"></p>
+                                    <div class="flex items-center gap-1.5 min-w-0 mt-0.5">
+                                        <p class="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate"
+                                           x-text="activeConv.display_name && activeConv.display_name.startsWith('+') ? 'Info kontak' : ('+' + activeConv.wa_number)"></p>
+                                        <span class="hidden sm:inline text-[10px] text-slate-400">&bull; klik info</span>
+                                        <template x-if="activeConv.nomor_internet">
+                                            <a :href="'{{ url('/finance/pelanggan') }}/' + encodeURIComponent(activeConv.nomor_internet)"
+                                               @click.stop
+                                               target="_blank"
+                                               class="sm:hidden px-1.5 rounded bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30 text-[9.5px] font-mono font-semibold shrink-0"
+                                               x-text="'#' + activeConv.nomor_internet"></a>
+                                        </template>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1690,12 +1700,12 @@
                                 <button type="button"
                                         @click="openLinkCustomerModal()"
                                         :title="activeConv.is_manual_link ? 'Edit atau hapus tanda pelanggan MSN' : 'Tandai kontak ini sebagai pelanggan MSN'"
-                                        class="px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition hover:opacity-90"
+                                        class="p-1.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition hover:opacity-90"
                                         style="background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc;">
-                                    <svg class="w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                    <svg class="w-3.5 h-3.5 sm:w-3 sm:h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
                                     </svg>
-                                    <span x-text="activeConv.is_manual_link ? 'Edit Tanda' : 'Tandai User'"></span>
+                                    <span class="hidden sm:inline" x-text="activeConv.is_manual_link ? 'Edit Tanda' : 'Tandai User'"></span>
                                 </button>
                             </template>
                             <span :class="activeConv.window_open ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'"

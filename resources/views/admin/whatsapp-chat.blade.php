@@ -1686,16 +1686,16 @@
                         </div>
 
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <template x-if="!activeConv.nomor_internet">
+                            <template x-if="!activeConv.nomor_internet || activeConv.is_manual_link">
                                 <button type="button"
                                         @click="openLinkCustomerModal()"
-                                        title="Tandai kontak ini sebagai pelanggan MSN"
+                                        :title="activeConv.is_manual_link ? 'Edit atau hapus tanda pelanggan MSN' : 'Tandai kontak ini sebagai pelanggan MSN'"
                                         class="px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition hover:opacity-90"
                                         style="background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc;">
                                     <svg class="w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
                                     </svg>
-                                    <span>Tandai User</span>
+                                    <span x-text="activeConv.is_manual_link ? 'Edit Tanda' : 'Tandai User'"></span>
                                 </button>
                             </template>
                             <span :class="activeConv.window_open ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'"
@@ -2090,14 +2090,21 @@
                                       style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;"
                                       x-text="contactProfile.customer.status"></span>
                             </template>
-                            <template x-if="contactProfile && contactProfile.is_manual_link">
-                                <button type="button"
-                                        @click="unlinkCustomer()"
-                                        title="Hapus tanda pelanggan"
-                                        class="px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer"
-                                        style="background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3;">
-                                    Hapus Tanda
-                                </button>
+                            <template x-if="activeConv.is_manual_link || (contactProfile && contactProfile.is_manual_link)">
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button"
+                                            @click="openLinkCustomerModal()"
+                                            class="px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer"
+                                            style="background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc;">
+                                        Edit Tanda
+                                    </button>
+                                    <button type="button"
+                                            @click="unlinkCustomer()"
+                                            class="px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer"
+                                            style="background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3;">
+                                        Hapus Tanda
+                                    </button>
+                                </div>
                             </template>
                         </div>
 
@@ -2256,6 +2263,22 @@
                 </div>
                 <button type="button" @click="linkCustomerModalOpen = false" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer shrink-0 ml-3">&times;</button>
             </div>
+
+            <template x-if="activeConv && activeConv.is_manual_link">
+                <div class="px-4 py-2.5 bg-emerald-50/70 dark:bg-emerald-950/30 border-b border-emerald-100 dark:border-emerald-900/40 flex items-center justify-between gap-2 shrink-0">
+                    <div class="min-w-0 text-[11px]">
+                        <span class="text-slate-500 dark:text-slate-400">Saat ini ditandai:</span>
+                        <span class="font-bold text-slate-800 dark:text-slate-100" x-text="activeConv.display_name"></span>
+                        <span class="font-mono text-cyan-700 dark:text-cyan-300 font-semibold" x-text="'#' + activeConv.nomor_internet"></span>
+                    </div>
+                    <button type="button"
+                            @click="unlinkCustomer()"
+                            class="px-2.5 py-1 rounded-lg text-[10.5px] font-bold cursor-pointer shrink-0"
+                            style="background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3;">
+                        Hapus Tanda
+                    </button>
+                </div>
+            </template>
 
             <div class="p-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
                 <div class="relative">
@@ -3765,6 +3788,7 @@ function waChatApp() {
                 },
             });
             if (res.ok) {
+                this.linkCustomerModalOpen = false;
                 await this.fetchConversations();
                 if (this.contactInfoOpen) {
                     await this.fetchContactProfile(this.activeConv.wa_number);

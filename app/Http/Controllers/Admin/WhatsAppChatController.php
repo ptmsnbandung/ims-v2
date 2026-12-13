@@ -173,6 +173,7 @@ class WhatsAppChatController extends Controller
                 'display_name'    => $cust->nama_pelanggan ?? $waProfileName ?: ('+' . $row->wa_number),
                 'contact_name'    => $waProfileName,
                 'nomor_internet'  => $cust->nomor_internet ?? null,
+                'is_manual_link'  => !empty($cust->is_manual_link),
                 'paket'           => $cust->nama_kategori_bandwith ?? null,
                 'last_message'    => (string) ($row->last_message ?: match ($row->last_type ?? 'text') {
                     'image'    => '[Gambar]',

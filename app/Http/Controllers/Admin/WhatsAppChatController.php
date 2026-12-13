@@ -126,6 +126,7 @@ class WhatsAppChatController extends Controller
         }
 
         $search = trim((string) $request->query('q', ''));
+        self::ensureChatStatesTable();
 
         $latestIds = DB::table('tb_wa_messages')
             ->selectRaw('MAX(id) as max_id')
@@ -143,6 +144,7 @@ class WhatsAppChatController extends Controller
                 '=',
                 'agg.wa_number'
             )
+            ->leftJoin('tb_wa_chat_states as cs', 'm.wa_number', '=', 'cs.wa_number')
             ->select(
                 'm.wa_number',
                 'm.contact_name',
@@ -153,8 +155,14 @@ class WhatsAppChatController extends Controller
                 'm.message_at as last_message_at',
                 'agg.unread_count',
                 'agg.last_inbound_at',
-                'agg.saved_contact_name'
+                'agg.saved_contact_name',
+                'cs.is_pinned',
+                'cs.pinned_at',
+                'cs.is_muted',
+                'cs.marked_unread'
             )
+            ->orderByRaw('COALESCE(cs.is_pinned, 0) DESC')
+            ->orderByDesc('cs.pinned_at')
             ->orderByDesc('m.message_at')
             ->orderByDesc('m.id')
             ->limit(150)
@@ -186,7 +194,10 @@ class WhatsAppChatController extends Controller
                 'last_direction'  => $row->last_direction,
                 'last_status'     => $row->last_status,
                 'last_message_at' => $row->last_message_at ? Carbon::parse($row->last_message_at)->format('d M H:i') : '',
-                'unread_count'    => (int) ($row->unread_count ?? 0),
+                'unread_count'    => ((int) ($row->unread_count ?? 0) > 0) ? (int) $row->unread_count : (!empty($row->marked_unread) ? 1 : 0),
+                'is_pinned'       => !empty($row->is_pinned),
+                'is_muted'        => !empty($row->is_muted),
+                'marked_unread'   => !empty($row->marked_unread),
                 'window_open'     => $windowOpen,
                 'window_expires'  => $lastInbound ? $lastInbound->copy()->addHours(24)->format('d M H:i') : null,
             ];
@@ -230,6 +241,13 @@ class WhatsAppChatController extends Controller
             ->where('direction', 'inbound')
             ->where('is_read', 0)
             ->update(['is_read' => 1, 'updated_at' => now()]);
+
+        if (Schema::hasTable('tb_wa_chat_states')) {
+            DB::table('tb_wa_chat_states')
+                ->where('wa_number', $clean)
+                ->where('marked_unread', 1)
+                ->update(['marked_unread' => 0, 'updated_at' => now()]);
+        }
 
         $messages = DB::table('tb_wa_messages')
             ->where('wa_number', $clean)
@@ -1475,6 +1493,114 @@ class WhatsAppChatController extends Controller
         $waClean = preg_replace('/[^0-9]/', '', $waNumber);
         if ($waClean !== '' && Schema::hasTable('tb_wa_contact_links')) {
             DB::table('tb_wa_contact_links')->where('wa_number', $waClean)->delete();
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    protected static function ensureChatStatesTable(): void
+    {
+        if (Schema::hasTable('tb_wa_chat_states')) {
+            return;
+        }
+        Schema::create('tb_wa_chat_states', function ($table) {
+            $table->string('wa_number', 32)->primary();
+            $table->boolean('is_pinned')->default(false);
+            $table->timestamp('pinned_at')->nullable();
+            $table->boolean('is_muted')->default(false);
+            $table->boolean('marked_unread')->default(false);
+            $table->timestamps();
+        });
+    }
+
+    protected function upsertChatState(string $waClean, array $attributes): void
+    {
+        self::ensureChatStatesTable();
+        $exists = DB::table('tb_wa_chat_states')->where('wa_number', $waClean)->exists();
+        $attributes['updated_at'] = now();
+        if ($exists) {
+            DB::table('tb_wa_chat_states')->where('wa_number', $waClean)->update($attributes);
+        } else {
+            $attributes['wa_number'] = $waClean;
+            $attributes['created_at'] = now();
+            DB::table('tb_wa_chat_states')->insert($attributes);
+        }
+    }
+
+    public function togglePin(string $waNumber): JsonResponse
+    {
+        $waClean = preg_replace('/[^0-9]/', '', $waNumber);
+        if ($waClean === '') {
+            return response()->json(['success' => false], 422);
+        }
+        self::ensureChatStatesTable();
+        $current = (bool) DB::table('tb_wa_chat_states')->where('wa_number', $waClean)->value('is_pinned');
+        $next = !$current;
+        $this->upsertChatState($waClean, [
+            'is_pinned' => $next ? 1 : 0,
+            'pinned_at' => $next ? now() : null,
+        ]);
+
+        return response()->json(['success' => true, 'is_pinned' => $next]);
+    }
+
+    public function toggleMute(string $waNumber): JsonResponse
+    {
+        $waClean = preg_replace('/[^0-9]/', '', $waNumber);
+        if ($waClean === '') {
+            return response()->json(['success' => false], 422);
+        }
+        self::ensureChatStatesTable();
+        $current = (bool) DB::table('tb_wa_chat_states')->where('wa_number', $waClean)->value('is_muted');
+        $next = !$current;
+        $this->upsertChatState($waClean, ['is_muted' => $next ? 1 : 0]);
+
+        return response()->json(['success' => true, 'is_muted' => $next]);
+    }
+
+    public function toggleUnread(string $waNumber): JsonResponse
+    {
+        $waClean = preg_replace('/[^0-9]/', '', $waNumber);
+        if ($waClean === '') {
+            return response()->json(['success' => false], 422);
+        }
+        self::ensureChatStatesTable();
+        $hasRealUnread = Schema::hasTable('tb_wa_messages') && DB::table('tb_wa_messages')
+            ->where('wa_number', $waClean)
+            ->where('direction', 'inbound')
+            ->where('is_read', 0)
+            ->exists();
+        $markedUnread = (bool) DB::table('tb_wa_chat_states')->where('wa_number', $waClean)->value('marked_unread');
+
+        if ($hasRealUnread || $markedUnread) {
+            if (Schema::hasTable('tb_wa_messages')) {
+                DB::table('tb_wa_messages')
+                    ->where('wa_number', $waClean)
+                    ->where('direction', 'inbound')
+                    ->where('is_read', 0)
+                    ->update(['is_read' => 1, 'updated_at' => now()]);
+            }
+            $this->upsertChatState($waClean, ['marked_unread' => 0]);
+            $isUnread = false;
+        } else {
+            $this->upsertChatState($waClean, ['marked_unread' => 1]);
+            $isUnread = true;
+        }
+
+        return response()->json(['success' => true, 'is_unread' => $isUnread]);
+    }
+
+    public function deleteConversation(string $waNumber): JsonResponse
+    {
+        $waClean = preg_replace('/[^0-9]/', '', $waNumber);
+        if ($waClean === '') {
+            return response()->json(['success' => false], 422);
+        }
+        if (Schema::hasTable('tb_wa_messages')) {
+            DB::table('tb_wa_messages')->where('wa_number', $waClean)->delete();
+        }
+        if (Schema::hasTable('tb_wa_chat_states')) {
+            DB::table('tb_wa_chat_states')->where('wa_number', $waClean)->delete();
         }
 
         return response()->json(['success' => true]);

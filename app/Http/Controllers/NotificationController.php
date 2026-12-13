@@ -656,8 +656,13 @@ class NotificationController extends Controller
         // -------------------------------------------------------------
         if ($user->canAccessWaChat() && $this->hasTableFast('tb_wa_messages')) {
             try {
+                $mutedNumbers = $this->hasTableFast('tb_wa_chat_states')
+                    ? DB::table('tb_wa_chat_states')->where('is_muted', 1)->pluck('wa_number')->all()
+                    : [];
+
                 $newWaMessages = DB::table('tb_wa_messages')
                     ->where('direction', 'inbound')
+                    ->when(!empty($mutedNumbers), fn ($q) => $q->whereNotIn('wa_number', $mutedNumbers))
                     ->where(function ($q) use ($sinceFormatted) {
                         $q->where('created_at', '>=', $sinceFormatted)
                           ->orWhere('message_at', '>=', $sinceFormatted);

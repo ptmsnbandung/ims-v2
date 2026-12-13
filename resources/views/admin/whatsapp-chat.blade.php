@@ -1162,61 +1162,147 @@
                 </template>
 
                 <template x-for="conv in filteredConversations" :key="conv.wa_number">
-                    <button type="button"
-                            @click="selectConversation(conv)"
-                            :class="activeConv && activeConv.wa_number === conv.wa_number ? 'wa-conv-item wa-conv-active' : 'wa-conv-item'"
-                            class="w-full text-left px-3.5 py-3 flex items-center gap-3 cursor-pointer">
-                        <!-- Avatar -->
-                        <div :class="conv.nomor_internet ? 'wa-avatar' : 'wa-avatar-wa'"
-                             class="w-11 h-11 rounded-full font-bold text-xs flex items-center justify-center shrink-0 uppercase">
-                            <template x-if="conv.display_name && !conv.display_name.startsWith('+')">
-                                <span x-text="conv.display_name.substring(0, 2)"></span>
-                            </template>
-                            <template x-if="!conv.display_name || conv.display_name.startsWith('+')">
-                                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                                </svg>
-                            </template>
-                        </div>
-
-                        <!-- Contact Details -->
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[13px] font-bold text-slate-900 dark:text-slate-100 truncate" x-text="conv.display_name"></span>
-                                <span class="text-[10px] font-mono shrink-0"
-                                      :class="conv.unread_count > 0 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-400'"
-                                      x-text="conv.last_message_at"></span>
-                            </div>
-
-                            <template x-if="conv.nomor_internet || (conv.display_name && !conv.display_name.startsWith('+'))">
-                                <div class="flex items-center gap-1.5 mt-0.5">
-                                    <span class="text-[10px] font-mono text-slate-400" x-text="'+' + conv.wa_number"></span>
-                                    <template x-if="conv.nomor_internet">
-                                        <span class="px-1.5 rounded bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[9px] font-mono font-semibold" x-text="'#' + conv.nomor_internet"></span>
-                                    </template>
-                                </div>
-                            </template>
-
-                            <div class="flex items-center justify-between gap-2 mt-1">
-                                <p class="text-xs text-slate-500 dark:text-slate-400 truncate flex items-center gap-1">
-                                    <template x-if="conv.last_direction === 'outbound'">
-                                        <span class="shrink-0 inline-flex items-center" :class="conv.last_status === 'read' ? 'wa-tick-read' : 'wa-tick-muted'">
-                                            <template x-if="conv.last_status === 'read' || conv.last_status === 'delivered'">
-                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12.5 6.5 17.5 16 7.5"/><path d="M11.5 16.5 12.5 17.5 22 7.5"/></svg>
-                                            </template>
-                                            <template x-if="conv.last_status !== 'read' && conv.last_status !== 'delivered'">
-                                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                                            </template>
-                                        </span>
-                                    </template>
-                                    <span class="truncate" x-text="(conv.last_message || '').replace(/[*_~`]/g, '')"></span>
-                                </p>
-                                <template x-if="conv.unread_count > 0">
-                                    <span class="wa-unread-badge px-1.5 min-w-[20px] h-[20px] rounded-full text-[10px] font-bold inline-flex items-center justify-center shrink-0" x-text="conv.unread_count"></span>
+                    <div class="relative group" :class="convMenuOpen === conv.wa_number ? 'z-30' : ''">
+                        <div role="button"
+                             tabindex="0"
+                             @click="selectConversation(conv)"
+                             @keydown.enter.prevent="selectConversation(conv)"
+                             :class="activeConv && activeConv.wa_number === conv.wa_number ? 'wa-conv-item wa-conv-active' : 'wa-conv-item'"
+                             class="w-full text-left px-3.5 py-3 flex items-center gap-3 cursor-pointer">
+                            <!-- Avatar -->
+                            <div :class="conv.nomor_internet ? 'wa-avatar' : 'wa-avatar-wa'"
+                                 class="w-11 h-11 rounded-full font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                                <template x-if="conv.display_name && !conv.display_name.startsWith('+')">
+                                    <span x-text="conv.display_name.substring(0, 2)"></span>
+                                </template>
+                                <template x-if="!conv.display_name || conv.display_name.startsWith('+')">
+                                    <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                                    </svg>
                                 </template>
                             </div>
+
+                            <!-- Contact Details -->
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[13px] font-bold text-slate-900 dark:text-slate-100 truncate" x-text="conv.display_name"></span>
+                                    <span class="text-[10px] font-mono shrink-0"
+                                          :class="conv.unread_count > 0 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-400'"
+                                          x-text="conv.last_message_at"></span>
+                                </div>
+
+                                <template x-if="conv.nomor_internet || (conv.display_name && !conv.display_name.startsWith('+'))">
+                                    <div class="flex items-center gap-1.5 mt-0.5">
+                                        <span class="text-[10px] font-mono text-slate-400" x-text="'+' + conv.wa_number"></span>
+                                        <template x-if="conv.nomor_internet">
+                                            <span class="px-1.5 rounded bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[9px] font-mono font-semibold" x-text="'#' + conv.nomor_internet"></span>
+                                        </template>
+                                    </div>
+                                </template>
+
+                                <div class="flex items-center justify-between gap-2 mt-1">
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 truncate flex items-center gap-1">
+                                        <template x-if="conv.last_direction === 'outbound'">
+                                            <span class="shrink-0 inline-flex items-center" :class="conv.last_status === 'read' ? 'wa-tick-read' : 'wa-tick-muted'">
+                                                <template x-if="conv.last_status === 'read' || conv.last_status === 'delivered'">
+                                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12.5 6.5 17.5 16 7.5"/><path d="M11.5 16.5 12.5 17.5 22 7.5"/></svg>
+                                                </template>
+                                                <template x-if="conv.last_status !== 'read' && conv.last_status !== 'delivered'">
+                                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                                                </template>
+                                            </span>
+                                        </template>
+                                        <span class="truncate" x-text="(conv.last_message || '').replace(/[*_~`]/g, '')"></span>
+                                    </p>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <template x-if="conv.is_muted">
+                                            <span title="Notifikasi disenyapkan" class="text-slate-400 dark:text-slate-500 inline-flex items-center">
+                                                <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+                                                </svg>
+                                            </span>
+                                        </template>
+                                        <template x-if="conv.is_pinned">
+                                            <span title="Chat disematkan" class="text-slate-400 dark:text-slate-500 inline-flex items-center">
+                                                <svg class="w-3.5 h-3.5 rotate-45" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                                    <path d="M16 3a1 1 0 0 1 .707.293l4 4a1 1 0 0 1-.447 1.674l-3.035.759-3.5 3.5.708 3.536a1 1 0 0 1-1.688.884L9.414 14.31l-4.707 4.707a1 1 0 0 1-1.414-1.414l4.707-4.707-3.336-3.331a1 1 0 0 1 .884-1.688l3.536.708 3.5-3.5.759-3.035A1 1 0 0 1 15 3h1Z" />
+                                                </svg>
+                                            </span>
+                                        </template>
+                                        <template x-if="conv.unread_count > 0">
+                                            <span class="wa-unread-badge px-1.5 min-w-[20px] h-[20px] rounded-full text-[10px] font-bold inline-flex items-center justify-center shrink-0" x-text="conv.unread_count"></span>
+                                        </template>
+                                        <button type="button"
+                                                @click.stop="toggleConvMenu(conv.wa_number)"
+                                                :class="convMenuOpen === conv.wa_number ? 'opacity-100 bg-slate-200/80 dark:bg-slate-700/80' : 'opacity-65 sm:opacity-0 group-hover:opacity-100'"
+                                                title="Menu obrolan"
+                                                class="w-5 h-5 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </button>
+
+                        <!-- WhatsApp-style Hover Dropdown Menu -->
+                        <div x-show="convMenuOpen === conv.wa_number"
+                             @click.away="if (convMenuOpen === conv.wa_number) convMenuOpen = null"
+                             @click.stop
+                             x-transition.opacity.scale.95
+                             style="display: none;"
+                             class="absolute right-3 top-11 w-56 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl py-1.5 z-50 text-xs">
+                            <button type="button"
+                                    @click="toggleMuteConv(conv)"
+                                    class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center gap-2.5 cursor-pointer transition">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+                                </svg>
+                                <span x-text="conv.is_muted ? 'Bunyikan notifikasi' : 'Senyapkan notifikasi'"></span>
+                            </button>
+
+                            <button type="button"
+                                    @click="togglePinConv(conv)"
+                                    class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center gap-2.5 cursor-pointer transition">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.75V16.5L12 14.25 7.5 16.5V3.75m9 0H18A2.25 2.25 0 0 1 20.25 6v12A2.25 2.25 0 0 1 18 20.25H6A2.25 2.25 0 0 1 3.75 18V6A2.25 2.25 0 0 1 6 3.75h1.5m9 0h-9" />
+                                </svg>
+                                <span x-text="conv.is_pinned ? 'Lepas sematan chat' : 'Sematkan chat'"></span>
+                            </button>
+
+                            <button type="button"
+                                    @click="toggleUnreadConv(conv)"
+                                    class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center gap-2.5 cursor-pointer transition">
+                                <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                                </svg>
+                                <span x-text="conv.unread_count > 0 ? 'Tandai sudah dibaca' : 'Tandai belum dibaca'"></span>
+                            </button>
+
+                            <template x-if="!conv.nomor_internet || conv.is_manual_link">
+                                <button type="button"
+                                        @click="convMenuOpen = null; openLinkCustomerModal(conv)"
+                                        class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700/70 text-cyan-700 dark:text-cyan-300 flex items-center gap-2.5 cursor-pointer transition font-medium">
+                                    <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+                                    </svg>
+                                    <span x-text="conv.is_manual_link ? 'Edit Tanda User MSN' : 'Tandai sebagai User MSN'"></span>
+                                </button>
+                            </template>
+
+                            <div class="my-1 border-t border-slate-100 dark:border-slate-700/80"></div>
+
+                            <button type="button"
+                                    @click="deleteConversation(conv)"
+                                    class="w-full text-left px-3.5 py-2 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center gap-2.5 cursor-pointer transition font-medium">
+                                <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                </svg>
+                                <span>Hapus obrolan</span>
+                            </button>
+                        </div>
+                    </div>
                 </template>
             </div>
 
@@ -1721,18 +1807,6 @@
                         </div>
 
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <template x-if="!activeConv.nomor_internet || activeConv.is_manual_link">
-                                <button type="button"
-                                        @click="openLinkCustomerModal()"
-                                        :title="activeConv.is_manual_link ? 'Edit atau hapus tanda pelanggan MSN' : 'Tandai kontak ini sebagai pelanggan MSN'"
-                                        class="p-1.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition hover:opacity-90"
-                                        style="background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc;">
-                                    <svg class="w-3.5 h-3.5 sm:w-3 sm:h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
-                                    </svg>
-                                    <span class="hidden sm:inline" x-text="activeConv.is_manual_link ? 'Edit Tanda' : 'Tandai User'"></span>
-                                </button>
-                            </template>
                             <span :class="activeConv.window_open ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'"
                                   class="px-2 sm:px-3 py-1 rounded-full border text-[10px] sm:text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
                                 <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="activeConv.window_open ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
@@ -2339,17 +2413,17 @@
                  style="background: linear-gradient(135deg, #075e54 0%, #128c7e 60%, #00a884 100%);">
                 <div class="min-w-0">
                     <h3 class="text-sm font-bold tracking-wide truncate">Tandai sebagai Pelanggan MSN</h3>
-                    <p class="text-[11px] text-emerald-100 font-mono truncate" x-text="activeConv ? (activeConv.display_name + ' (+' + activeConv.wa_number + ')') : ''"></p>
+                    <p class="text-[11px] text-emerald-100 font-mono truncate" x-text="(linkTargetConv || activeConv) ? ((linkTargetConv || activeConv).display_name + ' (+' + (linkTargetConv || activeConv).wa_number + ')') : ''"></p>
                 </div>
                 <button type="button" @click="linkCustomerModalOpen = false" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer shrink-0 ml-3">&times;</button>
             </div>
 
-            <template x-if="activeConv && activeConv.is_manual_link">
+            <template x-if="(linkTargetConv || activeConv) && (linkTargetConv || activeConv).is_manual_link">
                 <div class="px-4 py-2.5 bg-emerald-50/70 dark:bg-emerald-950/30 border-b border-emerald-100 dark:border-emerald-900/40 flex items-center justify-between gap-2 shrink-0">
                     <div class="min-w-0 text-[11px]">
                         <span class="text-slate-500 dark:text-slate-400">Saat ini ditandai:</span>
-                        <span class="font-bold text-slate-800 dark:text-slate-100" x-text="activeConv.display_name"></span>
-                        <span class="font-mono text-cyan-700 dark:text-cyan-300 font-semibold" x-text="'#' + activeConv.nomor_internet"></span>
+                        <span class="font-bold text-slate-800 dark:text-slate-100" x-text="(linkTargetConv || activeConv).display_name"></span>
+                        <span class="font-mono text-cyan-700 dark:text-cyan-300 font-semibold" x-text="'#' + (linkTargetConv || activeConv).nomor_internet"></span>
                     </div>
                     <button type="button"
                             @click="unlinkCustomer()"
@@ -2922,6 +2996,8 @@ function waChatApp() {
         contactInfoOpen: false,
         contactProfileLoading: false,
         contactProfile: null,
+        convMenuOpen: null,
+        linkTargetConv: null,
         openMsgMenuId: null,
         editMsgModalOpen: false,
         editMsgId: null,
@@ -3825,12 +3901,81 @@ function waChatApp() {
             return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
         },
 
-        openLinkCustomerModal() {
-            if (!this.activeConv) return;
+        openLinkCustomerModal(conv = null) {
+            const target = conv || this.activeConv;
+            if (!target) return;
+            this.linkTargetConv = target;
             this.linkCustQuery = '';
             this.linkCustResults = [];
             this.linkCustomerModalOpen = true;
             this.$nextTick(() => this.$refs.linkCustSearchInput && this.$refs.linkCustSearchInput.focus());
+        },
+
+        toggleConvMenu(waNumber) {
+            this.convMenuOpen = (this.convMenuOpen === waNumber) ? null : waNumber;
+        },
+
+        async toggleMuteConv(conv) {
+            this.convMenuOpen = null;
+            const res = await fetch(`{{ url('/admin/whatsapp-chat/conversations') }}/${encodeURIComponent(conv.wa_number)}/mute`, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+            });
+            if (res.ok) {
+                const data = await res.json();
+                conv.is_muted = Boolean(data.is_muted);
+                this.toastMessage = conv.is_muted ? 'Notifikasi obrolan disenyapkan.' : 'Notifikasi obrolan diaktifkan.';
+                setTimeout(() => { this.toastMessage = ''; }, 2500);
+            }
+        },
+
+        async togglePinConv(conv) {
+            this.convMenuOpen = null;
+            const res = await fetch(`{{ url('/admin/whatsapp-chat/conversations') }}/${encodeURIComponent(conv.wa_number)}/pin`, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+            });
+            if (res.ok) {
+                const data = await res.json();
+                await this.fetchConversations();
+                this.toastMessage = data.is_pinned ? 'Chat disematkan.' : 'Sematan chat dilepas.';
+                setTimeout(() => { this.toastMessage = ''; }, 2500);
+            }
+        },
+
+        async toggleUnreadConv(conv) {
+            this.convMenuOpen = null;
+            const res = await fetch(`{{ url('/admin/whatsapp-chat/conversations') }}/${encodeURIComponent(conv.wa_number)}/unread`, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+            });
+            if (res.ok) {
+                await this.fetchConversations();
+            }
+        },
+
+        async deleteConversation(conv) {
+            this.convMenuOpen = null;
+            const ok = await this.askConfirm({
+                title: 'Hapus Obrolan',
+                message: `Hapus semua riwayat obrolan dengan ${conv.display_name || ('+' + conv.wa_number)}?`,
+                confirmText: 'Hapus Obrolan',
+                isDanger: true,
+            });
+            if (!ok) return;
+            const res = await fetch(`{{ url('/admin/whatsapp-chat/conversations') }}/${encodeURIComponent(conv.wa_number)}`, {
+                method: 'DELETE',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+            });
+            if (res.ok) {
+                if (this.activeConv && this.activeConv.wa_number === conv.wa_number) {
+                    this.activeConv = null;
+                    this.messages = [];
+                }
+                await this.fetchConversations();
+                this.toastMessage = 'Obrolan berhasil dihapus.';
+                setTimeout(() => { this.toastMessage = ''; }, 2500);
+            }
         },
 
         async searchCustomersToLink() {
@@ -3853,7 +3998,8 @@ function waChatApp() {
         },
 
         async confirmLinkCustomer(cust) {
-            if (!this.activeConv || !cust || this.linkCustSaving) return;
+            const target = this.linkTargetConv || this.activeConv;
+            if (!target || !cust || this.linkCustSaving) return;
             this.linkCustSaving = true;
             try {
                 const res = await fetch(`{{ route('admin.wa-chat.link-customer') }}`, {
@@ -3864,7 +4010,7 @@ function waChatApp() {
                         'X-CSRF-TOKEN': '{{ csrf_token() }}',
                     },
                     body: JSON.stringify({
-                        wa_number: this.activeConv.wa_number,
+                        wa_number: target.wa_number,
                         nomor_internet: cust.nomor_internet,
                     }),
                 });
@@ -3872,8 +4018,8 @@ function waChatApp() {
                 if (res.ok && data.success) {
                     this.linkCustomerModalOpen = false;
                     await this.fetchConversations();
-                    if (this.contactInfoOpen) {
-                        await this.fetchContactProfile(this.activeConv.wa_number);
+                    if (this.contactInfoOpen && this.activeConv && this.activeConv.wa_number === target.wa_number) {
+                        await this.fetchContactProfile(target.wa_number);
                     }
                     this.toastMessage = `Ditandai sebagai ${data.nama_pelanggan} (#${data.nomor_internet})`;
                     setTimeout(() => { this.toastMessage = ''; }, 3000);
@@ -3917,7 +4063,8 @@ function waChatApp() {
         },
 
         async unlinkCustomer() {
-            if (!this.activeConv) return;
+            const target = this.linkTargetConv || this.activeConv;
+            if (!target) return;
             const ok = await this.askConfirm({
                 title: 'Hapus Tanda Pelanggan',
                 message: 'Hapus tanda pelanggan MSN untuk nomor WA ini?',
@@ -3925,7 +4072,7 @@ function waChatApp() {
                 isDanger: true,
             });
             if (!ok) return;
-            const res = await fetch(`{{ url('/admin/whatsapp-chat/link-customer') }}/${encodeURIComponent(this.activeConv.wa_number)}`, {
+            const res = await fetch(`{{ url('/admin/whatsapp-chat/link-customer') }}/${encodeURIComponent(target.wa_number)}`, {
                 method: 'DELETE',
                 headers: {
                     'Accept': 'application/json',
@@ -3935,8 +4082,8 @@ function waChatApp() {
             if (res.ok) {
                 this.linkCustomerModalOpen = false;
                 await this.fetchConversations();
-                if (this.contactInfoOpen) {
-                    await this.fetchContactProfile(this.activeConv.wa_number);
+                if (this.contactInfoOpen && this.activeConv && this.activeConv.wa_number === target.wa_number) {
+                    await this.fetchContactProfile(target.wa_number);
                 }
                 this.toastMessage = 'Tanda pelanggan dihapus.';
                 setTimeout(() => { this.toastMessage = ''; }, 2500);

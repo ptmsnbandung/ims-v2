@@ -1649,7 +1649,7 @@
                     <!-- Chat Header -->
                     <div class="wa-chat-header px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                            <button type="button" @click="activeConv = null; contactInfoOpen = false" class="lg:hidden p-1.5 -ml-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 cursor-pointer shrink-0" title="Kembali">
+                            <button type="button" @click="closeMobileThread()" class="lg:hidden p-1.5 -ml-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 cursor-pointer shrink-0" title="Kembali">
                                 <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
                                 </svg>
@@ -3180,6 +3180,21 @@ function waChatApp() {
                 this.connectLiveStream();
             });
 
+            window.addEventListener('popstate', () => {
+                if (this.lightboxOpen) {
+                    this.lightboxOpen = false;
+                    return;
+                }
+                if (this.contactInfoOpen) {
+                    this.contactInfoOpen = false;
+                    return;
+                }
+                if (this.activeConv && window.innerWidth < 1024) {
+                    this.activeConv = null;
+                    this.openMsgMenuId = null;
+                }
+            });
+
             window.addEventListener('beforeunload', () => {
                 if (this.eventSource) this.eventSource.close();
             });
@@ -3509,8 +3524,14 @@ function waChatApp() {
 
         async selectConversation(conv) {
             const isSame = this.activeConv && this.activeConv.wa_number === conv.wa_number;
+            const wasClosed = !this.activeConv;
             this.activeConv = conv;
             this.sendError = '';
+            if (window.innerWidth < 1024 && (wasClosed || (history.state && history.state.waChatView !== 'thread'))) {
+                try {
+                    history.pushState({ waChatView: 'thread', wa: conv.wa_number }, '', window.location.pathname + window.location.search);
+                } catch (e) {}
+            }
             if (!isSame) {
                 this.messages = [];
                 this.loadingMessages = true;
@@ -3527,10 +3548,25 @@ function waChatApp() {
             }
         },
 
+        closeMobileThread() {
+            this.contactInfoOpen = false;
+            if (window.innerWidth < 1024 && history.state && history.state.waChatView === 'thread') {
+                history.back();
+                return;
+            }
+            this.activeConv = null;
+            this.openMsgMenuId = null;
+        },
+
         async toggleContactInfo() {
             if (!this.activeConv) return;
             this.contactInfoOpen = !this.contactInfoOpen;
             if (this.contactInfoOpen) {
+                if (window.innerWidth < 1024 && (!history.state || history.state.waChatView !== 'info')) {
+                    try {
+                        history.pushState({ waChatView: 'info' }, '', window.location.pathname + window.location.search);
+                    } catch (e) {}
+                }
                 await this.fetchContactProfile(this.activeConv.wa_number);
             }
         },

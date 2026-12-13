@@ -289,7 +289,7 @@ class MetaWhatsAppService
     /**
      * Send Free-form Text Message (Only valid within 24h customer service window)
      */
-    public function sendTextMessage(string $to, string $message, bool $previewUrl = false): array
+    public function sendTextMessage(string $to, string $message, bool $previewUrl = false, ?string $replyToWamid = null): array
     {
         if (!$this->isConfigured()) {
             return [
@@ -316,6 +316,9 @@ class MetaWhatsAppService
                 'body' => $message
             ]
         ];
+        if (!empty($replyToWamid)) {
+            $payload['context'] = ['message_id' => $replyToWamid];
+        }
 
         try {
             $url = "{$this->baseUrl}/{$this->phoneNumberId}/messages";
@@ -357,7 +360,8 @@ class MetaWhatsAppService
         string $filePath,
         string $mimeType,
         string $filename,
-        ?string $caption = null
+        ?string $caption = null,
+        ?string $replyToWamid = null
     ): array {
         if (!$this->isConfigured()) {
             return [
@@ -401,15 +405,20 @@ class MetaWhatsAppService
                 $mediaPayload['filename'] = $filename;
             }
 
+            $msgPayload = [
+                'messaging_product' => 'whatsapp',
+                'recipient_type'    => 'individual',
+                'to'                => $cleanTo,
+                'type'              => $type,
+                $type               => $mediaPayload,
+            ];
+            if (!empty($replyToWamid)) {
+                $msgPayload['context'] = ['message_id' => $replyToWamid];
+            }
+
             $sendRes = Http::withToken($this->token)
                 ->timeout(20)
-                ->post("{$this->baseUrl}/{$this->phoneNumberId}/messages", [
-                    'messaging_product' => 'whatsapp',
-                    'recipient_type'    => 'individual',
-                    'to'                => $cleanTo,
-                    'type'              => $type,
-                    $type               => $mediaPayload,
-                ]);
+                ->post("{$this->baseUrl}/{$this->phoneNumberId}/messages", $msgPayload);
 
             if ($sendRes->successful()) {
                 $resData = $sendRes->json();

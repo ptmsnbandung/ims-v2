@@ -251,26 +251,48 @@ class WhatsAppChatController extends Controller
                 ->update(['marked_unread' => 0, 'updated_at' => now()]);
         }
 
-        $messages = DB::table('tb_wa_messages')
+        self::ensureReplyColumn();
+        $msgRows = DB::table('tb_wa_messages')
             ->where('wa_number', $clean)
             ->orderBy('message_at')
             ->orderBy('id')
             ->limit(300)
-            ->get()
-            ->map(function ($m) {
-                $dt = $m->message_at ? Carbon::parse($m->message_at) : null;
-                return [
-                    'id'           => $m->id,
-                    'direction'    => $m->direction,
-                    'message_type' => $m->message_type,
-                    'body'         => $m->body,
-                    'media_url'    => !empty($m->media_url) ? asset(ltrim((string) $m->media_url, '/')) : null,
-                    'status'       => $m->status,
-                    'sent_by'      => $m->sent_by,
-                    'time'         => $dt ? $dt->format('H:i') : '',
-                    'date_label'   => $dt ? $dt->translatedFormat('d M Y') : '',
-                ];
-            });
+            ->get();
+
+        $replyIds = $msgRows->pluck('reply_to_id')->filter()->unique()->values()->all();
+        $replyMap = !empty($replyIds)
+            ? DB::table('tb_wa_messages')->whereIn('id', $replyIds)->get()->keyBy('id')
+            : collect();
+
+        $messages = $msgRows->map(function ($m) use ($replyMap) {
+            $dt = $m->message_at ? Carbon::parse($m->message_at) : null;
+            $parent = (!empty($m->reply_to_id) && $replyMap->has($m->reply_to_id)) ? $replyMap->get($m->reply_to_id) : null;
+
+            return [
+                'id'           => $m->id,
+                'direction'    => $m->direction,
+                'message_type' => $m->message_type,
+                'body'         => $m->body,
+                'media_url'    => !empty($m->media_url) ? asset(ltrim((string) $m->media_url, '/')) : null,
+                'status'       => $m->status,
+                'sent_by'      => $m->sent_by,
+                'time'         => $dt ? $dt->format('H:i') : '',
+                'date_label'   => $dt ? $dt->translatedFormat('d M Y') : '',
+                'reply_to'     => $parent ? [
+                    'id'           => $parent->id,
+                    'direction'    => $parent->direction,
+                    'sender'       => $parent->direction === 'outbound' ? ($parent->sent_by ?: 'Admin') : ($parent->contact_name ?: 'Pelanggan'),
+                    'message_type' => $parent->message_type,
+                    'body'         => (string) ($parent->body ?: match ($parent->message_type ?? 'text') {
+                        'image'    => '[Gambar]',
+                        'video'    => '[Video]',
+                        'audio'    => '[Pesan Suara]',
+                        'document' => '[Dokumen]',
+                        default    => '',
+                    }),
+                ] : null,
+            ];
+        });
 
         return response()->json(['messages' => $messages]);
     }
@@ -333,10 +355,23 @@ class WhatsAppChatController extends Controller
             'message'             => ['nullable', 'string', 'max:4096'],
             'attachment'          => ['nullable', 'file', 'max:16384'],
             'template_media_path' => ['nullable', 'string', 'max:500'],
+            'reply_to_id'         => ['nullable', 'integer'],
         ]);
 
         if (!Schema::hasTable('tb_wa_messages')) {
             return response()->json(['success' => false, 'message' => 'Tabel tb_wa_messages belum tersedia. Jalankan php artisan migrate.'], 500);
+        }
+
+        self::ensureReplyColumn();
+        $replyToId = !empty($validated['reply_to_id']) ? (int) $validated['reply_to_id'] : null;
+        $replyToWamid = null;
+        if ($replyToId) {
+            $parentMsg = DB::table('tb_wa_messages')->where('id', $replyToId)->first(['id', 'meta_message_id']);
+            if ($parentMsg) {
+                $replyToWamid = $parentMsg->meta_message_id ?: null;
+            } else {
+                $replyToId = null;
+            }
         }
 
         $to = $this->metaWaService->formatPhone($validated['wa_number']);
@@ -372,7 +407,7 @@ class WhatsAppChatController extends Controller
             $fullPath = $dir . DIRECTORY_SEPARATOR . $safeName;
             $mediaUrl = 'uploads/wa_media/' . $safeName;
 
-            $res = $this->metaWaService->sendMediaMessage($to, $msgType, $fullPath, $mime, $origName, $text !== '' ? $text : null);
+            $res = $this->metaWaService->sendMediaMessage($to, $msgType, $fullPath, $mime, $origName, $text !== '' ? $text : null, $replyToWamid);
             if ($text === '' && $msgType === 'document') {
                 $text = $origName;
             }
@@ -391,9 +426,9 @@ class WhatsAppChatController extends Controller
             $msgType = 'image';
             $mediaUrl = $cleanRel;
 
-            $res = $this->metaWaService->sendMediaMessage($to, 'image', $fullPath, $mime, $origName, $text !== '' ? $text : null);
+            $res = $this->metaWaService->sendMediaMessage($to, 'image', $fullPath, $mime, $origName, $text !== '' ? $text : null, $replyToWamid);
         } else {
-            $res = $this->metaWaService->sendTextMessage($to, $text);
+            $res = $this->metaWaService->sendTextMessage($to, $text, false, $replyToWamid);
         }
 
         if (!$res['success']) {
@@ -413,6 +448,7 @@ class WhatsAppChatController extends Controller
             'body'            => $text,
             'media_url'       => $mediaUrl,
             'meta_message_id' => $msgId,
+            'reply_to_id'     => $replyToId,
             'status'          => 'sent',
             'is_read'         => 1,
             'sent_by'         => $sender,
@@ -1504,6 +1540,15 @@ class WhatsAppChatController extends Controller
         }
 
         return response()->json(['success' => true]);
+    }
+
+    protected static function ensureReplyColumn(): void
+    {
+        if (Schema::hasTable('tb_wa_messages') && !Schema::hasColumn('tb_wa_messages', 'reply_to_id')) {
+            Schema::table('tb_wa_messages', function ($table) {
+                $table->unsignedBigInteger('reply_to_id')->nullable()->after('meta_message_id');
+            });
+        }
     }
 
     protected static function ensureChatStatesTable(): void

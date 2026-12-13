@@ -4197,8 +4197,8 @@
 
             const options = {
                 body: body || 'Pesan baru masuk',
-                icon: '{{ asset("icons/pwa-192.png") }}',
-                badge: '{{ asset("icons/pwa-192.png") }}',
+                icon: '{{ asset("icons/notif-icon.png") }}',
+                badge: '{{ asset("icons/notif-icon.png") }}',
                 tag: tag || ('ims-wa-' + Date.now()),
                 renotify: true,
                 vibrate: [150, 80, 150],

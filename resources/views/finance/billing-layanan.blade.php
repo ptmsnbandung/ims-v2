@@ -460,25 +460,25 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/60 text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                        <th class="py-2.5 px-3">Billing Info</th>
-                        <th class="py-2.5 px-3">Tanggal &amp; Jatuh Tempo</th>
-                        <th class="py-2.5 px-3">Periode</th>
-                        <th class="py-2.5 px-3">Nominal Tagihan</th>
-                        <th class="py-2.5 px-3">Status &amp; Wilayah</th>
-                        <th class="py-2.5 px-3">Metode Bayar</th>
-                        <th class="py-2.5 px-2 text-center w-[120px] min-w-[120px]">Aksi</th>
+                        <th class="py-2.5 px-2.5">Billing Info</th>
+                        <th class="py-2.5 px-2.5">Tgl &amp; Jatuh Tempo</th>
+                        <th class="py-2.5 px-2 text-center">Periode</th>
+                        <th class="py-2.5 px-2.5">Nominal Tagihan</th>
+                        <th class="py-2.5 px-2.5">Status &amp; Wilayah</th>
+                        <th class="py-2.5 px-2.5">Metode Bayar</th>
+                        <th class="py-2.5 px-2 text-center w-[112px]">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
                     @forelse($invoices as $inv)
                     <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition duration-150 group">
                         <!-- 1. Billing Info -->
-                        <td class="py-3 px-3.5 align-top">
-                            <div class="font-bold text-slate-900 dark:text-white font-mono text-xs tracking-tight">
+                        <td class="py-2.5 px-2.5 align-top">
+                            <div class="font-bold text-slate-900 dark:text-white font-mono text-[11px] tracking-tight">
                                 {{ $inv->kode_billing_layanan }}
                             </div>
                             @if(!empty($inv->nomor_internet) && $inv->nomor_internet !== '-')
-                            <a href="{{ route('finance.pelanggan.profile', $inv->nomor_internet) }}" class="group block max-w-[220px]" title="Buka Profile Pelanggan ({{ $inv->nomor_internet }})">
+                            <a href="{{ route('finance.pelanggan.profile', $inv->nomor_internet) }}" class="group block max-w-[180px]" title="Buka Profile Pelanggan ({{ $inv->nomor_internet }})">
                                 <div class="font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 group-hover:underline mt-0.5 flex items-center gap-1.5 text-xs truncate transition-colors">
                                     <span>{{ $inv->nama_pelanggan }}</span>
                                     <span class="text-[9px] px-1 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-bold no-underline">
@@ -503,7 +503,7 @@
                         </td>
 
                         <!-- 2. Tanggal & Jatuh Tempo -->
-                        <td class="py-3 px-3.5 align-top whitespace-nowrap">
+                        <td class="py-2.5 px-2.5 align-top whitespace-nowrap">
                             @if($inv->payment_publish)
                             <div class="text-slate-600 dark:text-slate-300 text-[11px]">
                                 <span class="text-slate-400">Terbit:</span> <span class="text-slate-800 dark:text-slate-200 font-medium">{{ date('d M Y H:i', strtotime($inv->payment_publish)) }}</span>
@@ -528,14 +528,14 @@
                         </td>
 
                         <!-- 3. Periode -->
-                        <td class="py-3 px-3.5 align-top whitespace-nowrap">
+                        <td class="py-2.5 px-2 align-top text-center whitespace-nowrap">
                             <span class="inline-flex items-center px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[11px] font-bold font-mono">
                                 {{ $inv->periode_tagihan ?? ($inv->bulan_tagihan . '/' . $inv->tahun_tagihan) }}
                             </span>
                         </td>
 
                         <!-- 4. Nominal Tagihan -->
-                        <td class="py-3 px-3.5 align-top whitespace-nowrap">
+                        <td class="py-2.5 px-2.5 align-top whitespace-nowrap">
                             <div class="space-y-0.5">
                                 <div class="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                                     Tagihan: <span class="text-slate-900 dark:text-white font-bold font-mono">Rp {{ number_format((float) ($inv->total_layanan ?? ($inv->harga_bandwith ?? 0)), 0, ',', '.') }}</span>
@@ -607,13 +607,13 @@
                         @endphp
 
                         <!-- 5. Status & Wilayah -->
-                        <td class="py-3 px-3.5 align-top whitespace-nowrap">
+                        <td class="py-2.5 px-2.5 align-top">
                             <div class="space-y-1.5">
                                 <!-- User state + City -->
-                                <div class="text-[11px] text-slate-600 dark:text-slate-300 font-medium flex items-center gap-1.5">
-                                    <span class="text-blue-600 dark:text-blue-400 font-bold">{{ $inv->desc_registrasi ?? 'Aktif' }}</span>
-                                    <span class="text-slate-300 dark:text-slate-600">&bull;</span>
-                                    <span class="text-slate-500 dark:text-slate-400 truncate max-w-[140px]">{{ $inv->nama_kota_pasang ?? '-' }}</span>
+                                <div class="text-[11px] text-slate-600 dark:text-slate-300 font-medium flex items-center gap-1">
+                                    <span class="text-blue-600 dark:text-blue-400 font-bold shrink-0">{{ $inv->desc_registrasi ?? 'Aktif' }}</span>
+                                    <span class="text-slate-300 dark:text-slate-600 shrink-0">&bull;</span>
+                                    <span class="text-slate-500 dark:text-slate-400 truncate max-w-[115px]" title="{{ $inv->nama_kota_pasang ?? '-' }}">{{ $inv->nama_kota_pasang ?? '-' }}</span>
                                 </div>
 
                                 <!-- Status Tagihan Badge -->
@@ -658,7 +658,7 @@
                         </td>
 
                         <!-- 6. Metode Bayar & Notifikasi -->
-                        <td class="py-3 px-3.5 align-top whitespace-nowrap">
+                        <td class="py-2.5 px-2.5 align-top">
                             <div class="space-y-1.5">
                                 <!-- Payment Method Badge & Quick Actions -->
                                 @php
@@ -833,8 +833,8 @@
                         </td>
 
                         <!-- 7. Action Buttons (Compact & Perfectly Contained) -->
-                        <td class="py-2.5 px-2 align-middle text-center w-[120px] min-w-[120px]">
-                            <div class="flex flex-col gap-1 w-full max-w-[110px] mx-auto">
+                        <td class="py-2.5 px-2 align-middle text-center w-[112px]">
+                            <div class="flex flex-col gap-1 w-[104px] mx-auto">
                                 <!-- Top Tier: Main Status / Action -->
                                 @if($isMidtrans)
                                     @if($inv->status_bill_lay == '15')

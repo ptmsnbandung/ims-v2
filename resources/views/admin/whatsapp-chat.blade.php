@@ -3161,9 +3161,9 @@
                 </button>
                 <button type="button"
                         @click="submitBillingProof()"
-                        :disabled="proofSubmitting || !proofSelectedKode"
-                        class="px-5 py-2.5 rounded-xl text-xs font-bold text-white inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-45 shadow-sm"
-                        style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        :disabled="proofSubmitting"
+                        class="px-5 py-2.5 rounded-xl text-xs font-bold text-white inline-flex items-center gap-1.5 transition shadow-sm"
+                        :style="`background: linear-gradient(135deg, #10b981 0%, #059669 100%); opacity: ${(proofSubmitting || !proofSelectedKode) ? '0.5' : '1'}; cursor: ${proofSubmitting ? 'wait' : (!proofSelectedKode ? 'not-allowed' : 'pointer')};`">
                     <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.3" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
                     <span x-text="proofSubmitting ? 'Memproses...' : 'Konfirmasi & Approve Lunas'"></span>
                 </button>
@@ -4043,7 +4043,13 @@ function waChatApp() {
         },
 
         async submitBillingProof() {
-            if (!this.proofTargetMsg || !this.proofSelectedKode || this.proofSubmitting) return;
+            if (this.proofSubmitting) return;
+            if (!this.proofSelectedKode) {
+                this.proofFeedbackError = true;
+                this.proofFeedback = 'Silakan pilih invoice tagihan pelanggan terlebih dahulu.';
+                return;
+            }
+            if (!this.proofTargetMsg) return;
             this.proofSubmitting = true;
             this.proofFeedback = '';
             this.proofFeedbackError = false;

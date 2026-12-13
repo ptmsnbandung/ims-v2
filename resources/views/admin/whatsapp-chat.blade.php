@@ -50,11 +50,15 @@
     }
 
     /* Slim Custom Scrollbar (override global theme scrollbar) */
-    .wa-scroll::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
+    .wa-scroll {
+        scrollbar-width: auto !important;
+        scrollbar-color: auto !important;
+    }
+    .wa-scroll::-webkit-scrollbar { width: 4px !important; height: 4px !important; }
     .wa-scroll::-webkit-scrollbar-track { background: transparent !important; }
-    .wa-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.26) !important; border-radius: 999px !important; }
-    .wa-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.48) !important; }
-    .wa-scroll::-webkit-scrollbar-button { display: none !important; }
+    .wa-scroll::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.55) !important; border-radius: 999px !important; border: 0 !important; }
+    .wa-scroll::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.85) !important; }
+    .wa-scroll::-webkit-scrollbar-button { display: none !important; width: 0 !important; height: 0 !important; }
     .wa-no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
     .wa-no-scrollbar::-webkit-scrollbar { display: none !important; }
 

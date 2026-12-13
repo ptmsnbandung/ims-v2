@@ -800,23 +800,37 @@
 
     /* WhatsApp-Style Contact Info Drawer (Right Pane on Desktop / Fullscreen on Mobile) */
     .wa-info-pane {
-        width: 340px;
+        width: 0;
         flex-shrink: 0;
         background: #f0f2f5;
-        border-left: 1px solid #cbd5e1;
+        border-left: 0 solid #cbd5e1;
         display: flex;
         flex-direction: column;
         height: 100%;
         min-height: 0;
-        animation: waInfoEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        overflow: hidden;
+        opacity: 0;
+        transform: translateX(24px);
+        pointer-events: none;
+        transition: width 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), border-left-width 0.2s ease;
+    }
+    .wa-info-pane.wa-info-open {
+        width: 340px;
+        border-left-width: 1px;
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: auto;
+    }
+    .wa-info-pane-inner {
+        width: 340px;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
     }
     .dark .wa-info-pane {
         background: #0b141a;
         border-left-color: #2a3942;
-    }
-    @keyframes waInfoEnter {
-        from { opacity: 0; transform: translateX(18px); }
-        to   { opacity: 1; transform: translateX(0); }
     }
     @media (max-width: 1023px) {
         .wa-info-pane {
@@ -829,6 +843,18 @@
             height: auto !important;
             z-index: 75 !important;
             border-left: 0 !important;
+            transform: translateX(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .wa-info-pane.wa-info-open {
+            width: 100vw !important;
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .wa-info-pane-inner {
+            width: 100%;
         }
         .wa-shell.wa-fullscreen .wa-info-pane {
             top: 0 !important;
@@ -2326,32 +2352,28 @@
         </div>
 
         <!-- WhatsApp-Style Contact Info Drawer (Right Pane) -->
-        <template x-if="contactInfoOpen && activeConv">
-            <div class="wa-info-pane">
-                <!-- Info Header -->
-                <div class="wa-chat-header px-3.5 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5">
-                        <button type="button"
-                                @click="contactInfoOpen = false"
-                                title="Kembali ke Chat"
-                                class="p-1.5 -ml-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer inline-flex items-center justify-center">
-                            <!-- Mobile Back Arrow -->
-                            <svg class="lg:hidden w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
-                            </svg>
-                            <!-- Desktop Close X -->
-                            <svg class="hidden lg:block w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                        <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Info Kontak</h3>
+        <div class="wa-info-pane" :class="contactInfoOpen && activeConv ? 'wa-info-open' : ''">
+            <template x-if="activeConv">
+                <div class="wa-info-pane-inner">
+                    <!-- Info Header -->
+                    <div class="wa-chat-header px-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <button type="button"
+                                    @click="contactInfoOpen = false"
+                                    title="Tutup Info Kontak"
+                                    class="p-1.5 -ml-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer inline-flex items-center justify-center">
+                                <!-- Mobile Back Arrow -->
+                                <svg class="lg:hidden w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                                </svg>
+                                <!-- Desktop Close X -->
+                                <svg class="hidden lg:block w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">Info Kontak</h3>
+                        </div>
                     </div>
-                    <button type="button"
-                            @click="contactInfoOpen = false"
-                            class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                        Kembali
-                    </button>
-                </div>
 
                 <!-- Scrollable Profile Content -->
                 <div class="wa-scroll flex-1 overflow-y-auto space-y-2.5 pb-6">
@@ -2541,8 +2563,9 @@
                         </div>
                     </template>
                 </div>
-            </div>
-        </template>
+                </div>
+            </template>
+        </div>
     </div>
     <!-- Modal: Custom Confirm & Alert (Pengganti confirm/alert bawaan browser) -->
     <div x-show="confirmModal.open"

@@ -277,7 +277,7 @@ class WhatsAppChatController extends Controller
                 'status'       => $m->status,
                 'sent_by'      => $m->sent_by,
                 'time'         => $dt ? $dt->format('H:i') : '',
-                'date_label'   => $dt ? $dt->translatedFormat('d M Y') : '',
+                'date_label'   => $this->formatWaDateLabel($dt),
                 'reply_to'     => $parent ? [
                     'id'           => $parent->id,
                     'direction'    => $parent->direction,
@@ -1540,6 +1540,30 @@ class WhatsAppChatController extends Controller
         }
 
         return response()->json(['success' => true]);
+    }
+
+    protected function formatWaDateLabel(?Carbon $dt): string
+    {
+        if (!$dt) {
+            return '';
+        }
+        $tz = config('app.timezone', 'Asia/Jakarta');
+        $local = $dt->copy()->timezone($tz);
+        $today = now($tz)->startOfDay();
+        $dayStart = $local->copy()->startOfDay();
+        $diffDays = (int) $dayStart->diffInDays($today, false);
+
+        if ($diffDays === 0) {
+            return 'Hari Ini';
+        }
+        if ($diffDays === 1) {
+            return 'Kemarin';
+        }
+        if ($diffDays > 1 && $diffDays < 7) {
+            return $local->locale('id')->translatedFormat('l');
+        }
+
+        return $local->locale('id')->translatedFormat('d M Y');
     }
 
     protected static function ensureReplyColumn(): void

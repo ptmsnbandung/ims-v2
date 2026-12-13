@@ -66,34 +66,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/broadcast/template/{id}/delete', [BroadcastController::class, 'deleteTemplate'])->name('broadcast.template.delete');
         Route::get('/broadcast/history', [BroadcastController::class, 'history'])->name('broadcast.history');
 
-        // 3b. Live Chat & Monitoring WhatsApp Business
-        Route::prefix('whatsapp-chat')->name('wa-chat.')->group(function () {
-            Route::get('/', [WhatsAppChatController::class, 'index'])->name('index');
-            Route::get('/stream', [WhatsAppChatController::class, 'stream'])->name('stream');
-            Route::get('/conversations', [WhatsAppChatController::class, 'conversations'])->name('conversations');
-            Route::get('/messages/{waNumber}', [WhatsAppChatController::class, 'messages'])->name('messages');
-            Route::patch('/messages/{id}', [WhatsAppChatController::class, 'updateMessage'])->name('messages.update');
-            Route::delete('/messages/{id}', [WhatsAppChatController::class, 'deleteMessage'])->name('messages.delete');
-            Route::post('/send', [WhatsAppChatController::class, 'send'])->name('send');
-            Route::get('/customer-invoices', [WhatsAppChatController::class, 'customerInvoices'])->name('customer-invoices');
-            Route::post('/attach-proof', [WhatsAppChatController::class, 'attachPaymentProof'])->name('attach-proof');
-            Route::get('/quick-replies', [WhatsAppChatController::class, 'quickReplies'])->name('quick-replies.index');
-            Route::post('/quick-replies', [WhatsAppChatController::class, 'saveQuickReply'])->name('quick-replies.store');
-            Route::delete('/quick-replies/{id}', [WhatsAppChatController::class, 'deleteQuickReply'])->name('quick-replies.delete');
-            Route::get('/media-gallery', [WhatsAppChatController::class, 'mediaGallery'])->name('media-gallery');
-            Route::delete('/media-gallery/{id}', [WhatsAppChatController::class, 'deleteMedia'])->name('media-gallery.delete');
-            Route::get('/auto-reply', [WhatsAppChatController::class, 'getAutoReply'])->name('auto-reply.get');
-            Route::post('/auto-reply', [WhatsAppChatController::class, 'saveAutoReply'])->name('auto-reply.save');
-            Route::get('/contact-profile/{waNumber}', [WhatsAppChatController::class, 'contactProfile'])->name('contact-profile');
-            Route::get('/search-customers', [WhatsAppChatController::class, 'searchCustomers'])->name('search-customers');
-            Route::post('/link-customer', [WhatsAppChatController::class, 'linkCustomer'])->name('link-customer');
-            Route::delete('/link-customer/{waNumber}', [WhatsAppChatController::class, 'unlinkCustomer'])->name('unlink-customer');
-            Route::get('/push/vapid-key', [WhatsAppChatController::class, 'pushVapidKey'])->name('push.vapid-key');
-            Route::post('/push/subscribe', [WhatsAppChatController::class, 'pushSubscribe'])->name('push.subscribe');
-            Route::post('/push/unsubscribe', [WhatsAppChatController::class, 'pushUnsubscribe'])->name('push.unsubscribe');
-            Route::post('/push/test', [WhatsAppChatController::class, 'pushTest'])->name('push.test');
-        });
-
         // 4. Monitoring AI (Gemini Multi-Key Pooling & Token Usage)
         Route::get('/ai-monitor', [AiAssistantController::class, 'monitorView'])->name('ai-monitor');
         Route::post('/ai-monitor/ping', [AiAssistantController::class, 'monitorPing'])->name('ai-monitor.ping');
@@ -111,6 +83,34 @@ Route::middleware('auth')->group(function () {
             Route::post('/templates/save', [EmailController::class, 'saveTemplate'])->name('templates.save');
             Route::match(['post', 'delete'], '/templates/{id}/delete', [EmailController::class, 'deleteTemplate'])->name('templates.delete');
         });
+    });
+
+    // Routes Role Admin, Direktur & Finance: Live Chat WhatsApp Business
+    Route::middleware('role:admin,direktur,finance')->prefix('admin/whatsapp-chat')->name('admin.wa-chat.')->group(function () {
+        Route::get('/', [WhatsAppChatController::class, 'index'])->name('index');
+        Route::get('/stream', [WhatsAppChatController::class, 'stream'])->name('stream');
+        Route::get('/conversations', [WhatsAppChatController::class, 'conversations'])->name('conversations');
+        Route::get('/messages/{waNumber}', [WhatsAppChatController::class, 'messages'])->name('messages');
+        Route::patch('/messages/{id}', [WhatsAppChatController::class, 'updateMessage'])->name('messages.update');
+        Route::delete('/messages/{id}', [WhatsAppChatController::class, 'deleteMessage'])->name('messages.delete');
+        Route::post('/send', [WhatsAppChatController::class, 'send'])->name('send');
+        Route::get('/customer-invoices', [WhatsAppChatController::class, 'customerInvoices'])->name('customer-invoices');
+        Route::post('/attach-proof', [WhatsAppChatController::class, 'attachPaymentProof'])->name('attach-proof');
+        Route::get('/quick-replies', [WhatsAppChatController::class, 'quickReplies'])->name('quick-replies.index');
+        Route::post('/quick-replies', [WhatsAppChatController::class, 'saveQuickReply'])->name('quick-replies.store');
+        Route::delete('/quick-replies/{id}', [WhatsAppChatController::class, 'deleteQuickReply'])->name('quick-replies.delete');
+        Route::get('/media-gallery', [WhatsAppChatController::class, 'mediaGallery'])->name('media-gallery');
+        Route::delete('/media-gallery/{id}', [WhatsAppChatController::class, 'deleteMedia'])->name('media-gallery.delete');
+        Route::get('/auto-reply', [WhatsAppChatController::class, 'getAutoReply'])->name('auto-reply.get');
+        Route::post('/auto-reply', [WhatsAppChatController::class, 'saveAutoReply'])->name('auto-reply.save');
+        Route::get('/contact-profile/{waNumber}', [WhatsAppChatController::class, 'contactProfile'])->name('contact-profile');
+        Route::get('/search-customers', [WhatsAppChatController::class, 'searchCustomers'])->name('search-customers');
+        Route::post('/link-customer', [WhatsAppChatController::class, 'linkCustomer'])->name('link-customer');
+        Route::delete('/link-customer/{waNumber}', [WhatsAppChatController::class, 'unlinkCustomer'])->name('unlink-customer');
+        Route::get('/push/vapid-key', [WhatsAppChatController::class, 'pushVapidKey'])->name('push.vapid-key');
+        Route::post('/push/subscribe', [WhatsAppChatController::class, 'pushSubscribe'])->name('push.subscribe');
+        Route::post('/push/unsubscribe', [WhatsAppChatController::class, 'pushUnsubscribe'])->name('push.unsubscribe');
+        Route::post('/push/test', [WhatsAppChatController::class, 'pushTest'])->name('push.test');
     });
 
     // Midtrans Payment Gateway Webhook (Auto Unsuspend Callback)

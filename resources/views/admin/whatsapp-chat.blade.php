@@ -1951,11 +1951,25 @@
                                 </template>
 
                                 <!-- Message Bubble with Avatar -->
-                                <div class="wa-msg-row-wrap"
+                                <div class="wa-msg-row-wrap relative"
+                                     @touchstart.passive="onMsgTouchStart(msg, $event)"
+                                     @touchmove.passive="onMsgTouchMove(msg, $event)"
+                                     @touchend="onMsgTouchEnd(msg)"
+                                     @touchcancel="onMsgTouchEnd(msg)"
+                                     :style="swipeMsgId === msg.id ? ('transform: translateX(' + swipeOffset + 'px); transition: none;') : 'transform: translateX(0); transition: transform 0.18s ease;'"
                                      :class="[
                                         msg.direction === 'outbound' ? 'flex justify-end items-start gap-1.5' : 'flex justify-start items-start gap-1.5',
                                         (idx > 0 && displayedMessages[idx - 1].direction === msg.direction && msg.date_label === displayedMessages[idx - 1].date_label) ? 'mt-1' : 'mt-3'
                                      ]">
+                                    <!-- Mobile Swipe-Right Reply Indicator -->
+                                    <div x-show="swipeMsgId === msg.id && swipeOffset > 12"
+                                         style="display: none; left: -34px;"
+                                         :class="swipeOffset >= 52 ? 'bg-emerald-500 text-white scale-110' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200'"
+                                         class="absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center shadow-sm transition-colors pointer-events-none">
+                                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+                                        </svg>
+                                    </div>
                                     <!-- Inbound Avatar (Left, shown on first bubble of group) -->
                                     <template x-if="msg.direction !== 'outbound'">
                                         <div class="w-7 h-7 shrink-0">
@@ -3060,6 +3074,13 @@ function waChatApp() {
         })(),
         replyText: '',
         replyingTo: null,
+        swipeMsgId: null,
+        swipeOffset: 0,
+        swipeStartX: 0,
+        swipeStartY: 0,
+        swipeLocked: false,
+        swipeVertical: false,
+        swipeHapticDone: false,
         selectedFile: null,
         selectedFilePreview: null,
         selectedTemplateMedia: null,
@@ -4388,6 +4409,52 @@ function waChatApp() {
 
         cancelReply() {
             this.replyingTo = null;
+        },
+
+        onMsgTouchStart(msg, event) {
+            if (!this.isMobile || !event.touches || event.touches.length !== 1) return;
+            this.swipeMsgId = msg.id;
+            this.swipeOffset = 0;
+            this.swipeStartX = event.touches[0].clientX;
+            this.swipeStartY = event.touches[0].clientY;
+            this.swipeLocked = false;
+            this.swipeVertical = false;
+            this.swipeHapticDone = false;
+        },
+
+        onMsgTouchMove(msg, event) {
+            if (this.swipeMsgId !== msg.id || this.swipeVertical || !event.touches || event.touches.length !== 1) return;
+            const dx = event.touches[0].clientX - this.swipeStartX;
+            const dy = Math.abs(event.touches[0].clientY - this.swipeStartY);
+            if (!this.swipeLocked && dy > 14 && dy > Math.abs(dx)) {
+                this.swipeVertical = true;
+                this.swipeMsgId = null;
+                this.swipeOffset = 0;
+                return;
+            }
+            if (dx > 8) {
+                this.swipeLocked = true;
+                this.swipeOffset = Math.min(72, dx * 0.85);
+                if (this.swipeOffset >= 52 && !this.swipeHapticDone) {
+                    this.swipeHapticDone = true;
+                    if (navigator.vibrate) {
+                        try { navigator.vibrate(15); } catch (e) {}
+                    }
+                }
+            } else {
+                this.swipeOffset = 0;
+            }
+        },
+
+        onMsgTouchEnd(msg) {
+            if (this.swipeMsgId === msg.id && this.swipeOffset >= 52) {
+                this.startReplyTo(msg);
+            }
+            this.swipeMsgId = null;
+            this.swipeOffset = 0;
+            this.swipeLocked = false;
+            this.swipeVertical = false;
+            this.swipeHapticDone = false;
         },
 
         copyMessageText(msg) {

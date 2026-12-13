@@ -3951,6 +3951,13 @@ function waChatApp() {
             const wasClosed = !this.activeConv;
             this.activeConv = conv;
             this.sendError = '';
+            if (!this.isMobile && !conv.is_blocked) {
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                        if (this.$refs.replyInput) this.$refs.replyInput.focus();
+                    }, 30);
+                });
+            }
             if (window.innerWidth < 1024 && (wasClosed || (history.state && history.state.waChatView !== 'thread'))) {
                 try {
                     history.pushState({ waChatView: 'thread', wa: conv.wa_number }, '', window.location.pathname + window.location.search);

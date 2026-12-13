@@ -402,6 +402,16 @@
         background: #202c33 !important;
         border-left-color: #10b981 !important;
     }
+    .wa-conv-menu-trigger {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.14s ease, background-color 0.14s ease;
+    }
+    .wa-conv-row:hover .wa-conv-menu-trigger,
+    .wa-conv-menu-trigger.is-open {
+        opacity: 1;
+        pointer-events: auto;
+    }
 
     /* Authentic WhatsApp-Style Subtle Doodle Wallpaper Texture */
     .wa-canvas {
@@ -1162,7 +1172,7 @@
                 </template>
 
                 <template x-for="conv in filteredConversations" :key="conv.wa_number">
-                    <div class="relative group" :class="convMenuOpen === conv.wa_number ? 'z-30' : ''">
+                    <div class="wa-conv-row relative" :class="convMenuOpen === conv.wa_number ? 'z-30' : ''">
                         <div role="button"
                              tabindex="0"
                              @click="selectConversation(conv)"
@@ -1234,9 +1244,9 @@
                                         </template>
                                         <button type="button"
                                                 @click.stop="toggleConvMenu(conv.wa_number)"
-                                                :class="convMenuOpen === conv.wa_number ? 'opacity-100 bg-slate-200/80 dark:bg-slate-700/80' : 'opacity-65 sm:opacity-0 group-hover:opacity-100'"
+                                                :class="convMenuOpen === conv.wa_number ? 'is-open bg-slate-200/80 dark:bg-slate-700/80' : ''"
                                                 title="Menu obrolan"
-                                                class="w-5 h-5 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                                                class="wa-conv-menu-trigger w-5 h-5 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">
                                             <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                                             </svg>

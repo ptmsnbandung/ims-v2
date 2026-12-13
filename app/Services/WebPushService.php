@@ -136,7 +136,7 @@ class WebPushService
                 'body'  => $body,
                 'url'   => $url,
                 'tag'   => $tag ?: ('ims-wa-' . time()),
-                'icon'  => '/icons/notif-icon.png',
+                'icon'  => '/icons/wa-notif-icon.png',
                 'badge' => '/icons/wa-badge.png',
             ], JSON_UNESCAPED_UNICODE);
 

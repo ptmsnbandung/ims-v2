@@ -4197,7 +4197,7 @@
 
             const options = {
                 body: body || 'Pesan baru masuk',
-                icon: '{{ asset("icons/notif-icon.png") }}',
+                icon: '{{ asset("icons/wa-notif-icon.png") }}',
                 badge: '{{ asset("icons/wa-badge.png") }}',
                 tag: tag || ('ims-wa-' + Date.now()),
                 renotify: true,

@@ -1272,7 +1272,7 @@
 
                         <!-- WhatsApp-style Hover Dropdown Menu -->
                         <div x-show="convMenuOpen === conv.wa_number"
-                             @click.away="if (convMenuOpen === conv.wa_number && (Date.now() - convMenuOpenedAt) > 400) convMenuOpen = null"
+                             @click.away="if (convMenuOpen === conv.wa_number && !convLongPressActive) convMenuOpen = null"
                              @click.stop
                              x-transition.opacity
                              style="display: none; top: calc(100% - 6px); right: 12px; z-index: 60;"
@@ -3125,7 +3125,7 @@ function waChatApp() {
         contactProfileLoading: false,
         contactProfile: null,
         convMenuOpen: null,
-        convMenuOpenedAt: 0,
+        convLongPressActive: false,
         convLongPressTimer: null,
         convLongPressTriggered: false,
         headerMenuOpen: false,
@@ -4066,16 +4066,17 @@ function waChatApp() {
         },
 
         toggleConvMenu(waNumber) {
-            this.convMenuOpenedAt = Date.now();
+            this.convLongPressActive = false;
             this.convMenuOpen = (this.convMenuOpen === waNumber) ? null : waNumber;
         },
 
         startConvLongPress(conv) {
             this.cancelConvLongPress();
             this.convLongPressTriggered = false;
+            this.convLongPressActive = false;
             this.convLongPressTimer = setTimeout(() => {
                 this.convLongPressTriggered = true;
-                this.convMenuOpenedAt = Date.now();
+                this.convLongPressActive = true;
                 this.convMenuOpen = conv.wa_number;
                 if (navigator.vibrate) {
                     try { navigator.vibrate(25); } catch (e) {}
@@ -4087,6 +4088,9 @@ function waChatApp() {
             if (this.convLongPressTimer) {
                 clearTimeout(this.convLongPressTimer);
                 this.convLongPressTimer = null;
+            }
+            if (this.convLongPressActive) {
+                setTimeout(() => { this.convLongPressActive = false; }, 350);
             }
         },
 

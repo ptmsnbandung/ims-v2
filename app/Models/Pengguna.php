@@ -263,6 +263,19 @@ class Pengguna extends Model implements AuthenticatableContract
     }
 
     /**
+     * Check if user can access WhatsApp Business Live Chat.
+     * Finance access is restricted to kode_pengguna 'pg67388x'.
+     */
+    public function canAccessWaChat(): bool
+    {
+        if ($this->hasRole(['admin', 'direktur'])) {
+            return true;
+        }
+
+        return $this->hasRole('finance') && (string) $this->kode_pengguna === 'pg67388x';
+    }
+
+    /**
      * Badge CSS classes based on role
      */
     public function getRoleBadgeClassesAttribute(): string

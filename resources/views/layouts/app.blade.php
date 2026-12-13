@@ -1790,8 +1790,8 @@
                         <div class="ims-tooltip">Billing Registrasi</div>
                     </div>
 
-                    @if(auth()->user()?->hasRole('finance') && !auth()->user()?->hasRole(['admin', 'direktur']))
-                    <!-- WhatsApp (Khusus Akun Finance) -->
+                    @if(auth()->user()?->canAccessWaChat() && !auth()->user()?->hasRole(['admin', 'direktur']))
+                    <!-- WhatsApp (Khusus Akun Finance pg67388x) -->
                     <div class="ims-nav-wrapper">
                         <a href="{{ route('admin.wa-chat.index') }}"
                            class="ims-nav-item ims-nav-wa {{ request()->routeIs('admin.wa-chat*') ? 'active' : '' }}"
@@ -4247,7 +4247,7 @@
 
         window._imsWebPushSubscribed = false;
         window.imsSubscribeWebPush = async function() {
-            @if(!auth()->user()?->hasRole(['admin', 'direktur', 'finance']))
+            @if(!auth()->user()?->canAccessWaChat())
             return { ok: false, error: 'Role tidak diizinkan' };
             @endif
             if (!('serviceWorker' in navigator) || !('PushManager' in window)) {

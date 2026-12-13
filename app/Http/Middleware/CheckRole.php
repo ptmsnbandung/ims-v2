@@ -42,6 +42,10 @@ class CheckRole
             abort(403, 'Anda tidak memiliki hak akses untuk halaman ini.');
         }
 
+        if ($request->routeIs('admin.wa-chat.*') && ! $user->canAccessWaChat()) {
+            abort(403, 'Anda tidak memiliki hak akses untuk halaman ini.');
+        }
+
         // Strict read-only guard for CEO: prevent any state mutation
         if ($user->isCeo() && !in_array($request->method(), ['GET', 'HEAD', 'OPTIONS'])) {
             if (!$request->routeIs('logout') && !$request->routeIs('profile.password')) {

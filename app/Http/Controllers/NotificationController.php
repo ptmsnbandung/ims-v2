@@ -652,9 +652,9 @@ class NotificationController extends Controller
         }
 
         // -------------------------------------------------------------
-        // 8. PESAN WHATSAPP BUSINESS MASUK -> ADMIN, DIREKTUR & FINANCE (GLOBAL DI SEMUA HALAMAN & PWA)
+        // 8. PESAN WHATSAPP BUSINESS MASUK -> ADMIN, DIREKTUR & FINANCE TERTENTU (GLOBAL DI SEMUA HALAMAN & PWA)
         // -------------------------------------------------------------
-        if (($isAdminOrDirektur || $isFinance) && $this->hasTableFast('tb_wa_messages')) {
+        if ($user->canAccessWaChat() && $this->hasTableFast('tb_wa_messages')) {
             try {
                 $newWaMessages = DB::table('tb_wa_messages')
                     ->where('direction', 'inbound')

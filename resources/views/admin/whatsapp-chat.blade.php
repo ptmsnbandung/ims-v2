@@ -323,6 +323,8 @@
     }
 
     .wa-chat-header {
+        position: relative;
+        z-index: 30;
         height: 64px;
         flex-shrink: 0;
         background: #ffffff;
@@ -1260,9 +1262,9 @@
                         <div x-show="convMenuOpen === conv.wa_number"
                              @click.away="if (convMenuOpen === conv.wa_number) convMenuOpen = null"
                              @click.stop
-                             x-transition.opacity.scale.95
-                             style="display: none;"
-                             class="absolute right-3 top-11 w-56 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl py-1.5 z-50 text-xs">
+                             x-transition.opacity
+                             style="display: none; top: calc(100% - 6px); right: 12px; z-index: 60;"
+                             class="absolute w-56 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl py-1.5 text-xs">
                             <button type="button"
                                     @click="toggleMuteConv(conv)"
                                     class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center gap-2.5 cursor-pointer transition">
@@ -1831,9 +1833,9 @@
 
                             <!-- Header 3-Dot Dropdown Menu -->
                             <div x-show="headerMenuOpen"
-                                 x-transition.opacity.scale.95
-                                 style="display: none;"
-                                 class="absolute right-0 top-11 w-56 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl py-1.5 z-50 text-xs">
+                                 x-transition.opacity
+                                 style="display: none; top: 100%; right: 0; margin-top: 6px; z-index: 60;"
+                                 class="absolute w-56 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl py-1.5 text-xs">
                                 <button type="button"
                                         @click="openChatSearch()"
                                         class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center gap-2.5 cursor-pointer transition">

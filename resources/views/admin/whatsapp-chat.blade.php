@@ -2261,8 +2261,8 @@
                 <div class="relative">
                     <input type="text"
                            x-ref="linkCustSearchInput"
-                           x-model.debounce.250ms="linkCustQuery"
-                           @input="searchCustomersToLink()"
+                           x-model="linkCustQuery"
+                           @input.debounce.250ms="searchCustomersToLink()"
                            placeholder="Ketik nama pelanggan, #ID internet, atau nomor HP..."
                            class="wa-search w-full pl-9 pr-3 py-2 text-xs rounded-xl">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">

@@ -1319,44 +1319,103 @@ class WhatsAppChatController extends Controller
     public function searchCustomers(Request $request): JsonResponse
     {
         $q = trim((string) $request->query('q', ''));
-        if ($q === '' || !Schema::hasTable('view_batchjob')) {
+        if ($q === '') {
             return response()->json(['customers' => []]);
         }
 
-        $cols = Schema::getColumnListing('view_batchjob');
-        $nameCol = collect(['nama_pelanggan', 'nama_penduduk', 'nama_p', 'nama'])->first(fn ($c) => in_array($c, $cols, true));
-        if (!$nameCol) {
-            return response()->json(['customers' => []]);
+        $results = collect();
+
+        try {
+            if (Schema::hasTable('view_batchjob')) {
+                $cols = Schema::getColumnListing('view_batchjob');
+                $nameCol = collect(['nama_pelanggan', 'nama_penduduk', 'nama_p', 'nama'])->first(fn ($c) => in_array($c, $cols, true));
+                if ($nameCol) {
+                    $select = ['nomor_internet', "{$nameCol} as nama_pelanggan"];
+                    foreach (['nomor_hp', 'nama_kategori_bandwith', 'alamat_pasang', 'alamat_p'] as $c) {
+                        if (in_array($c, $cols, true)) {
+                            $select[] = $c;
+                        }
+                    }
+
+                    $results = DB::table('view_batchjob')
+                        ->where(function ($query) use ($q, $nameCol, $cols) {
+                            $query->where('nomor_internet', 'like', "%{$q}%")
+                                ->orWhere($nameCol, 'like', "%{$q}%");
+                            if (in_array('nomor_hp', $cols, true)) {
+                                $query->orWhere('nomor_hp', 'like', "%{$q}%");
+                            }
+                        })
+                        ->select($select)
+                        ->orderBy($nameCol)
+                        ->limit(12)
+                        ->get()
+                        ->map(fn ($r) => [
+                            'nomor_internet' => $r->nomor_internet,
+                            'nama_pelanggan' => $r->nama_pelanggan ?: $r->nomor_internet,
+                            'nomor_hp'       => $r->nomor_hp ?? null,
+                            'paket'          => $r->nama_kategori_bandwith ?? null,
+                            'alamat'         => $r->alamat_pasang ?? $r->alamat_p ?? null,
+                        ]);
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('WhatsAppChatController searchCustomers view_batchjob error: ' . $e->getMessage());
         }
 
-        $select = ['nomor_internet', "{$nameCol} as nama_pelanggan"];
-        foreach (['nomor_hp', 'nama_kategori_bandwith', 'alamat_pasang', 'alamat_p'] as $c) {
-            if (in_array($c, $cols, true)) {
-                $select[] = $c;
+        if ($results->isEmpty() && Schema::hasTable('trx_batchjob_register')) {
+            try {
+                $regCols = Schema::getColumnListing('trx_batchjob_register');
+                $regNameCol = collect(['nama_pelanggan', 'nama_p', 'nama'])->first(fn ($c) => in_array($c, $regCols, true));
+                $mpOk = Schema::hasTable('m_pelanggan') && in_array('nik_penduduk', $regCols, true);
+
+                $query = DB::table('trx_batchjob_register as reg');
+                $select = ['reg.nomor_internet'];
+                if ($mpOk) {
+                    $mpCols = Schema::getColumnListing('m_pelanggan');
+                    $mpNameCol = collect(['nama_penduduk', 'nama_pelanggan', 'nama_p', 'nama'])->first(fn ($c) => in_array($c, $mpCols, true));
+                    $query->leftJoin('m_pelanggan as mp', 'mp.nik_penduduk', '=', 'reg.nik_penduduk');
+                    if ($mpNameCol && $regNameCol) {
+                        $select[] = DB::raw("COALESCE(NULLIF(mp.{$mpNameCol}, ''), reg.{$regNameCol}, reg.nomor_internet) as nama_pelanggan");
+                    } elseif ($mpNameCol) {
+                        $select[] = "mp.{$mpNameCol} as nama_pelanggan";
+                    } elseif ($regNameCol) {
+                        $select[] = "reg.{$regNameCol} as nama_pelanggan";
+                    }
+                    if (in_array('nomor_hp', $mpCols, true)) {
+                        $select[] = 'mp.nomor_hp';
+                    }
+                } elseif ($regNameCol) {
+                    $select[] = "reg.{$regNameCol} as nama_pelanggan";
+                }
+
+                $rows = $query->where(function ($w) use ($q, $regNameCol, $mpOk) {
+                    $w->where('reg.nomor_internet', 'like', "%{$q}%");
+                    if ($regNameCol) {
+                        $w->orWhere("reg.{$regNameCol}", 'like', "%{$q}%");
+                    }
+                    if ($mpOk) {
+                        $w->orWhere('mp.nama_penduduk', 'like', "%{$q}%")
+                          ->orWhere('mp.nomor_hp', 'like', "%{$q}%");
+                    }
+                })
+                ->select($select)
+                ->limit(12)
+                ->get()
+                ->map(fn ($r) => [
+                    'nomor_internet' => $r->nomor_internet,
+                    'nama_pelanggan' => $r->nama_pelanggan ?? $r->nomor_internet,
+                    'nomor_hp'       => $r->nomor_hp ?? null,
+                    'paket'          => null,
+                    'alamat'         => null,
+                ]);
+
+                $results = $rows;
+            } catch (\Throwable $e) {
+                Log::warning('WhatsAppChatController searchCustomers register fallback error: ' . $e->getMessage());
             }
         }
 
-        $rows = DB::table('view_batchjob')
-            ->where(function ($query) use ($q, $nameCol, $cols) {
-                $query->where('nomor_internet', 'like', "%{$q}%")
-                    ->orWhere($nameCol, 'like', "%{$q}%");
-                if (in_array('nomor_hp', $cols, true)) {
-                    $query->orWhere('nomor_hp', 'like', "%{$q}%");
-                }
-            })
-            ->select($select)
-            ->orderBy($nameCol)
-            ->limit(12)
-            ->get()
-            ->map(fn ($r) => [
-                'nomor_internet' => $r->nomor_internet,
-                'nama_pelanggan' => $r->nama_pelanggan,
-                'nomor_hp'       => $r->nomor_hp ?? null,
-                'paket'          => $r->nama_kategori_bandwith ?? null,
-                'alamat'         => $r->alamat_pasang ?? $r->alamat_p ?? null,
-            ]);
-
-        return response()->json(['customers' => $rows]);
+        return response()->json(['customers' => $results->values()]);
     }
 
     public function linkCustomer(Request $request): JsonResponse

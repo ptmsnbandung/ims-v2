@@ -1,4 +1,4 @@
-const SW_VERSION = 'ims-pwa-v6';
+const SW_VERSION = 'ims-pwa-v7';
 
 self.addEventListener('install', () => {
     self.skipWaiting();
@@ -37,8 +37,8 @@ self.addEventListener('push', (event) => {
         body: 'Pesan WhatsApp baru masuk',
         url: '/admin/whatsapp-chat',
         tag: 'ims-wa-push-' + Date.now(),
-        icon: '/icons/wa-notif-icon.png',
-        badge: '/icons/wa-badge.png',
+        icon: '/icons/wa-notif-icon.png?v=2',
+        badge: '/icons/wa-badge.png?v=2',
     };
 
     if (event.data) {
@@ -55,8 +55,8 @@ self.addEventListener('push', (event) => {
     event.waitUntil(
         self.registration.showNotification(data.title, {
             body: data.body,
-            icon: data.icon || '/icons/wa-notif-icon.png',
-            badge: data.badge || '/icons/wa-badge.png',
+            icon: data.icon || '/icons/wa-notif-icon.png?v=2',
+            badge: data.badge || '/icons/wa-badge.png?v=2',
             tag: data.tag,
             renotify: true,
             vibrate: [180, 80, 180],

@@ -4210,8 +4210,8 @@
 
             const options = {
                 body: body || 'Pesan baru masuk',
-                icon: '{{ asset("icons/wa-notif-icon.png") }}',
-                badge: '{{ asset("icons/wa-badge.png") }}',
+                icon: '{{ asset("icons/wa-notif-icon.png?v=2") }}',
+                badge: '{{ asset("icons/wa-badge.png?v=2") }}',
                 tag: tag || ('ims-wa-' + Date.now()),
                 renotify: true,
                 vibrate: [150, 80, 150],

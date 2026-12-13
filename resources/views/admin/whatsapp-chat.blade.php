@@ -952,6 +952,10 @@
         box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
         z-index: 60;
     }
+    .wa-msg-menu.wa-msg-menu-up {
+        top: auto;
+        bottom: 28px;
+    }
     .dark .wa-msg-menu {
         background: #233138;
         border-color: #374248;
@@ -1993,14 +1997,14 @@
                                      <template x-if="msg.direction === 'outbound'">
                                          <div class="relative self-center shrink-0" @click.away="if (openMsgMenuId === msg.id) openMsgMenuId = null">
                                              <button type="button"
-                                                     @click.stop="toggleMsgMenu(msg.id)"
+                                                     @click.stop="toggleMsgMenu(msg.id, $event)"
                                                      :class="openMsgMenuId === msg.id ? 'wa-msg-more-btn wa-msg-more-open' : 'wa-msg-more-btn'"
                                                      title="Opsi pesan">
                                                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
                                                      <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
                                                  </svg>
                                              </button>
-                                             <div x-show="openMsgMenuId === msg.id" x-cloak class="wa-msg-menu" style="right: 0;">
+                                             <div x-show="openMsgMenuId === msg.id" x-cloak :class="openMsgMenuUp ? 'wa-msg-menu wa-msg-menu-up' : 'wa-msg-menu'" style="right: 0;">
                                                  <button type="button" @click="startReplyTo(msg)" class="wa-msg-menu-item text-slate-700 dark:text-slate-200">
                                                      <svg class="w-3.5 h-3.5 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" /></svg>
                                                      <span>Balas</span>
@@ -2097,14 +2101,14 @@
                                     <template x-if="msg.direction !== 'outbound'">
                                         <div class="relative self-center shrink-0" @click.away="if (openMsgMenuId === msg.id) openMsgMenuId = null">
                                             <button type="button"
-                                                    @click.stop="toggleMsgMenu(msg.id)"
+                                                    @click.stop="toggleMsgMenu(msg.id, $event)"
                                                     :class="openMsgMenuId === msg.id ? 'wa-msg-more-btn wa-msg-more-open' : 'wa-msg-more-btn'"
                                                     title="Opsi pesan">
                                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
                                                     <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
                                                 </svg>
                                             </button>
-                                            <div x-show="openMsgMenuId === msg.id" x-cloak class="wa-msg-menu" style="left: 0;">
+                                            <div x-show="openMsgMenuId === msg.id" x-cloak :class="openMsgMenuUp ? 'wa-msg-menu wa-msg-menu-up' : 'wa-msg-menu'" style="left: 0;">
                                                 <button type="button" @click="startReplyTo(msg)" class="wa-msg-menu-item text-slate-700 dark:text-slate-200">
                                                     <svg class="w-3.5 h-3.5 text-emerald-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3" /></svg>
                                                     <span>Balas</span>
@@ -3191,6 +3195,7 @@ function waChatApp() {
         chatSearchQuery: '',
         linkTargetConv: null,
         openMsgMenuId: null,
+        openMsgMenuUp: false,
         editMsgModalOpen: false,
         editMsgId: null,
         editMsgText: '',
@@ -4401,8 +4406,20 @@ function waChatApp() {
             }
         },
 
-        toggleMsgMenu(id) {
-            this.openMsgMenuId = (this.openMsgMenuId === id) ? null : id;
+        toggleMsgMenu(id, event = null) {
+            if (this.openMsgMenuId === id) {
+                this.openMsgMenuId = null;
+                return;
+            }
+            this.openMsgMenuUp = false;
+            if (event && event.currentTarget && this.$refs.chatScroll) {
+                const btnRect = event.currentTarget.getBoundingClientRect();
+                const scrollRect = this.$refs.chatScroll.getBoundingClientRect();
+                if (scrollRect.bottom - btnRect.bottom < 190) {
+                    this.openMsgMenuUp = true;
+                }
+            }
+            this.openMsgMenuId = id;
         },
 
         startReplyTo(msg) {

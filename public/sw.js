@@ -1,4 +1,4 @@
-const SW_VERSION = 'ims-pwa-v4';
+const SW_VERSION = 'ims-pwa-v5';
 
 self.addEventListener('install', () => {
     self.skipWaiting();
@@ -38,7 +38,7 @@ self.addEventListener('push', (event) => {
         url: '/admin/whatsapp-chat',
         tag: 'ims-wa-push-' + Date.now(),
         icon: '/icons/notif-icon.png',
-        badge: '/icons/notif-icon.png',
+        badge: '/icons/wa-badge.png',
     };
 
     if (event.data) {
@@ -56,7 +56,7 @@ self.addEventListener('push', (event) => {
         self.registration.showNotification(data.title, {
             body: data.body,
             icon: data.icon || '/icons/notif-icon.png',
-            badge: data.badge || '/icons/notif-icon.png',
+            badge: data.badge || '/icons/wa-badge.png',
             tag: data.tag,
             renotify: true,
             vibrate: [180, 80, 180],

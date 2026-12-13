@@ -1645,7 +1645,27 @@
 
             <!-- Active Conversation -->
             <template x-if="activeConv">
-                <div class="wa-thread-enter flex flex-col h-full min-h-0" :key="activeConv.wa_number">
+                <div class="wa-thread-enter relative flex flex-col h-full min-h-0"
+                     :key="activeConv.wa_number"
+                     @dragenter.prevent="onDragEnter($event)"
+                     @dragover.prevent
+                     @dragleave.prevent="onDragLeave($event)"
+                     @drop.prevent="onDropFile($event)">
+                    <!-- Drag & Drop Overlay -->
+                    <div x-show="isDraggingFile"
+                         x-transition.opacity
+                         style="display: none;"
+                         class="absolute inset-0 z-40 bg-emerald-950/70 backdrop-blur-[2px] flex items-center justify-center p-6 pointer-events-none">
+                        <div class="w-full max-w-sm rounded-2xl border-2 border-dashed border-emerald-400 bg-slate-900/90 px-6 py-8 text-center shadow-2xl">
+                            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                                </svg>
+                            </div>
+                            <div class="text-sm font-bold text-white">Lepas file atau gambar di sini</div>
+                            <div class="text-xs text-emerald-300/80 mt-1">Gambar atau dokumen akan langsung dilampirkan</div>
+                        </div>
+                    </div>
                     <!-- Chat Header -->
                     <div class="wa-chat-header px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -2010,6 +2030,7 @@
                                           x-model="replyText"
                                           @input="onReplyInput()"
                                           @keydown="onReplyKeydown($event)"
+                                          @paste="onPasteReply($event)"
                                           rows="1"
                                           style="height: 36px; max-height: 150px; overflow-y: hidden; line-height: 20px; padding: 8px 6px;"
                                           :placeholder="selectedFile ? (isMobile ? 'Keterangan...' : 'Tambahkan keterangan (opsional)...') : (isMobile ? 'Ketik pesan...' : 'Ketik pesan balasan atau / untuk template...')"
@@ -2803,6 +2824,8 @@ function waChatApp() {
         selectedFile: null,
         selectedFilePreview: null,
         selectedTemplateMedia: null,
+        isDraggingFile: false,
+        dragCounter: 0,
         emojiOpen: false,
         emojiTab: 'sering',
         emojiCategories: [
@@ -4006,15 +4029,14 @@ function waChatApp() {
             }
         },
 
-        onFileSelected(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
+        attachFile(file) {
+            if (!file) return false;
             if (file.size > 16 * 1024 * 1024) {
                 this.sendError = 'Ukuran file maksimal 16 MB.';
-                event.target.value = '';
-                return;
+                return false;
             }
             this.sendError = '';
+            this.selectedTemplateMedia = null;
             this.selectedFile = file;
             if (this.selectedFilePreview) {
                 URL.revokeObjectURL(this.selectedFilePreview);
@@ -4024,6 +4046,52 @@ function waChatApp() {
                 this.selectedFilePreview = URL.createObjectURL(file);
             }
             this.$nextTick(() => this.$refs.replyInput && this.$refs.replyInput.focus());
+            return true;
+        },
+
+        onFileSelected(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!this.attachFile(file)) {
+                event.target.value = '';
+            }
+        },
+
+        onDragEnter(event) {
+            if (!event.dataTransfer || !Array.from(event.dataTransfer.types || []).includes('Files')) return;
+            this.dragCounter++;
+            this.isDraggingFile = true;
+        },
+
+        onDragLeave() {
+            this.dragCounter = Math.max(0, this.dragCounter - 1);
+            if (this.dragCounter === 0) {
+                this.isDraggingFile = false;
+            }
+        },
+
+        onDropFile(event) {
+            this.dragCounter = 0;
+            this.isDraggingFile = false;
+            const file = event.dataTransfer?.files && event.dataTransfer.files[0];
+            if (file) {
+                this.attachFile(file);
+            }
+        },
+
+        onPasteReply(event) {
+            const items = Array.from(event.clipboardData?.items || []);
+            const fileItem = items.find(i => i.kind === 'file' && i.type?.startsWith('image/'))
+                || items.find(i => i.kind === 'file');
+            let file = fileItem ? fileItem.getAsFile() : (event.clipboardData?.files?.[0] || null);
+            if (!file) return;
+
+            event.preventDefault();
+            if ((!file.name || file.name === 'image.png') && file.type?.startsWith('image/')) {
+                const ext = (file.type.split('/')[1] || 'png').replace(/[^a-z0-9]/gi, '');
+                file = new File([file], `paste-${Date.now()}.${ext}`, { type: file.type });
+            }
+            this.attachFile(file);
         },
 
         clearAttachment() {

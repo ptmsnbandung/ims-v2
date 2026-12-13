@@ -392,6 +392,8 @@
         border-left: 3px solid transparent;
         transition: background-color 0.14s ease;
         outline: none;
+        -webkit-touch-callout: none;
+        user-select: none;
     }
     .wa-conv-item:focus { outline: none; }
     .wa-conv-item:hover { background: #f8fafc; }
@@ -413,6 +415,11 @@
     .wa-conv-menu-trigger.is-open {
         opacity: 1;
         pointer-events: auto;
+    }
+    @media (hover: none), (max-width: 1023px) {
+        .wa-conv-menu-trigger {
+            display: none !important;
+        }
     }
 
     /* Authentic WhatsApp-Style Subtle Doodle Wallpaper Texture */
@@ -1179,6 +1186,11 @@
                              tabindex="0"
                              @click="selectConversation(conv)"
                              @keydown.enter.prevent="selectConversation(conv)"
+                             @touchstart.passive="startConvLongPress(conv)"
+                             @touchmove.passive="cancelConvLongPress()"
+                             @touchend="cancelConvLongPress()"
+                             @touchcancel="cancelConvLongPress()"
+                             @contextmenu.prevent="if (isMobile) toggleConvMenu(conv.wa_number)"
                              :class="activeConv && activeConv.wa_number === conv.wa_number ? 'wa-conv-item wa-conv-active' : 'wa-conv-item'"
                              class="w-full text-left px-3.5 py-3 flex items-center gap-3 cursor-pointer">
                             <!-- Avatar -->
@@ -3113,6 +3125,8 @@ function waChatApp() {
         contactProfileLoading: false,
         contactProfile: null,
         convMenuOpen: null,
+        convLongPressTimer: null,
+        convLongPressTriggered: false,
         headerMenuOpen: false,
         chatSearchOpen: false,
         chatSearchQuery: '',
@@ -3947,6 +3961,10 @@ function waChatApp() {
         },
 
         async selectConversation(conv) {
+            if (this.convLongPressTriggered) {
+                this.convLongPressTriggered = false;
+                return;
+            }
             const isSame = this.activeConv && this.activeConv.wa_number === conv.wa_number;
             const wasClosed = !this.activeConv;
             this.activeConv = conv;
@@ -4048,6 +4066,25 @@ function waChatApp() {
 
         toggleConvMenu(waNumber) {
             this.convMenuOpen = (this.convMenuOpen === waNumber) ? null : waNumber;
+        },
+
+        startConvLongPress(conv) {
+            this.cancelConvLongPress();
+            this.convLongPressTriggered = false;
+            this.convLongPressTimer = setTimeout(() => {
+                this.convLongPressTriggered = true;
+                this.convMenuOpen = conv.wa_number;
+                if (navigator.vibrate) {
+                    try { navigator.vibrate(25); } catch (e) {}
+                }
+            }, 450);
+        },
+
+        cancelConvLongPress() {
+            if (this.convLongPressTimer) {
+                clearTimeout(this.convLongPressTimer);
+                this.convLongPressTimer = null;
+            }
         },
 
         async toggleMuteConv(conv) {

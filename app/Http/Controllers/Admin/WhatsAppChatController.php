@@ -1227,6 +1227,7 @@ class WhatsAppChatController extends Controller
             'display_name'    => $matched->nama_pelanggan ?? $waProfileName ?: ('+' . $clean),
             'wa_profile_name' => $waProfileName,
             'nomor_internet'  => $nomorInternet,
+            'is_manual_link'  => !empty($matched->is_manual_link),
             'customer'        => $customerInfo,
             'billing'         => $billingInfo,
             'media'           => [
@@ -1300,6 +1301,122 @@ class WhatsAppChatController extends Controller
         ]);
     }
 
+    public static function ensureContactLinksTable(): void
+    {
+        if (Schema::hasTable('tb_wa_contact_links')) {
+            return;
+        }
+
+        Schema::create('tb_wa_contact_links', function ($table) {
+            $table->id();
+            $table->string('wa_number', 32)->unique();
+            $table->string('nomor_internet', 64)->index();
+            $table->string('nama_pelanggan', 180)->nullable();
+            $table->timestamps();
+        });
+    }
+
+    public function searchCustomers(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+        if ($q === '' || !Schema::hasTable('view_batchjob')) {
+            return response()->json(['customers' => []]);
+        }
+
+        $cols = Schema::getColumnListing('view_batchjob');
+        $nameCol = collect(['nama_pelanggan', 'nama_penduduk', 'nama_p', 'nama'])->first(fn ($c) => in_array($c, $cols, true));
+        if (!$nameCol) {
+            return response()->json(['customers' => []]);
+        }
+
+        $select = ['nomor_internet', "{$nameCol} as nama_pelanggan"];
+        foreach (['nomor_hp', 'nama_kategori_bandwith', 'alamat_pasang', 'alamat_p'] as $c) {
+            if (in_array($c, $cols, true)) {
+                $select[] = $c;
+            }
+        }
+
+        $rows = DB::table('view_batchjob')
+            ->where(function ($query) use ($q, $nameCol, $cols) {
+                $query->where('nomor_internet', 'like', "%{$q}%")
+                    ->orWhere($nameCol, 'like', "%{$q}%");
+                if (in_array('nomor_hp', $cols, true)) {
+                    $query->orWhere('nomor_hp', 'like', "%{$q}%");
+                }
+            })
+            ->select($select)
+            ->orderBy($nameCol)
+            ->limit(12)
+            ->get()
+            ->map(fn ($r) => [
+                'nomor_internet' => $r->nomor_internet,
+                'nama_pelanggan' => $r->nama_pelanggan,
+                'nomor_hp'       => $r->nomor_hp ?? null,
+                'paket'          => $r->nama_kategori_bandwith ?? null,
+                'alamat'         => $r->alamat_pasang ?? $r->alamat_p ?? null,
+            ]);
+
+        return response()->json(['customers' => $rows]);
+    }
+
+    public function linkCustomer(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'wa_number'      => ['required', 'string', 'max:32'],
+            'nomor_internet' => ['required', 'string', 'max:64'],
+        ]);
+
+        $waClean = preg_replace('/[^0-9]/', '', $validated['wa_number']);
+        $nomorInternet = trim($validated['nomor_internet']);
+        if ($waClean === '' || $nomorInternet === '') {
+            return response()->json(['success' => false, 'message' => 'Data tidak valid.'], 422);
+        }
+
+        $namaPelanggan = null;
+        if (Schema::hasTable('view_batchjob')) {
+            $cols = Schema::getColumnListing('view_batchjob');
+            $nameCol = collect(['nama_pelanggan', 'nama_penduduk', 'nama_p', 'nama'])->first(fn ($c) => in_array($c, $cols, true));
+            if ($nameCol) {
+                $namaPelanggan = DB::table('view_batchjob')->where('nomor_internet', $nomorInternet)->value($nameCol);
+            }
+        }
+        if (!$namaPelanggan && Schema::hasTable('trx_batchjob_register')) {
+            $namaPelanggan = DB::table('trx_batchjob_register')->where('nomor_internet', $nomorInternet)->value('nama_pelanggan');
+        }
+
+        self::ensureContactLinksTable();
+        $exists = DB::table('tb_wa_contact_links')->where('wa_number', $waClean)->exists();
+        $data = [
+            'nomor_internet' => $nomorInternet,
+            'nama_pelanggan' => $namaPelanggan,
+            'updated_at'     => now(),
+        ];
+
+        if ($exists) {
+            DB::table('tb_wa_contact_links')->where('wa_number', $waClean)->update($data);
+        } else {
+            $data['wa_number'] = $waClean;
+            $data['created_at'] = now();
+            DB::table('tb_wa_contact_links')->insert($data);
+        }
+
+        return response()->json([
+            'success'        => true,
+            'nomor_internet' => $nomorInternet,
+            'nama_pelanggan' => $namaPelanggan ?: $nomorInternet,
+        ]);
+    }
+
+    public function unlinkCustomer(string $waNumber): JsonResponse
+    {
+        $waClean = preg_replace('/[^0-9]/', '', $waNumber);
+        if ($waClean !== '' && Schema::hasTable('tb_wa_contact_links')) {
+            DB::table('tb_wa_contact_links')->where('wa_number', $waClean)->delete();
+        }
+
+        return response()->json(['success' => true]);
+    }
+
     protected function matchCustomersByPhone(array $waNumbers): array
     {
         if (empty($waNumbers)) {
@@ -1326,6 +1443,31 @@ class WhatsAppChatController extends Controller
 
         $cleanSql = fn (string $col) => "REPLACE(REPLACE(REPLACE(REPLACE(TRIM({$col}), '-', ''), ' ', ''), '+', ''), '.', '')";
         $map = [];
+
+        // Prioritas 0: Kontak yang ditandai manual oleh admin
+        try {
+            if (Schema::hasTable('tb_wa_contact_links')) {
+                $links = DB::table('tb_wa_contact_links')
+                    ->whereIn('wa_number', array_keys($cores))
+                    ->get(['wa_number', 'nomor_internet', 'nama_pelanggan']);
+                foreach ($links as $lk) {
+                    $map[$lk->wa_number] = (object) [
+                        'nomor_internet'         => $lk->nomor_internet,
+                        'nama_pelanggan'         => $lk->nama_pelanggan ?: $lk->nomor_internet,
+                        'nomor_hp'               => $lk->wa_number,
+                        'nama_kategori_bandwith' => null,
+                        'is_manual_link'         => true,
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning('WhatsAppChatController contact links error: ' . $e->getMessage());
+        }
+
+        $remainingCores = array_diff_key($cores, $map);
+        if (empty($remainingCores)) {
+            return $map;
+        }
 
         try {
             if (Schema::hasTable('view_batchjob') && Schema::hasColumn('view_batchjob', 'nomor_hp')) {

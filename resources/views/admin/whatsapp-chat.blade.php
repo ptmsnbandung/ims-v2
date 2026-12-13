@@ -1685,7 +1685,19 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <template x-if="!activeConv.nomor_internet">
+                                <button type="button"
+                                        @click="openLinkCustomerModal()"
+                                        title="Tandai kontak ini sebagai pelanggan MSN"
+                                        class="px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition hover:opacity-90"
+                                        style="background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc;">
+                                    <svg class="w-3 h-3 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+                                    </svg>
+                                    <span>Tandai User</span>
+                                </button>
+                            </template>
                             <span :class="activeConv.window_open ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'"
                                   class="px-2 sm:px-3 py-1 rounded-full border text-[10px] sm:text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
                                 <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="activeConv.window_open ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
@@ -2078,6 +2090,15 @@
                                       style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;"
                                       x-text="contactProfile.customer.status"></span>
                             </template>
+                            <template x-if="contactProfile && contactProfile.is_manual_link">
+                                <button type="button"
+                                        @click="unlinkCustomer()"
+                                        title="Hapus tanda pelanggan"
+                                        class="px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer"
+                                        style="background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3;">
+                                    Hapus Tanda
+                                </button>
+                            </template>
                         </div>
 
                         <!-- Quick Actions -->
@@ -2088,6 +2109,15 @@
                                 <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" /></svg>
                                 <span>Salin Nomor</span>
                             </button>
+                            <template x-if="!activeConv.nomor_internet">
+                                <button type="button"
+                                        @click="openLinkCustomerModal()"
+                                        class="flex-1 py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
+                                        style="background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc;">
+                                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" /></svg>
+                                    <span>Tandai User</span>
+                                </button>
+                            </template>
                             <template x-if="activeConv.nomor_internet">
                                 <a :href="'{{ url('/finance/pelanggan') }}/' + encodeURIComponent(activeConv.nomor_internet)"
                                    target="_blank"
@@ -2210,6 +2240,70 @@
             </div>
         </template>
     </div>
+    <!-- Modal: Tandai Kontak sebagai Pelanggan MSN -->
+    <div x-show="linkCustomerModalOpen"
+         x-transition.opacity
+         style="display: none; z-index: 9990;"
+         class="fixed inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+        <div @click.stop
+             class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col w-full"
+             style="max-width: 460px; max-height: 85vh;">
+            <div class="px-5 py-3.5 flex items-center justify-between text-white shrink-0"
+                 style="background: linear-gradient(135deg, #075e54 0%, #128c7e 60%, #00a884 100%);">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-bold tracking-wide truncate">Tandai sebagai Pelanggan MSN</h3>
+                    <p class="text-[11px] text-emerald-100 font-mono truncate" x-text="activeConv ? (activeConv.display_name + ' (+' + activeConv.wa_number + ')') : ''"></p>
+                </div>
+                <button type="button" @click="linkCustomerModalOpen = false" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer shrink-0 ml-3">&times;</button>
+            </div>
+
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
+                <div class="relative">
+                    <input type="text"
+                           x-ref="linkCustSearchInput"
+                           x-model.debounce.250ms="linkCustQuery"
+                           @input="searchCustomersToLink()"
+                           placeholder="Ketik nama pelanggan, #ID internet, atau nomor HP..."
+                           class="wa-search w-full pl-9 pr-3 py-2 text-xs rounded-xl">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="wa-scroll flex-1 overflow-y-auto p-3 space-y-1.5">
+                <template x-if="linkCustSearching">
+                    <div class="p-6 text-center text-xs text-slate-400">Mencari pelanggan MSN...</div>
+                </template>
+                <template x-if="!linkCustSearching && !linkCustQuery.trim()">
+                    <div class="p-6 text-center text-xs text-slate-400">Ketik nama pelanggan atau nomor internet untuk mencari.</div>
+                </template>
+                <template x-if="!linkCustSearching && linkCustQuery.trim() && linkCustResults.length === 0">
+                    <div class="p-6 text-center text-xs text-slate-400">Pelanggan tidak ditemukan.</div>
+                </template>
+                <template x-for="cust in linkCustResults" :key="cust.nomor_internet">
+                    <button type="button"
+                            @click="confirmLinkCustomer(cust)"
+                            :disabled="linkCustSaving"
+                            class="w-full text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 bg-slate-50/70 dark:bg-slate-800/60 hover:bg-emerald-50/50 dark:hover:bg-slate-800 transition cursor-pointer flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate" x-text="cust.nama_pelanggan"></span>
+                                <span class="px-1.5 py-0.5 rounded bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 text-[10px] font-mono font-bold shrink-0" x-text="'#' + cust.nomor_internet"></span>
+                            </div>
+                            <p class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5"
+                               x-text="[cust.paket, cust.nomor_hp, cust.alamat].filter(Boolean).join(' • ')"></p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0"
+                              style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+                            Pilih
+                        </span>
+                    </button>
+                </template>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Edit Pesan Chat -->
     <div x-show="editMsgModalOpen"
          x-transition.opacity
@@ -2728,6 +2822,11 @@ function waChatApp() {
         editMsgId: null,
         editMsgText: '',
         editMsgSaving: false,
+        linkCustomerModalOpen: false,
+        linkCustQuery: '',
+        linkCustResults: [],
+        linkCustSearching: false,
+        linkCustSaving: false,
         notifPermission: (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported',
 
         get totalUnread() {
@@ -3202,6 +3301,8 @@ function waChatApp() {
                 if (e.key === 'Escape') {
                     if (this.lightboxOpen) {
                         this.lightboxOpen = false;
+                    } else if (this.linkCustomerModalOpen) {
+                        this.linkCustomerModalOpen = false;
                     } else if (this.editMsgModalOpen) {
                         this.editMsgModalOpen = false;
                     } else if (this.tplFormOpen) {
@@ -3594,6 +3695,83 @@ function waChatApp() {
 
         formatRupiah(num) {
             return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        },
+
+        openLinkCustomerModal() {
+            if (!this.activeConv) return;
+            this.linkCustQuery = '';
+            this.linkCustResults = [];
+            this.linkCustomerModalOpen = true;
+            this.$nextTick(() => this.$refs.linkCustSearchInput && this.$refs.linkCustSearchInput.focus());
+        },
+
+        async searchCustomersToLink() {
+            const q = this.linkCustQuery.trim();
+            if (!q) {
+                this.linkCustResults = [];
+                return;
+            }
+            this.linkCustSearching = true;
+            try {
+                const res = await fetch(`{{ route('admin.wa-chat.search-customers') }}?q=${encodeURIComponent(q)}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                this.linkCustResults = data.customers || [];
+            } finally {
+                this.linkCustSearching = false;
+            }
+        },
+
+        async confirmLinkCustomer(cust) {
+            if (!this.activeConv || !cust || this.linkCustSaving) return;
+            this.linkCustSaving = true;
+            try {
+                const res = await fetch(`{{ route('admin.wa-chat.link-customer') }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify({
+                        wa_number: this.activeConv.wa_number,
+                        nomor_internet: cust.nomor_internet,
+                    }),
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    this.linkCustomerModalOpen = false;
+                    await this.fetchConversations();
+                    if (this.contactInfoOpen) {
+                        await this.fetchContactProfile(this.activeConv.wa_number);
+                    }
+                    this.toastMessage = `Ditandai sebagai ${data.nama_pelanggan} (#${data.nomor_internet})`;
+                    setTimeout(() => { this.toastMessage = ''; }, 3000);
+                }
+            } finally {
+                this.linkCustSaving = false;
+            }
+        },
+
+        async unlinkCustomer() {
+            if (!this.activeConv || !confirm('Hapus tanda pelanggan MSN untuk nomor WA ini?')) return;
+            const res = await fetch(`{{ url('/admin/whatsapp-chat/link-customer') }}/${encodeURIComponent(this.activeConv.wa_number)}`, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                },
+            });
+            if (res.ok) {
+                await this.fetchConversations();
+                if (this.contactInfoOpen) {
+                    await this.fetchContactProfile(this.activeConv.wa_number);
+                }
+                this.toastMessage = 'Tanda pelanggan dihapus.';
+                setTimeout(() => { this.toastMessage = ''; }, 2500);
+            }
         },
 
         toggleMsgMenu(id) {

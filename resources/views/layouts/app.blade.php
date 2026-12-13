@@ -154,6 +154,11 @@
                 background: #0f172a !important;
                 border-bottom: 1px solid #1e293b !important;
             }
+            @media (min-width: 1024px) {
+                header.ims-top-navbar.ims-navbar-wa-align {
+                    padding-left: 15px !important;
+                }
+            }
             header.ims-top-navbar .ims-nav-title {
                 color: #0f172a !important;
             }
@@ -2013,7 +2018,7 @@
             <!-- Main Content Area -->
             <div class="flex-1 flex flex-col min-w-0 overflow-y-auto ims-main-scroll">
                 <!-- Top Navbar (Mobile Dashboard Green Gradient, Desktop Dual Mode) -->
-                <header class="ims-top-navbar min-h-14 sm:min-h-16 shrink-0 flex items-center justify-between px-3 sm:px-6 lg:px-8 sticky top-0 z-50 py-2 shadow-xs transition-colors duration-200">
+                <header class="ims-top-navbar {{ request()->routeIs('admin.wa-chat*') ? 'ims-navbar-wa-align' : '' }} min-h-14 sm:min-h-16 shrink-0 flex items-center justify-between px-3 sm:px-6 lg:px-8 sticky top-0 z-50 py-2 shadow-xs transition-colors duration-200">
                     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                         <!-- Sidebar Toggle Button in Navbar (Panah Kiri Tutup / Panah Kanan Buka) -->
                         <button @click="toggleSidebar()" 

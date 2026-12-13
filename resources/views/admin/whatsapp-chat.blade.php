@@ -2082,6 +2082,9 @@
                                                     <template x-if="msg.status === 'sent'">
                                                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
                                                     </template>
+                                                    <template x-if="msg.status === 'pending'">
+                                                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                                    </template>
                                                     <template x-if="msg.status === 'failed'">
                                                         <span class="font-bold">!</span>
                                                     </template>
@@ -4622,19 +4625,72 @@ function waChatApp() {
         },
 
         async sendMessage() {
-            if (!this.activeConv || (!this.replyText.trim() && !this.selectedFile && !this.selectedTemplateMedia) || this.sending) return;
-            this.sending = true;
+            if (!this.activeConv || (!this.replyText.trim() && !this.selectedFile && !this.selectedTemplateMedia)) return;
             this.sendError = '';
+
+            const targetConv = this.activeConv;
+            const targetWa = targetConv.wa_number;
+            const text = this.replyText.trim();
+            const file = this.selectedFile;
+            const tplMedia = this.selectedTemplateMedia;
+            const replyTarget = this.replyingTo;
+            const optimisticMediaUrl = (file && file.type && file.type.startsWith('image/'))
+                ? URL.createObjectURL(file)
+                : (tplMedia ? tplMedia.url : null);
+            const optimisticType = file
+                ? (file.type && file.type.startsWith('image/') ? 'image' : 'document')
+                : (tplMedia ? 'image' : 'text');
+
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const tempId = 'temp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+            const lastDateLabel = this.messages.length ? this.messages[this.messages.length - 1].date_label : 'Hari Ini';
+
+            const optMsg = {
+                id: tempId,
+                direction: 'outbound',
+                message_type: optimisticType,
+                body: text || (file && optimisticType === 'document' ? file.name : ''),
+                media_url: optimisticMediaUrl,
+                status: 'pending',
+                sent_by: @json(auth()->user()?->nama ?? auth()->user()?->username ?? 'Admin'),
+                time: `${hh}:${mm}`,
+                date_label: lastDateLabel,
+                reply_to: replyTarget ? {
+                    id: replyTarget.id,
+                    direction: replyTarget.direction,
+                    sender: replyTarget.direction === 'outbound' ? (replyTarget.sent_by || 'Admin') : (targetConv.display_name || 'Pelanggan'),
+                    message_type: replyTarget.message_type,
+                    body: replyTarget.body || (replyTarget.media_url ? `[${replyTarget.message_type || 'Media'}]` : ''),
+                } : null,
+            };
+
+            // Optimistic UI: tampilkan langsung seperti WhatsApp tanpa menunggu API
+            this.messages.push(optMsg);
+            targetConv.last_message = optMsg.body || (optimisticType === 'image' ? '[Gambar]' : '[Dokumen]');
+            targetConv.last_direction = 'outbound';
+            targetConv.last_status = 'pending';
+
+            this.replyText = '';
+            this.replyingTo = null;
+            this.clearAttachment();
+            this.$nextTick(() => {
+                this.autoResizeInput();
+                const el = this.$refs.chatScroll;
+                if (el) el.scrollTop = el.scrollHeight;
+                if (!this.isMobile && this.$refs.replyInput) this.$refs.replyInput.focus();
+            });
 
             try {
                 let res;
-                if (this.selectedFile) {
+                if (file) {
                     const formData = new FormData();
-                    formData.append('wa_number', this.activeConv.wa_number);
-                    formData.append('message', this.replyText.trim());
-                    formData.append('attachment', this.selectedFile);
-                    if (this.replyingTo && this.replyingTo.id) {
-                        formData.append('reply_to_id', this.replyingTo.id);
+                    formData.append('wa_number', targetWa);
+                    formData.append('message', text);
+                    formData.append('attachment', file);
+                    if (replyTarget && replyTarget.id) {
+                        formData.append('reply_to_id', replyTarget.id);
                     }
                     res = await fetch(`{{ route('admin.wa-chat.send') }}`, {
                         method: 'POST',
@@ -4653,29 +4709,32 @@ function waChatApp() {
                             'X-CSRF-TOKEN': '{{ csrf_token() }}',
                         },
                         body: JSON.stringify({
-                            wa_number: this.activeConv.wa_number,
-                            message: this.replyText.trim(),
-                            template_media_path: this.selectedTemplateMedia ? this.selectedTemplateMedia.path : null,
-                            reply_to_id: this.replyingTo ? this.replyingTo.id : null,
+                            wa_number: targetWa,
+                            message: text,
+                            template_media_path: tplMedia ? tplMedia.path : null,
+                            reply_to_id: replyTarget ? replyTarget.id : null,
                         }),
                     });
                 }
 
                 const data = await res.json();
                 if (!res.ok || !data.success) {
+                    const idx = this.messages.findIndex(m => m.id === tempId);
+                    if (idx !== -1) this.messages[idx].status = 'failed';
                     this.sendError = data.message || 'Gagal mengirim pesan.';
                 } else {
-                    this.replyText = '';
-                    this.replyingTo = null;
-                    this.clearAttachment();
-                    this.$nextTick(() => this.autoResizeInput());
-                    await this.fetchMessages(this.activeConv.wa_number, true);
-                    await this.fetchConversations();
+                    const idx = this.messages.findIndex(m => m.id === tempId);
+                    if (idx !== -1) this.messages[idx].status = 'sent';
+                    targetConv.last_status = 'sent';
+                    if (this.activeConv && this.activeConv.wa_number === targetWa) {
+                        this.fetchMessages(targetWa, false);
+                    }
+                    this.fetchConversations();
                 }
             } catch (e) {
+                const idx = this.messages.findIndex(m => m.id === tempId);
+                if (idx !== -1) this.messages[idx].status = 'failed';
                 this.sendError = 'Terjadi kesalahan jaringan saat mengirim pesan.';
-            } finally {
-                this.sending = false;
             }
         }
     };

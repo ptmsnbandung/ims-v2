@@ -2301,6 +2301,8 @@
                                 </button>
                             </div>
                             <button type="submit"
+                                    @pointerdown.prevent
+                                    @mousedown.prevent
                                     :disabled="sending || (!replyText.trim() && !selectedFile && !selectedTemplateMedia)"
                                     title="Kirim Pesan"
                                     style="width: 46px; height: 46px; min-width: 46px;"
@@ -4679,7 +4681,7 @@ function waChatApp() {
                 this.autoResizeInput();
                 const el = this.$refs.chatScroll;
                 if (el) el.scrollTop = el.scrollHeight;
-                if (!this.isMobile && this.$refs.replyInput) this.$refs.replyInput.focus();
+                if (this.$refs.replyInput) this.$refs.replyInput.focus();
             });
 
             try {

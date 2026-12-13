@@ -1190,7 +1190,7 @@
                              @touchmove.passive="cancelConvLongPress()"
                              @touchend="cancelConvLongPress()"
                              @touchcancel="cancelConvLongPress()"
-                             @contextmenu.prevent="if (isMobile) toggleConvMenu(conv.wa_number)"
+                             @contextmenu.prevent="if (isMobile && convMenuOpen !== conv.wa_number) { convLongPressTriggered = true; convLongPressActive = true; convMenuOpen = conv.wa_number; }"
                              :class="activeConv && activeConv.wa_number === conv.wa_number ? 'wa-conv-item wa-conv-active' : 'wa-conv-item'"
                              class="w-full text-left px-3.5 py-3 flex items-center gap-3 cursor-pointer">
                             <!-- Avatar -->

@@ -292,13 +292,7 @@
             font-size: 9px !important;
         }
         .wa-rail-profile-wrap {
-            width: auto !important;
-            min-width: 54px;
-            height: 48px;
-            padding: 0 8px !important;
-            border-top: 0 !important;
-            border-radius: 12px;
-            color: rgba(203, 213, 225, 0.85);
+            display: none !important;
         }
     }
     .dark .wa-sidebar {

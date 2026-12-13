@@ -1816,13 +1816,105 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <span :class="activeConv.window_open ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'"
-                                  class="px-2 sm:px-3 py-1 rounded-full border text-[10px] sm:text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
-                                <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="activeConv.window_open ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'"></span>
-                                <span x-text="activeConv.window_open ? 'Live' : 'Expired'"></span>
-                            </span>
+                        <div class="relative flex items-center gap-1.5 shrink-0" @click.away="headerMenuOpen = false">
+                            <template x-if="activeConv.is_blocked">
+                                <span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500 border border-rose-500/30 text-[10px] font-semibold">Diblokir</span>
+                            </template>
+                            <button type="button"
+                                    @click="headerMenuOpen = !headerMenuOpen"
+                                    title="Menu obrolan"
+                                    class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" />
+                                </svg>
+                            </button>
+
+                            <!-- Header 3-Dot Dropdown Menu -->
+                            <div x-show="headerMenuOpen"
+                                 x-transition.opacity.scale.95
+                                 style="display: none;"
+                                 class="absolute right-0 top-11 w-56 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-2xl py-1.5 z-50 text-xs">
+                                <button type="button"
+                                        @click="openChatSearch()"
+                                        class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center gap-2.5 cursor-pointer transition">
+                                    <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                    </svg>
+                                    <span>Cari pesan</span>
+                                </button>
+
+                                <template x-if="!activeConv.nomor_internet || activeConv.is_manual_link">
+                                    <button type="button"
+                                            @click="headerMenuOpen = false; openLinkCustomerModal(activeConv)"
+                                            class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700/70 text-cyan-700 dark:text-cyan-300 flex items-center gap-2.5 cursor-pointer transition font-medium">
+                                        <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+                                        </svg>
+                                        <span x-text="activeConv.is_manual_link ? 'Edit tanda user' : 'Tandai sebagai user'"></span>
+                                    </button>
+                                </template>
+
+                                <button type="button"
+                                        @click="exportConversation(activeConv)"
+                                        class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center gap-2.5 cursor-pointer transition">
+                                    <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                                    </svg>
+                                    <span>Export obrolan</span>
+                                </button>
+
+                                <button type="button"
+                                        @click="closeActiveChat()"
+                                        class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-200 flex items-center gap-2.5 cursor-pointer transition">
+                                    <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                    </svg>
+                                    <span>Tutup obrolan</span>
+                                </button>
+
+                                <div class="my-1 border-t border-slate-100 dark:border-slate-700/80"></div>
+
+                                <button type="button"
+                                        @click="toggleBlockConv(activeConv)"
+                                        class="w-full text-left px-3.5 py-2 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center gap-2.5 cursor-pointer transition font-medium">
+                                    <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636" />
+                                    </svg>
+                                    <span x-text="activeConv.is_blocked ? 'Buka blokir' : 'Blokir kontak'"></span>
+                                </button>
+
+                                <button type="button"
+                                        @click="headerMenuOpen = false; deleteConversation(activeConv)"
+                                        class="w-full text-left px-3.5 py-2 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center gap-2.5 cursor-pointer transition font-medium">
+                                    <svg class="w-4 h-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                    </svg>
+                                    <span>Hapus obrolan</span>
+                                </button>
+                            </div>
                         </div>
+                    </div>
+
+                    <!-- Inline Search Bar in Chat -->
+                    <div x-show="chatSearchOpen"
+                         x-transition.opacity
+                         style="display: none;"
+                         class="px-4 py-2 bg-slate-50 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0">
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                        </svg>
+                        <input type="text"
+                               x-ref="chatSearchInput"
+                               x-model="chatSearchQuery"
+                               @keydown.escape="closeChatSearch()"
+                               placeholder="Cari pesan di obrolan ini..."
+                               class="flex-1 bg-transparent text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none">
+                        <span x-show="chatSearchQuery.trim()" class="text-[11px] font-mono text-slate-400" x-text="displayedMessages.length + ' hasil'"></span>
+                        <button type="button" @click="closeChatSearch()" class="p-1 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer" title="Tutup pencarian">
+                            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                            </svg>
+                        </button>
                     </div>
 
                     <!-- Message Thread -->
@@ -1835,10 +1927,10 @@
                                 </span>
                             </div>
                         </template>
-                        <template x-for="(msg, idx) in messages" :key="msg.id">
+                        <template x-for="(msg, idx) in displayedMessages" :key="msg.id">
                             <div>
                                 <!-- Date Divider -->
-                                <template x-if="idx === 0 || (msg.date_label && msg.date_label !== messages[idx - 1].date_label)">
+                                <template x-if="idx === 0 || (msg.date_label && msg.date_label !== displayedMessages[idx - 1].date_label)">
                                     <div class="flex justify-center my-4">
                                         <span class="wa-date-pill px-3.5 py-1 rounded-full text-[11px] font-semibold tracking-wide" x-text="msg.date_label"></span>
                                     </div>
@@ -1848,12 +1940,12 @@
                                 <div class="wa-msg-row-wrap"
                                      :class="[
                                         msg.direction === 'outbound' ? 'flex justify-end items-start gap-1.5' : 'flex justify-start items-start gap-1.5',
-                                        (idx > 0 && messages[idx - 1].direction === msg.direction && msg.date_label === messages[idx - 1].date_label) ? 'mt-1' : 'mt-3'
+                                        (idx > 0 && displayedMessages[idx - 1].direction === msg.direction && msg.date_label === displayedMessages[idx - 1].date_label) ? 'mt-1' : 'mt-3'
                                      ]">
                                     <!-- Inbound Avatar (Left, shown on first bubble of group) -->
                                     <template x-if="msg.direction !== 'outbound'">
                                         <div class="w-7 h-7 shrink-0">
-                                            <template x-if="idx === 0 || messages[idx - 1].direction !== msg.direction || msg.date_label !== messages[idx - 1].date_label">
+                                            <template x-if="idx === 0 || displayedMessages[idx - 1].direction !== msg.direction || msg.date_label !== displayedMessages[idx - 1].date_label">
                                                 <div :class="activeConv && activeConv.nomor_internet ? 'wa-avatar' : 'wa-avatar-wa'"
                                                      class="w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center uppercase shadow-xs">
                                                     <template x-if="activeConv && activeConv.display_name && !activeConv.display_name.startsWith('+')">
@@ -1901,7 +1993,7 @@
 
                                     <div :class="[
                                             msg.direction === 'outbound' ? 'wa-bubble wa-bubble-out' : 'wa-bubble wa-bubble-in',
-                                            (idx === 0 || messages[idx - 1].direction !== msg.direction || msg.date_label !== messages[idx - 1].date_label) ? 'wa-tail' : ''
+                                            (idx === 0 || displayedMessages[idx - 1].direction !== msg.direction || msg.date_label !== displayedMessages[idx - 1].date_label) ? 'wa-tail' : ''
                                          ]">
                                         <template x-if="msg.media_url && (msg.message_type === 'image' || msg.message_type === 'sticker')">
                                             <img :src="msg.media_url"
@@ -1989,7 +2081,7 @@
                                     <!-- Outbound Avatar (Right, shown on first bubble of group) -->
                                     <template x-if="msg.direction === 'outbound'">
                                         <div class="w-7 h-7 shrink-0">
-                                            <template x-if="idx === 0 || messages[idx - 1].direction !== msg.direction || msg.date_label !== messages[idx - 1].date_label">
+                                            <template x-if="idx === 0 || displayedMessages[idx - 1].direction !== msg.direction || msg.date_label !== displayedMessages[idx - 1].date_label">
                                                 <div class="w-7 h-7 rounded-full text-[10px] font-bold flex items-center justify-center uppercase text-white shadow-xs"
                                                      style="background: linear-gradient(135deg, #075e54 0%, #128c7e 100%);"
                                                      :title="msg.sent_by || 'Admin'"
@@ -2035,7 +2127,18 @@
                             <div class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-700 dark:text-rose-300" x-text="sendError"></div>
                         </template>
 
-                        <form @submit.prevent="sendMessage()" class="flex items-end gap-2.5">
+                        <template x-if="activeConv.is_blocked">
+                            <div class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3 text-xs">
+                                <span class="text-slate-600 dark:text-slate-300">Kontak ini diblokir. Buka blokir untuk mengirim pesan.</span>
+                                <button type="button"
+                                        @click="toggleBlockConv(activeConv)"
+                                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer shrink-0 transition">
+                                    Buka Blokir
+                                </button>
+                            </div>
+                        </template>
+
+                        <form x-show="!activeConv.is_blocked" @submit.prevent="sendMessage()" class="flex items-end gap-2.5">
                             <input type="file"
                                    x-ref="fileInput"
                                    @change="onFileSelected($event)"
@@ -3007,6 +3110,9 @@ function waChatApp() {
         contactProfileLoading: false,
         contactProfile: null,
         convMenuOpen: null,
+        headerMenuOpen: false,
+        chatSearchOpen: false,
+        chatSearchQuery: '',
         linkTargetConv: null,
         openMsgMenuId: null,
         editMsgModalOpen: false,
@@ -3848,6 +3954,9 @@ function waChatApp() {
                 } catch (e) {}
             }
             if (!isSame) {
+                this.headerMenuOpen = false;
+                this.chatSearchOpen = false;
+                this.chatSearchQuery = '';
                 this.messages = [];
                 this.loadingMessages = true;
                 this.contactProfile = null;
@@ -3921,6 +4030,12 @@ function waChatApp() {
             this.$nextTick(() => this.$refs.linkCustSearchInput && this.$refs.linkCustSearchInput.focus());
         },
 
+        get displayedMessages() {
+            const q = this.chatSearchQuery.trim().toLowerCase();
+            if (!this.chatSearchOpen || !q) return this.messages;
+            return this.messages.filter(m => (m.body || '').toLowerCase().includes(q));
+        },
+
         toggleConvMenu(waNumber) {
             this.convMenuOpen = (this.convMenuOpen === waNumber) ? null : waNumber;
         },
@@ -3961,6 +4076,79 @@ function waChatApp() {
             });
             if (res.ok) {
                 await this.fetchConversations();
+            }
+        },
+
+        openChatSearch() {
+            this.headerMenuOpen = false;
+            this.chatSearchOpen = true;
+            this.$nextTick(() => this.$refs.chatSearchInput && this.$refs.chatSearchInput.focus());
+        },
+
+        closeChatSearch() {
+            this.chatSearchOpen = false;
+            this.chatSearchQuery = '';
+        },
+
+        closeActiveChat() {
+            this.headerMenuOpen = false;
+            this.chatSearchOpen = false;
+            this.chatSearchQuery = '';
+            this.contactInfoOpen = false;
+            this.activeConv = null;
+            this.messages = [];
+            if (this.isMobile) {
+                this.mobileShowThread = false;
+            }
+        },
+
+        exportConversation(conv) {
+            this.headerMenuOpen = false;
+            if (!conv || !this.messages.length) {
+                this.toastMessage = 'Tidak ada pesan untuk di-export.';
+                setTimeout(() => { this.toastMessage = ''; }, 2500);
+                return;
+            }
+            const lines = this.messages.map(m => {
+                const sender = m.direction === 'outbound' ? (m.sent_by || 'Admin') : (conv.display_name || ('+' + conv.wa_number));
+                const body = m.body || (m.media_url ? `[${m.message_type || 'Media'}]` : '');
+                return `[${m.date_label || ''} ${m.time || ''}] ${sender}: ${body}`;
+            });
+            const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `chat-${(conv.display_name || conv.wa_number).replace(/[^a-z0-9_-]/gi, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        },
+
+        async toggleBlockConv(conv) {
+            this.headerMenuOpen = false;
+            if (!conv) return;
+            if (!conv.is_blocked) {
+                const ok = await this.askConfirm({
+                    title: 'Blokir Kontak',
+                    message: `Blokir ${conv.display_name || ('+' + conv.wa_number)}? Anda tidak akan menerima notifikasi atau bisa mengirim pesan sampai blokir dibuka.`,
+                    confirmText: 'Blokir',
+                    isDanger: true,
+                });
+                if (!ok) return;
+            }
+            const res = await fetch(`{{ url('/admin/whatsapp-chat/conversations') }}/${encodeURIComponent(conv.wa_number)}/block`, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+            });
+            if (res.ok) {
+                const data = await res.json();
+                conv.is_blocked = Boolean(data.is_blocked);
+                if (this.activeConv && this.activeConv.wa_number === conv.wa_number) {
+                    this.activeConv.is_blocked = conv.is_blocked;
+                }
+                this.toastMessage = conv.is_blocked ? 'Kontak diblokir.' : 'Blokir kontak dibuka.';
+                setTimeout(() => { this.toastMessage = ''; }, 2500);
             }
         },
 

@@ -159,6 +159,7 @@ class WhatsAppChatController extends Controller
                 'cs.is_pinned',
                 'cs.pinned_at',
                 'cs.is_muted',
+                'cs.is_blocked',
                 'cs.marked_unread'
             )
             ->orderByRaw('COALESCE(cs.is_pinned, 0) DESC')
@@ -197,6 +198,7 @@ class WhatsAppChatController extends Controller
                 'unread_count'    => ((int) ($row->unread_count ?? 0) > 0) ? (int) $row->unread_count : (!empty($row->marked_unread) ? 1 : 0),
                 'is_pinned'       => !empty($row->is_pinned),
                 'is_muted'        => !empty($row->is_muted),
+                'is_blocked'      => !empty($row->is_blocked),
                 'marked_unread'   => !empty($row->marked_unread),
                 'window_open'     => $windowOpen,
                 'window_expires'  => $lastInbound ? $lastInbound->copy()->addHours(24)->format('d M H:i') : null,
@@ -338,6 +340,12 @@ class WhatsAppChatController extends Controller
         }
 
         $to = $this->metaWaService->formatPhone($validated['wa_number']);
+        if (Schema::hasTable('tb_wa_chat_states') && Schema::hasColumn('tb_wa_chat_states', 'is_blocked')) {
+            $isBlocked = (bool) DB::table('tb_wa_chat_states')->where('wa_number', $to)->value('is_blocked');
+            if ($isBlocked) {
+                return response()->json(['success' => false, 'message' => 'Kontak ini sedang diblokir. Buka blokir terlebih dahulu untuk mengirim pesan.'], 422);
+            }
+        }
         $text = trim((string) ($validated['message'] ?? ''));
         $file = $request->file('attachment');
         $tplMediaPath = trim((string) ($validated['template_media_path'] ?? ''));
@@ -1501,6 +1509,11 @@ class WhatsAppChatController extends Controller
     protected static function ensureChatStatesTable(): void
     {
         if (Schema::hasTable('tb_wa_chat_states')) {
+            if (!Schema::hasColumn('tb_wa_chat_states', 'is_blocked')) {
+                Schema::table('tb_wa_chat_states', function ($table) {
+                    $table->boolean('is_blocked')->default(false)->after('is_muted');
+                });
+            }
             return;
         }
         Schema::create('tb_wa_chat_states', function ($table) {
@@ -1508,6 +1521,7 @@ class WhatsAppChatController extends Controller
             $table->boolean('is_pinned')->default(false);
             $table->timestamp('pinned_at')->nullable();
             $table->boolean('is_muted')->default(false);
+            $table->boolean('is_blocked')->default(false);
             $table->boolean('marked_unread')->default(false);
             $table->timestamps();
         });
@@ -1588,6 +1602,20 @@ class WhatsAppChatController extends Controller
         }
 
         return response()->json(['success' => true, 'is_unread' => $isUnread]);
+    }
+
+    public function toggleBlock(string $waNumber): JsonResponse
+    {
+        $waClean = preg_replace('/[^0-9]/', '', $waNumber);
+        if ($waClean === '') {
+            return response()->json(['success' => false], 422);
+        }
+        self::ensureChatStatesTable();
+        $current = (bool) DB::table('tb_wa_chat_states')->where('wa_number', $waClean)->value('is_blocked');
+        $next = !$current;
+        $this->upsertChatState($waClean, ['is_blocked' => $next ? 1 : 0]);
+
+        return response()->json(['success' => true, 'is_blocked' => $next]);
     }
 
     public function deleteConversation(string $waNumber): JsonResponse

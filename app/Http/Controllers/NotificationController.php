@@ -656,9 +656,15 @@ class NotificationController extends Controller
         // -------------------------------------------------------------
         if ($user->canAccessWaChat() && $this->hasTableFast('tb_wa_messages')) {
             try {
-                $mutedNumbers = $this->hasTableFast('tb_wa_chat_states')
-                    ? DB::table('tb_wa_chat_states')->where('is_muted', 1)->pluck('wa_number')->all()
-                    : [];
+                $mutedNumbers = [];
+                if ($this->hasTableFast('tb_wa_chat_states')) {
+                    $hasBlockedCol = Schema::hasColumn('tb_wa_chat_states', 'is_blocked');
+                    $mutedNumbers = DB::table('tb_wa_chat_states')
+                        ->where('is_muted', 1)
+                        ->when($hasBlockedCol, fn ($q) => $q->orWhere('is_blocked', 1))
+                        ->pluck('wa_number')
+                        ->all();
+                }
 
                 $newWaMessages = DB::table('tb_wa_messages')
                     ->where('direction', 'inbound')

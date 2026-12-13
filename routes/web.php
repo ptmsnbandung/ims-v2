@@ -93,6 +93,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/conversations/{waNumber}/pin', [WhatsAppChatController::class, 'togglePin'])->name('conversations.pin');
         Route::post('/conversations/{waNumber}/mute', [WhatsAppChatController::class, 'toggleMute'])->name('conversations.mute');
         Route::post('/conversations/{waNumber}/unread', [WhatsAppChatController::class, 'toggleUnread'])->name('conversations.unread');
+        Route::post('/conversations/{waNumber}/block', [WhatsAppChatController::class, 'toggleBlock'])->name('conversations.block');
         Route::delete('/conversations/{waNumber}', [WhatsAppChatController::class, 'deleteConversation'])->name('conversations.delete');
         Route::get('/messages/{waNumber}', [WhatsAppChatController::class, 'messages'])->name('messages');
         Route::patch('/messages/{id}', [WhatsAppChatController::class, 'updateMessage'])->name('messages.update');

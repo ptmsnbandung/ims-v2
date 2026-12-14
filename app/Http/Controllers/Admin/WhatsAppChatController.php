@@ -463,6 +463,107 @@ class WhatsAppChatController extends Controller
         ]);
     }
 
+    public function metaTemplates(): JsonResponse
+    {
+        $res = $this->metaWaService->getMessageTemplates();
+        if (empty($res['success'])) {
+            return response()->json([
+                'success'   => false,
+                'message'   => $res['message'] ?? 'Gagal mengambil template resmi Meta.',
+                'templates' => [],
+            ], 422);
+        }
+
+        $templates = collect($res['templates'] ?? [])
+            ->filter(fn ($t) => strtoupper((string) ($t['status'] ?? '')) === 'APPROVED')
+            ->map(function ($t) {
+                $bodyText = '';
+                foreach (($t['components'] ?? []) as $comp) {
+                    if (strtoupper((string) ($comp['type'] ?? '')) === 'BODY') {
+                        $bodyText = (string) ($comp['text'] ?? '');
+                        break;
+                    }
+                }
+                preg_match_all('/\{\{(\d+)\}\}/', $bodyText, $matches);
+                $paramCount = !empty($matches[1]) ? max(array_map('intval', $matches[1])) : 0;
+
+                return [
+                    'name'        => $t['name'] ?? '',
+                    'language'    => $t['language'] ?? 'id',
+                    'category'    => $t['category'] ?? '',
+                    'body_text'   => $bodyText,
+                    'param_count' => $paramCount,
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'success'   => true,
+            'templates' => $templates,
+        ]);
+    }
+
+    public function sendMetaTemplate(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'wa_number'     => ['required', 'string', 'max:30'],
+            'template_name' => ['required', 'string', 'max:120'],
+            'language'      => ['nullable', 'string', 'max:20'],
+            'params'        => ['nullable', 'array'],
+            'params.*'      => ['nullable', 'string', 'max:500'],
+            'rendered_text' => ['nullable', 'string', 'max:4096'],
+        ]);
+
+        if (!Schema::hasTable('tb_wa_messages')) {
+            return response()->json(['success' => false, 'message' => 'Tabel tb_wa_messages belum tersedia.'], 500);
+        }
+
+        $to = $this->metaWaService->formatPhone($validated['wa_number']);
+        if (Schema::hasTable('tb_wa_chat_states') && Schema::hasColumn('tb_wa_chat_states', 'is_blocked')) {
+            $isBlocked = (bool) DB::table('tb_wa_chat_states')->where('wa_number', $to)->value('is_blocked');
+            if ($isBlocked) {
+                return response()->json(['success' => false, 'message' => 'Kontak ini sedang diblokir.'], 422);
+            }
+        }
+
+        $params = array_values(array_map(fn ($v) => (string) ($v ?? ''), $validated['params'] ?? []));
+        $lang = $validated['language'] ?: 'id';
+        $res = $this->metaWaService->sendTemplateMessage($to, $validated['template_name'], $lang, $params);
+
+        if (empty($res['success'])) {
+            return response()->json([
+                'success' => false,
+                'message' => $res['message'] ?? 'Gagal mengirim template Meta.',
+            ], 422);
+        }
+
+        $sender = Auth::user()->nama ?? Auth::user()->name ?? Auth::user()->username ?? 'Admin';
+        $msgId = $res['message_id'] ?? null;
+        $bodyText = trim((string) ($validated['rendered_text'] ?? ''));
+        if ($bodyText === '') {
+            $bodyText = '[Template: ' . $validated['template_name'] . ']';
+        }
+
+        DB::table('tb_wa_messages')->insert([
+            'wa_number'       => $to,
+            'direction'       => 'outbound',
+            'message_type'    => 'text',
+            'body'            => $bodyText,
+            'meta_message_id' => $msgId,
+            'status'          => 'sent',
+            'is_read'         => 1,
+            'sent_by'         => $sender,
+            'message_at'      => now(),
+            'created_at'      => now(),
+            'updated_at'      => now(),
+        ]);
+
+        return response()->json([
+            'success'    => true,
+            'message_id' => $msgId,
+        ]);
+    }
+
     public function customerInvoices(Request $request): JsonResponse
     {
         $nomorInternet = trim((string) $request->query('nomor_internet', ''));

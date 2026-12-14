@@ -99,6 +99,8 @@ Route::middleware('auth')->group(function () {
         Route::patch('/messages/{id}', [WhatsAppChatController::class, 'updateMessage'])->name('messages.update');
         Route::delete('/messages/{id}', [WhatsAppChatController::class, 'deleteMessage'])->name('messages.delete');
         Route::post('/send', [WhatsAppChatController::class, 'send'])->name('send');
+        Route::get('/meta-templates', [WhatsAppChatController::class, 'metaTemplates'])->name('meta-templates');
+        Route::post('/send-template', [WhatsAppChatController::class, 'sendMetaTemplate'])->name('send-template');
         Route::get('/customer-invoices', [WhatsAppChatController::class, 'customerInvoices'])->name('customer-invoices');
         Route::post('/attach-proof', [WhatsAppChatController::class, 'attachPaymentProof'])->name('attach-proof');
         Route::get('/quick-replies', [WhatsAppChatController::class, 'quickReplies'])->name('quick-replies.index');

@@ -2217,6 +2217,20 @@
 
                     <!-- Composer -->
                     <div class="wa-composer-bar space-y-2">
+                        <!-- 24h Window Expired / New Chat Banner: Send Official Meta Template -->
+                        <template x-if="activeConv && !activeConv.window_open && !activeConv.is_blocked">
+                            <div class="px-3.5 py-2 rounded-2xl bg-amber-50/95 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 flex items-center justify-between gap-2.5 text-xs shadow-xs">
+                                <span class="text-amber-800 dark:text-amber-200 text-[11px] leading-snug">
+                                    Sesi 24 jam belum aktif. Gunakan <strong>Template Meta</strong> untuk memulai/membuka chat.
+                                </span>
+                                <button type="button"
+                                        @click="openMetaTemplateModal()"
+                                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0 cursor-pointer transition shadow-2xs">
+                                    Kirim Template Meta
+                                </button>
+                            </div>
+                        </template>
+
                         <!-- Reply Quote Preview -->
                         <template x-if="replyingTo">
                             <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 border-l-4 border-l-emerald-500 shadow-sm">
@@ -2609,6 +2623,88 @@
             </template>
         </div>
     </div>
+    <!-- Modal: Kirim Template Resmi Meta -->
+    <div x-show="metaTemplateModalOpen"
+         x-transition.opacity
+         style="display: none; z-index: 9993;"
+         class="fixed inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+        <div @click.stop
+             class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col w-full"
+             style="max-width: 480px; max-height: 88vh;">
+            <div class="px-5 py-3.5 flex items-center justify-between text-white shrink-0"
+                 style="background: linear-gradient(135deg, #075e54 0%, #128c7e 60%, #00a884 100%);">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-bold tracking-wide truncate">Kirim Template Resmi Meta</h3>
+                    <p class="text-[11px] text-emerald-100 font-mono truncate" x-text="activeConv ? (activeConv.display_name + ' (+' + activeConv.wa_number + ')') : ''"></p>
+                </div>
+                <button type="button" @click="metaTemplateModalOpen = false" class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer shrink-0 ml-3">&times;</button>
+            </div>
+
+            <div class="wa-scroll flex-1 overflow-y-auto p-4 space-y-3.5 text-xs">
+                <template x-if="metaTemplatesLoading">
+                    <div class="py-8 text-center text-slate-400">Mengambil daftar template disetujui dari Meta...</div>
+                </template>
+
+                <template x-if="!metaTemplatesLoading && metaTemplatesError">
+                    <div class="px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300" x-text="metaTemplatesError"></div>
+                </template>
+
+                <template x-if="!metaTemplatesLoading && !metaTemplatesError && metaTemplates.length === 0">
+                    <div class="py-8 text-center text-slate-400">Belum ada template berstatus Approved di Meta WhatsApp Manager.</div>
+                </template>
+
+                <template x-if="!metaTemplatesLoading && metaTemplates.length > 0">
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Pilih Template</label>
+                            <select x-model="selectedMetaTplName"
+                                    @change="onMetaTplChange()"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:border-emerald-500">
+                                <template x-for="t in metaTemplates" :key="t.name + '_' + t.language">
+                                    <option :value="t.name" x-text="t.name + ' (' + t.language + ')'"></option>
+                                </template>
+                            </select>
+                        </div>
+
+                        <template x-if="selectedMetaTplObj && selectedMetaTplObj.param_count > 0">
+                            <div class="space-y-2">
+                                <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Variabel Template</label>
+                                <template x-for="n in selectedMetaTplObj.param_count" :key="n">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px] text-slate-500 shrink-0" x-text="'@{{' + n + '}}'"></span>
+                                        <input type="text"
+                                               x-model="metaTplParams[n - 1]"
+                                               :placeholder="'Isi parameter ' + n"
+                                               class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Preview Pesan</label>
+                            <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed"
+                                 x-text="renderedMetaTplPreview"></div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50/80 dark:bg-slate-950/50 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 shrink-0">
+                <button type="button" @click="metaTemplateModalOpen = false" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">
+                    Batal
+                </button>
+                <button type="button"
+                        @click="submitMetaTemplate()"
+                        :disabled="metaTplSending || !selectedMetaTplObj"
+                        style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);"
+                        class="px-4 py-2 rounded-xl text-xs font-bold text-white cursor-pointer disabled:opacity-50 transition">
+                    <span x-text="metaTplSending ? 'Mengirim...' : 'Kirim Template'"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal: Tema Obrolan (WhatsApp Style) -->
     <div x-show="themeModalOpen"
          x-transition.opacity
@@ -3383,6 +3479,13 @@ function waChatApp() {
         linkCustSearching: false,
         linkCustSaving: false,
         themeModalOpen: false,
+        metaTemplateModalOpen: false,
+        metaTemplatesLoading: false,
+        metaTemplatesError: '',
+        metaTemplates: [],
+        selectedMetaTplName: '',
+        metaTplParams: [],
+        metaTplSending: false,
         waTheme: (() => {
             try {
                 const raw = localStorage.getItem('ims_wa_chat_theme');
@@ -3869,6 +3972,7 @@ function waChatApp() {
                 this.lastKnownUnread = this.totalUnread;
                 this.updateTabTitle();
                 this.connectLiveStream();
+                this.openFromQueryParams();
             });
             this.fetchQuickReplies();
             this.fetchAutoReply();
@@ -4345,6 +4449,134 @@ function waChatApp() {
             this.linkCustResults = [];
             this.linkCustomerModalOpen = true;
             this.$nextTick(() => this.$refs.linkCustSearchInput && this.$refs.linkCustSearchInput.focus());
+        },
+
+        get selectedMetaTplObj() {
+            return this.metaTemplates.find(t => t.name === this.selectedMetaTplName) || null;
+        },
+
+        get renderedMetaTplPreview() {
+            const tpl = this.selectedMetaTplObj;
+            if (!tpl || !tpl.body_text) return '';
+            let txt = tpl.body_text;
+            for (let i = 1; i <= (tpl.param_count || 0); i++) {
+                const val = (this.metaTplParams[i - 1] || '').trim() || `{{${i}}}`;
+                txt = txt.replaceAll(`{{${i}}}`, val);
+            }
+            return txt;
+        },
+
+        openFromQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            const rawWa = (params.get('wa') || '').replace(/[^0-9]/g, '');
+            if (!rawWa) return;
+            const cleanWa = rawWa.startsWith('0') ? ('62' + rawWa.slice(1)) : rawWa;
+            const name = params.get('name') || '';
+            const internet = params.get('internet') || '';
+
+            this.activeRailTab = 'chats';
+            let target = this.conversations.find(c => c.wa_number === cleanWa);
+            if (!target) {
+                target = {
+                    wa_number: cleanWa,
+                    display_name: name || ('+' + cleanWa),
+                    contact_name: name || null,
+                    nomor_internet: internet || null,
+                    is_manual_link: false,
+                    paket: null,
+                    last_message: 'Percakapan baru',
+                    last_direction: 'outbound',
+                    last_status: '',
+                    last_message_at: '',
+                    unread_count: 0,
+                    window_open: false,
+                    is_pinned: false,
+                    is_muted: false,
+                    is_blocked: false,
+                    marked_unread: false,
+                    is_virtual: true,
+                };
+                this.conversations.unshift(target);
+            }
+            this.selectConversation(target);
+        },
+
+        async openMetaTemplateModal() {
+            if (!this.activeConv) return;
+            this.metaTemplateModalOpen = true;
+            this.metaTemplatesError = '';
+            if (this.metaTemplates.length === 0) {
+                this.metaTemplatesLoading = true;
+                try {
+                    const res = await fetch(`{{ route('admin.wa-chat.meta-templates') }}`, { headers: { 'Accept': 'application/json' } });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) {
+                        this.metaTemplatesError = data.message || 'Gagal mengambil daftar template Meta.';
+                    } else {
+                        this.metaTemplates = data.templates || [];
+                        if (this.metaTemplates.length > 0) {
+                            this.selectedMetaTplName = this.metaTemplates[0].name;
+                            this.onMetaTplChange();
+                        }
+                    }
+                } catch (e) {
+                    this.metaTemplatesError = 'Gagal terhubung ke server.';
+                } finally {
+                    this.metaTemplatesLoading = false;
+                }
+            } else {
+                this.onMetaTplChange();
+            }
+        },
+
+        onMetaTplChange() {
+            const tpl = this.selectedMetaTplObj;
+            if (!tpl) {
+                this.metaTplParams = [];
+                return;
+            }
+            const arr = new Array(tpl.param_count || 0).fill('');
+            if (arr.length > 0 && this.activeConv && this.activeConv.display_name && !this.activeConv.display_name.startsWith('+')) {
+                arr[0] = this.activeConv.display_name;
+            }
+            this.metaTplParams = arr;
+        },
+
+        async submitMetaTemplate() {
+            if (!this.activeConv || !this.selectedMetaTplObj || this.metaTplSending) return;
+            this.metaTplSending = true;
+            this.metaTemplatesError = '';
+            try {
+                const res = await fetch(`{{ route('admin.wa-chat.send-template') }}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify({
+                        wa_number: this.activeConv.wa_number,
+                        template_name: this.selectedMetaTplObj.name,
+                        language: this.selectedMetaTplObj.language || 'id',
+                        params: this.metaTplParams,
+                        rendered_text: this.renderedMetaTplPreview,
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    this.metaTemplatesError = data.message || 'Gagal mengirim template Meta.';
+                } else {
+                    this.metaTemplateModalOpen = false;
+                    await this.fetchMessages(this.activeConv.wa_number, true);
+                    await this.fetchConversations();
+                    this.toastMessage = 'Template Meta berhasil dikirim!';
+                    setTimeout(() => { this.toastMessage = ''; }, 3000);
+                }
+            } catch (e) {
+                this.metaTemplatesError = 'Terjadi kesalahan jaringan.';
+            } finally {
+                this.metaTplSending = false;
+            }
         },
 
         get themeCssVars() {

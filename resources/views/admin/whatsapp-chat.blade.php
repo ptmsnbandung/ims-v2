@@ -2145,9 +2145,6 @@
                                         </template>
                                         <div class="wa-msg-meta font-mono"
                                              :class="msg.direction === 'outbound' ? 'wa-tick-muted' : 'text-slate-400'">
-                                            <template x-if="msg.direction === 'outbound' && msg.sent_by">
-                                                <span class="opacity-80" x-text="msg.sent_by + ' ·'"></span>
-                                            </template>
                                             <span x-text="msg.time"></span>
                                             <template x-if="msg.direction === 'outbound'">
                                                 <span class="inline-flex items-center"

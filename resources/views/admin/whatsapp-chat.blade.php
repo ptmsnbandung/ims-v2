@@ -4460,8 +4460,9 @@ function waChatApp() {
             if (!tpl || !tpl.body_text) return '';
             let txt = tpl.body_text;
             for (let i = 1; i <= (tpl.param_count || 0); i++) {
-                const val = (this.metaTplParams[i - 1] || '').trim() || `{{${i}}}`;
-                txt = txt.replaceAll(`{{${i}}}`, val);
+                const token = '{' + '{' + i + '}' + '}';
+                const val = (this.metaTplParams[i - 1] || '').trim() || token;
+                txt = txt.replaceAll(token, val);
             }
             return txt;
         },

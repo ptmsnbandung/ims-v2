@@ -43,9 +43,6 @@
                         <div class="text-[10px] uppercase tracking-wider text-emerald-200">Tim Proyek</div>
                         <div class="font-semibold text-white">Azmi (Ketua), Faiz, Kaka, Rijal, Razan</div>
                     </div>
-                    <a href="{{ url('/login') }}" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition shadow">
-                        Ke Halaman Login IMS &rarr;
-                    </a>
                 </div>
             </div>
 

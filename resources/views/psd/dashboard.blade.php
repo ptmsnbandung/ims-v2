@@ -64,6 +64,49 @@
 
     <main class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5 sm:space-y-6">
 
+        <!-- Per-Menu Info Dropdown -->
+        <div class="psd-card overflow-hidden border-l-4 border-l-[#0b4f4a]">
+            <button type="button"
+                    @click="infoOpen = !infoOpen"
+                    class="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-emerald-50/40 transition cursor-pointer">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-[#0b4f4a]/10 text-[#0b4f4a] flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                        </svg>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs sm:text-sm font-bold text-slate-800 truncate">
+                            Informasi Menu: <span class="text-[#0b4f4a]" x-text="currentGuide.title"></span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 truncate" x-text="infoOpen ? 'Klik untuk menutup penjelasan menu' : 'Klik untuk melihat isi menu &amp; insight yang didapat'"></div>
+                    </div>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200"
+                     :class="infoOpen ? 'rotate-180 text-[#0b4f4a]' : ''"
+                     xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                </svg>
+            </button>
+
+            <div x-show="infoOpen" x-transition x-cloak class="px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/50">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="p-3.5 rounded-xl bg-white border border-slate-200/80">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-[#0b4f4a] mb-1.5">Isi &amp; Tujuan Menu</div>
+                        <p class="text-slate-600 leading-relaxed" x-text="currentGuide.about"></p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-white border border-slate-200/80">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 mb-1.5">Informasi / Insight yang Didapat</div>
+                        <ul class="space-y-1.5 text-slate-600 list-disc list-inside">
+                            <template x-for="(item, i) in currentGuide.insights" :key="i">
+                                <li class="leading-relaxed" x-text="item"></li>
+                            </template>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- TAB 0: OVERVIEW -->
         <section x-show="activeTab === 'overview'" x-cloak class="space-y-5 sm:space-y-6">
             <!-- Top KPI Cards -->
@@ -432,8 +475,77 @@ function psdApp() {
     return {
         data: @json($analytics),
         activeTab: 'overview',
+        infoOpen: false,
         custQuery: '',
         chartsInitialized: {},
+        tabGuides: {
+            overview: {
+                title: 'Ringkasan Eksekutif & Tren Dataset',
+                about: 'Menampilkan ringkasan KPI utama dari 28.510 baris data pembayaran bersih (1.465 pelanggan unik) beserta grafik tren bulanan tagihan lunas vs tidak bayar dan arsitektur 5 model Supervised Learning.',
+                insights: [
+                    'Mengetahui kualitas & proporsi dataset (95,3% lunas vs 4,7% tidak bayar).',
+                    'Melihat lonjakan tagihan tidak bayar Oktober 2026 (86%) akibat label belum matang.',
+                    'Ringkasan performa seluruh 5 model prediksi dalam satu layar.'
+                ]
+            },
+            late: {
+                title: '1. Klasifikasi Keterlambatan Bayar (SVM RBF — WBS 2.1)',
+                about: 'Menampilkan proses audit kebocoran fitur (data leakage), perbandingan skenario model SVM dari awal hingga sesudah tuning (C=0,1, gamma=0,01), Confusion Matrix pada 9.000 data uji, dan Lift Table peringkat risiko.',
+                insights: [
+                    'Menghindari model menipu (AUC 0,972 akibat fitur pasca-kejadian seperti notif & denda) menjadi evaluasi realistis (ROC-AUC 0,689).',
+                    'Memprioritaskan penagihan pada Top 5% tagihan berisiko tertinggi memberikan efektivitas 3,7x lebih baik dibanding acak.',
+                    'Mengungkap bahwa 87,6% tagihan tidak bayar adalah tagihan terakhir pelanggan yang berhenti.'
+                ]
+            },
+            ttp: {
+                title: '2. Estimasi Waktu Lunas (Time-to-Pay Regression)',
+                about: 'Model regresi (HistGradientBoostingRegressor) yang memprediksi berapa hari waktu yang dibutuhkan pelanggan sejak tagihan terbit hingga melunasi pembayaran, lengkap dengan distribusi durasi dan rata-rata per paket bandwidth.',
+                insights: [
+                    'Rata-rata waktu lunas adalah 25,4 hari (median 29 hari) dengan error prediksi MAE hanya ±1,91 hari (R² 0,685).',
+                    'Membandingkan kecepatan bayar antar segmen paket (misal 10 Mbps rata-rata 23,8 hari vs 35 Mbps 29,5 hari).',
+                    'Membantu tim Finance memproyeksikan arus kas (cashflow) harian/mingguan.'
+                ]
+            },
+            tito: {
+                title: '3. Prediksi Pergantian Paket (Upgrade / Downgrade — TITO)',
+                about: 'Model klasifikasi (RandomForestClassifier) yang menganalisis 27.045 transisi layanan bulan-ke-bulan untuk memprediksi apakah pelanggan akan Tetap, Upgrade, atau Downgrade bandwidth.',
+                insights: [
+                    'Mencatat 1.018 kejadian Upgrade vs 87 Downgrade dengan akurasi model 84,73%.',
+                    'Mengidentifikasi jalur upgrade paling populer (15 -> 20 Mbps sebanyak 405x dan 10 -> 15 Mbps sebanyak 282x).',
+                    'Menjadi dasar penawaran promo upselling kepada pelanggan dengan probabilitas upgrade tinggi.'
+                ]
+            },
+            churn: {
+                title: '4. Prediksi Retensi & Kehilangan Pelanggan (Churn)',
+                about: 'Model klasifikasi retensi pelanggan (1.445 pelanggan matang) yang mendeteksi pelanggan berisiko berhenti berlangganan beserta faktor-faktor pendorong utamanya (Feature Importance).',
+                insights: [
+                    'Model mencapai ROC-AUC 0,993 dan F1-Score 0,980 dalam membedakan pelanggan aktif vs churn.',
+                    'Faktor paling dominan adalah rasio pelunasan (paid_rate: 45,9%) dan frekuensi re-publish tagihan (13,0%).',
+                    'Memberikan peringatan dini bagi tim CS/NOC untuk melakukan retensi sebelum pelanggan memutus layanan.'
+                ]
+            },
+            schedule: {
+                title: '5. Prediksi Waktu Kebiasaan Bayar (Optimal Notification Scheduling)',
+                about: 'Model prediksi siklus tanggal bayar historis pelanggan (mengikuti pola gajian atau kebiasaan tiap bulan) untuk menentukan hari paling efektif mengirim pengingat tagihan WhatsApp.',
+                insights: [
+                    'Memprediksi tanggal bayar pelanggan dengan ketepatan 63,2% dalam rentang ±3 hari (MAE 3,29 hari).',
+                    'Mayoritas pelunasan terkumpul di klaster gajian awal bulan (Tgl 1–5: 16.417 transaksi) dan akhir bulan (Tgl 26–31: 3.816 transaksi).',
+                    'Sistem cukup mengirim pengingat personal di H-1 tanggal kebiasaan pelanggan, menghindari blast spam di tanggal yang tidak efektif.'
+                ]
+            },
+            customers: {
+                title: 'Simulasi Prediksi Lengkap per Pelanggan',
+                about: 'Tabel interaktif (dan kartu di mobile) yang menggabungkan output seluruh 5 model Supervised Learning untuk 200 pelanggan terbaru, lengkap dengan fitur pencarian ID Pelanggan, Nomor Invoice, atau Paket.',
+                insights: [
+                    'Melihat profil risiko lengkap tiap pelanggan: Risiko Telat (%), Estimasi Hari Lunas, Peluang Upgrade/Downgrade, dan Risiko Churn (%).',
+                    'Mendapatkan rekomendasi tanggal kirim notifikasi WA personal (misal: Notif Tgl 25 karena biasa bayar Tgl 26).',
+                    'Siap digunakan langsung sebagai acuan operasional penagihan harian Finance.'
+                ]
+            }
+        },
+        get currentGuide() {
+            return this.tabGuides[this.activeTab] || this.tabGuides.overview;
+        },
         tabs: [
             { id: 'overview', label: 'Ringkasan' },
             { id: 'late', label: '1. Keterlambatan (SVM)' },

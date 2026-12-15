@@ -18,41 +18,43 @@
         .psd-tab-active { background: #0b4f4a; color: #ffffff; box-shadow: 0 4px 12px rgba(11, 79, 74, 0.25); }
         .psd-tab-idle { background: #ffffff; color: #475569; border: 1px solid #dce7e4; }
         .psd-tab-idle:hover { background: #eef6f4; color: #0b4f4a; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="min-h-screen antialiased" x-data="psdApp()" x-init="init()">
 
     <!-- Top Hero Header (Standalone, Outside IMS2 Login) -->
     <header class="psd-hero text-white shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
                 <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tracking-wide text-emerald-200 mb-2">
-                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-white/10 border border-white/15 text-[10px] sm:text-[11px] font-semibold tracking-wide text-emerald-200 mb-1.5 sm:mb-2">
+                        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 animate-pulse"></span>
                         <span>PROYEK SAINS DATA &middot; SUPERVISED LEARNING</span>
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Dashboard Prediksi &amp; Analitik Pembayaran</h1>
-                    <p class="text-xs sm:text-sm text-emerald-100/85 mt-1">
+                    <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight leading-snug">Dashboard Prediksi &amp; Analitik Pembayaran</h1>
+                    <p class="text-[11px] sm:text-sm text-emerald-100/85 mt-1 leading-relaxed">
                         Dataset: <span class="font-mono font-semibold text-white" x-text="data.dataset.filename"></span>
                         &middot; <span class="font-mono" x-text="fmtNum(data.dataset.total_rows)"></span> baris bersih
                         &middot; <span class="font-mono" x-text="fmtNum(data.dataset.unique_customers)"></span> pelanggan unik
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs">
+                    <div class="w-full md:w-auto px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs">
                         <div class="text-[10px] uppercase tracking-wider text-emerald-200">Tim Proyek</div>
                         <div class="font-semibold text-white">Azmi (Ketua), Faiz, Kaka, Rijal, Razan</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Navigation Tabs -->
-            <div class="flex flex-wrap items-center gap-2 mt-6">
+            <!-- Navigation Tabs (Horizontal Scroll on Mobile) -->
+            <div class="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1.5 sm:gap-2 mt-4 sm:mt-6 -mx-1 px-1 pb-0.5">
                 <template x-for="t in tabs" :key="t.id">
                     <button type="button"
                             @click="switchTab(t.id)"
                             :class="activeTab === t.id ? 'bg-white text-[#073b37] shadow-md' : 'bg-white/10 text-emerald-100 hover:bg-white/20'"
-                            class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                            class="px-3 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0">
                         <span x-text="t.label"></span>
                     </button>
                 </template>
@@ -60,36 +62,36 @@
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+    <main class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5 sm:space-y-6">
 
         <!-- TAB 0: OVERVIEW -->
-        <section x-show="activeTab === 'overview'" x-cloak class="space-y-6">
+        <section x-show="activeTab === 'overview'" x-cloak class="space-y-5 sm:space-y-6">
             <!-- Top KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <div class="psd-card p-5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Data Bersih Siap Model</div>
-                    <div class="text-2xl font-extrabold font-mono text-[#0b4f4a] mt-1" x-text="fmtNum(data.dataset.total_rows)"></div>
-                    <div class="text-[11px] text-slate-500 mt-1">Dari 30.922 baris mentah (<span class="font-mono" x-text="fmtNum(data.dataset.unique_customers)"></span> pelanggan)</div>
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                <div class="psd-card p-3.5 sm:p-5">
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">Data Bersih Siap Model</div>
+                    <div class="text-xl sm:text-2xl font-extrabold font-mono text-[#0b4f4a] mt-1" x-text="fmtNum(data.dataset.total_rows)"></div>
+                    <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1">Dari 30.922 mentah (<span class="font-mono" x-text="fmtNum(data.dataset.unique_customers)"></span> plg)</div>
                 </div>
-                <div class="psd-card p-5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1. Late Payment (SVM)</div>
-                    <div class="text-2xl font-extrabold font-mono text-amber-600 mt-1" x-text="data.late_payment.report_metrics.svm_final_roc_auc"></div>
-                    <div class="text-[11px] text-slate-500 mt-1">ROC-AUC akhir (Lift Top 5%: <span class="font-bold text-[#0b4f4a]">3,7&times;</span>)</div>
+                <div class="psd-card p-3.5 sm:p-5">
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">1. Late Payment (SVM)</div>
+                    <div class="text-xl sm:text-2xl font-extrabold font-mono text-amber-600 mt-1" x-text="data.late_payment.report_metrics.svm_final_roc_auc"></div>
+                    <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1">ROC-AUC (Lift Top 5%: <span class="font-bold text-[#0b4f4a]">3,7&times;</span>)</div>
                 </div>
-                <div class="psd-card p-5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Time-to-Pay Reg.</div>
-                    <div class="text-2xl font-extrabold font-mono text-emerald-700 mt-1"><span x-text="data.time_to_pay.mae_days"></span> <span class="text-sm font-sans">hari</span></div>
-                    <div class="text-[11px] text-slate-500 mt-1">MAE prediksi waktu lunas (R&sup2; <span class="font-mono" x-text="data.time_to_pay.r2"></span>)</div>
+                <div class="psd-card p-3.5 sm:p-5">
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Time-to-Pay Reg.</div>
+                    <div class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-700 mt-1"><span x-text="data.time_to_pay.mae_days"></span> <span class="text-xs sm:text-sm font-sans">hari</span></div>
+                    <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1">MAE lunas (R&sup2; <span class="font-mono" x-text="data.time_to_pay.r2"></span>)</div>
                 </div>
-                <div class="psd-card p-5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">3. Paket TITO &amp; 4. Churn</div>
-                    <div class="text-2xl font-extrabold font-mono text-cyan-700 mt-1"><span x-text="(data.package_tito.accuracy * 100).toFixed(1) + '%'"></span></div>
-                    <div class="text-[11px] text-slate-500 mt-1">Akurasi TITO &middot; Churn AUC <span class="font-mono font-bold" x-text="data.churn.roc_auc"></span></div>
+                <div class="psd-card p-3.5 sm:p-5">
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">3. TITO &amp; 4. Churn</div>
+                    <div class="text-xl sm:text-2xl font-extrabold font-mono text-cyan-700 mt-1"><span x-text="(data.package_tito.accuracy * 100).toFixed(1) + '%'"></span></div>
+                    <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1">TITO &middot; Churn AUC <span class="font-mono font-bold" x-text="data.churn.roc_auc"></span></div>
                 </div>
-                <div class="psd-card p-5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">5. Optimal Notif Timing</div>
-                    <div class="text-2xl font-extrabold font-mono text-indigo-700 mt-1"><span x-text="data.notification_schedule.within_3days_pct + '%'"></span></div>
-                    <div class="text-[11px] text-slate-500 mt-1">Tepat dalam &plusmn;3 hari (MAE <span class="font-mono" x-text="data.notification_schedule.mae_days"></span> hr)</div>
+                <div class="psd-card p-3.5 sm:p-5 col-span-2 lg:col-span-1">
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400">5. Optimal Notif Timing</div>
+                    <div class="text-xl sm:text-2xl font-extrabold font-mono text-indigo-700 mt-1"><span x-text="data.notification_schedule.within_3days_pct + '%'"></span></div>
+                    <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1">Tepat &plusmn;3 hari (MAE <span class="font-mono" x-text="data.notification_schedule.mae_days"></span> hr)</div>
                 </div>
             </div>
 
@@ -179,7 +181,7 @@
                 <div class="psd-card p-5">
                     <h2 class="text-sm font-bold text-slate-800">Evaluasi Peringkat Risiko (Lift Table)</h2>
                     <p class="text-xs text-slate-500 mb-4">Jika tim Finance memprioritaskan tagihan dengan skor risiko tertinggi:</p>
-                    <div class="overflow-x-auto">
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left text-xs border-collapse">
                             <thead>
                                 <tr class="bg-[#0b4f4a] text-white">
@@ -340,7 +342,7 @@
                            class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-72 focus:outline-none focus:border-[#0b4f4a]">
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
                             <tr class="bg-[#0b4f4a] text-white">
@@ -385,6 +387,40 @@
                             </template>
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Mobile Card List for Customer Predictions -->
+                <div class="md:hidden space-y-2.5">
+                    <template x-for="c in filteredCustomers" :key="'mob-' + c.customer_id">
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="font-mono font-bold text-sm text-slate-900" x-text="c.customer_id"></div>
+                                    <div class="text-[11px] text-slate-500 font-mono" x-text="c.paket + ' • Rp ' + fmtNum(c.total_layanan)"></div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono font-bold text-[10px]"
+                                      x-text="'Notif Tgl ' + c.recommended_notif_day"></span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-slate-200/80">
+                                <div>
+                                    <span class="text-slate-400 block text-[10px]">1. Risiko Telat</span>
+                                    <span class="font-mono font-bold" :class="c.late_risk_pct >= 50 ? 'text-rose-600' : 'text-emerald-700'" x-text="c.late_risk_pct + '%'"></span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400 block text-[10px]">2. Est. Lunas</span>
+                                    <span class="font-mono font-semibold text-slate-800" x-text="c.est_days_to_pay + ' hari'"></span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400 block text-[10px]">3. TITO (Up / Down)</span>
+                                    <span class="font-mono font-semibold text-slate-700" x-text="'↑' + c.upgrade_prob_pct + '% / ↓' + c.downgrade_prob_pct + '%'"></span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-400 block text-[10px]">4. Risiko Churn</span>
+                                    <span class="font-mono font-bold" :class="c.churn_risk_pct >= 60 ? 'text-rose-600' : 'text-slate-700'" x-text="c.churn_risk_pct + '%'"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </div>
         </section>

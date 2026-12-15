@@ -12,8 +12,12 @@ use App\Http\Controllers\Noc\NocController;
 use App\Http\Controllers\Noc\OltExplorerController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PsdDashboardController;
 use App\Http\Controllers\Teknik\TeknikController;
 use Illuminate\Support\Facades\Route;
+
+// Standalone Public Dashboard: Proyek Sains Data (Di luar halaman login, tidak mengganggu IMS2)
+Route::get('/psd-dashboard', [PsdDashboardController::class, 'index'])->name('psd.dashboard');
 
 // Guest Routes
 Route::middleware('guest')->group(function () {

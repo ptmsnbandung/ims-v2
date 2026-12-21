@@ -468,7 +468,7 @@ class FinanceController extends Controller
             $hargaBandwith = (float) ($p->harga_bandwith ?? $p->nominal_bandwith ?? 0);
             $potongan = (float) ($p->potongan ?? 0);
             $totalLayanan = max(0, $hargaBandwith - $potongan);
-            $statusBill = ($autoPublish === 'yes') ? '13' : '12';
+            $statusBill = '13'; // Langsung Publish Billing (tanpa Draft)
             $now = Carbon::now()->toDateTimeString();
 
             DB::table('trx_billing_layanan')->insert([
@@ -492,7 +492,7 @@ class FinanceController extends Controller
                 'invoice_file' => null,
                 'payment_type' => '1',
                 'payment_post' => '-',
-                'payment_publish' => ($autoPublish === 'yes') ? $now : null,
+                'payment_publish' => $now,
                 'date_create' => $now,
                 'user_create' => $userCreator,
                 'date_update' => $now,

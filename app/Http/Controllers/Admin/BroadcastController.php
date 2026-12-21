@@ -1782,6 +1782,25 @@ class BroadcastController extends Controller
                                 continue;
                             }
 
+                            if ($msgType === 'reaction') {
+                                $targetWamid = $msg['reaction']['message_id'] ?? null;
+                                $emoji = trim((string) ($msg['reaction']['emoji'] ?? ''));
+                                if ($targetWamid) {
+                                    if (!Schema::hasColumn('tb_wa_messages', 'reaction_emoji')) {
+                                        Schema::table('tb_wa_messages', function ($table) {
+                                            $table->string('reaction_emoji', 32)->nullable()->after('status');
+                                        });
+                                    }
+                                    DB::table('tb_wa_messages')
+                                        ->where('meta_message_id', $targetWamid)
+                                        ->update([
+                                            'reaction_emoji' => $emoji !== '' ? $emoji : null,
+                                            'updated_at'     => now(),
+                                        ]);
+                                }
+                                continue;
+                            }
+
                             $mediaUrl = null;
                             if (in_array($msgType, ['image', 'document', 'audio', 'video', 'sticker'], true)) {
                                 $mediaId = $msg[$msgType]['id'] ?? null;

@@ -2101,7 +2101,8 @@
 
                                     <div :class="[
                                             msg.direction === 'outbound' ? 'wa-bubble wa-bubble-out' : 'wa-bubble wa-bubble-in',
-                                            (idx === 0 || displayedMessages[idx - 1].direction !== msg.direction || msg.date_label !== displayedMessages[idx - 1].date_label) ? 'wa-tail' : ''
+                                            (idx === 0 || displayedMessages[idx - 1].direction !== msg.direction || msg.date_label !== displayedMessages[idx - 1].date_label) ? 'wa-tail' : '',
+                                            msg.reaction_emoji ? 'mb-2.5' : ''
                                          ]">
                                         <template x-if="msg.reply_to">
                                             <div class="mb-1.5 px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-black/25 border-l-4 border-emerald-500 text-[11px] max-w-[260px]">
@@ -2164,6 +2165,11 @@
                                                 </span>
                                             </template>
                                         </div>
+                                        <template x-if="msg.reaction_emoji">
+                                            <span class="absolute -bottom-3 px-1.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm text-xs leading-none select-none"
+                                                  :style="msg.direction === 'outbound' ? 'right: 8px;' : 'left: 8px;'"
+                                                  x-text="msg.reaction_emoji"></span>
+                                        </template>
                                     </div>
 
                                     <!-- Inbound 3-Dot Action Menu (Right of bubble) -->

@@ -274,8 +274,9 @@ class WhatsAppChatController extends Controller
                 'message_type' => $m->message_type,
                 'body'         => $m->body,
                 'media_url'    => !empty($m->media_url) ? asset(ltrim((string) $m->media_url, '/')) : null,
-                'status'       => $m->status,
-                'sent_by'      => $m->sent_by,
+                'status'         => $m->status,
+                'reaction_emoji' => $m->reaction_emoji ?? null,
+                'sent_by'        => $m->sent_by,
                 'time'         => $dt ? $dt->format('H:i') : '',
                 'date_label'   => $this->formatWaDateLabel($dt),
                 'reply_to'     => $parent ? [

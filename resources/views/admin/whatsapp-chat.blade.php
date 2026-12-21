@@ -4090,7 +4090,7 @@ function waChatApp() {
         },
 
         async searchProofCustomers() {
-            const q = this.proofInvoiceSearch.trim();
+            const q = this.proofInvoiceSearch.replace(/^#+/, '').trim();
             if (q.length < 2) {
                 this.proofCustomerSuggestions = [];
                 this.proofSuggestionsOpen = false;

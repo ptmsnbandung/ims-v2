@@ -571,36 +571,9 @@ class WhatsAppChatController extends Controller
         $search = trim((string) $request->query('q', ''));
         $mode = (string) $request->query('mode', 'invoices');
 
-        // Mode autocomplete rekomendasi pelanggan
+        // Mode autocomplete rekomendasi pelanggan (reuse searchCustomers dengan fallback lengkap)
         if ($mode === 'customers') {
-            if ($search === '' || !Schema::hasTable('view_batchjob')) {
-                return response()->json(['customers' => []]);
-            }
-            $vbCols = Schema::getColumnListing('view_batchjob');
-            $nameCol = collect(['nama_pelanggan', 'nama_penduduk', 'nama_p', 'nama'])->first(fn ($c) => in_array($c, $vbCols)) ?: 'nomor_internet';
-            $hasPaket = in_array('nama_kategori_bandwith', $vbCols);
-
-            $select = ['nomor_internet', "{$nameCol} as nama_pelanggan"];
-            if ($hasPaket) {
-                $select[] = 'nama_kategori_bandwith';
-            }
-
-            $customers = DB::table('view_batchjob')
-                ->where(function ($q) use ($search, $nameCol) {
-                    $q->where('nomor_internet', 'like', "%{$search}%")
-                        ->orWhere($nameCol, 'like', "%{$search}%");
-                })
-                ->select($select)
-                ->orderBy($nameCol)
-                ->limit(10)
-                ->get()
-                ->map(fn ($c) => [
-                    'nomor_internet' => $c->nomor_internet,
-                    'nama_pelanggan' => $c->nama_pelanggan ?: $c->nomor_internet,
-                    'paket'          => $c->nama_kategori_bandwith ?? null,
-                ]);
-
-            return response()->json(['customers' => $customers]);
+            return $this->searchCustomers($request);
         }
 
         if (!Schema::hasTable('trx_billing_layanan')) {

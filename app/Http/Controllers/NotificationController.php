@@ -74,10 +74,21 @@ class NotificationController extends Controller
 
         $notifications = $this->getRecentNotifications($user, $since);
 
+        $waUnreadCount = 0;
+        if (method_exists($user, 'canAccessWaChat') && $user->canAccessWaChat() && $this->hasTableFast('tb_wa_messages')) {
+            try {
+                $waUnreadCount = (int) DB::table('tb_wa_messages')
+                    ->where('direction', 'inbound')
+                    ->where('is_read', 0)
+                    ->count();
+            } catch (\Throwable $th) {}
+        }
+
         return response()->json([
             'status' => 'success',
             'timestamp' => Carbon::now($tz)->timestamp,
             'notifications' => $notifications,
+            'wa_unread_count' => $waUnreadCount,
         ]);
     }
 

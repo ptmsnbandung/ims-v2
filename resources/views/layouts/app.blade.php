@@ -1796,6 +1796,17 @@
                     </div>
 
                     @if(auth()->user()?->canAccessWaChat() && !auth()->user()?->hasRole(['admin', 'direktur']))
+                    @php
+                        $sidebarWaUnread = 0;
+                        try {
+                            if (\Illuminate\Support\Facades\Schema::hasTable('tb_wa_messages')) {
+                                $sidebarWaUnread = (int) \Illuminate\Support\Facades\DB::table('tb_wa_messages')
+                                    ->where('direction', 'inbound')
+                                    ->where('is_read', 0)
+                                    ->count();
+                            }
+                        } catch (\Throwable $e) {}
+                    @endphp
                     <!-- WhatsApp (Khusus Akun Finance pg67388x) -->
                     <div class="ims-nav-wrapper">
                         <a href="{{ route('admin.wa-chat.index') }}"
@@ -1806,7 +1817,8 @@
                             </svg>
                             <span class="ims-nav-text flex items-center justify-between w-full">
                                 <span class="font-semibold">WhatsApp</span>
-                                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                                <span class="wa-unread-badge {{ $sidebarWaUnread > 0 ? 'inline-flex' : 'hidden' }} items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white font-mono text-[10px] font-bold leading-none shadow-sm">{{ $sidebarWaUnread > 99 ? '99+' : $sidebarWaUnread }}</span>
+                                <span class="wa-online-dot {{ $sidebarWaUnread > 0 ? 'hidden' : 'inline-block' }} w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
                             </span>
                         </a>
                         <div class="ims-tooltip">WhatsApp Business Live Chat</div>
@@ -1920,6 +1932,17 @@
                     </div>
 
                     <!-- 3b. WhatsApp -->
+                    @php
+                        $sidebarWaUnread = 0;
+                        try {
+                            if (\Illuminate\Support\Facades\Schema::hasTable('tb_wa_messages')) {
+                                $sidebarWaUnread = (int) \Illuminate\Support\Facades\DB::table('tb_wa_messages')
+                                    ->where('direction', 'inbound')
+                                    ->where('is_read', 0)
+                                    ->count();
+                            }
+                        } catch (\Throwable $e) {}
+                    @endphp
                     <div class="ims-nav-wrapper">
                         <a href="{{ route('admin.wa-chat.index') }}"
                            class="ims-nav-item ims-nav-wa {{ request()->routeIs('admin.wa-chat*') ? 'active' : '' }}"
@@ -1929,7 +1952,8 @@
                             </svg>
                             <span class="ims-nav-text flex items-center justify-between w-full">
                                 <span class="font-semibold">WhatsApp</span>
-                                <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                                <span class="wa-unread-badge {{ $sidebarWaUnread > 0 ? 'inline-flex' : 'hidden' }} items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white font-mono text-[10px] font-bold leading-none shadow-sm">{{ $sidebarWaUnread > 99 ? '99+' : $sidebarWaUnread }}</span>
+                                <span class="wa-online-dot {{ $sidebarWaUnread > 0 ? 'hidden' : 'inline-block' }} w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
                             </span>
                         </a>
                         <div class="ims-tooltip">WhatsApp Business Live Chat</div>
@@ -3758,6 +3782,19 @@
                     if (data.status === 'success') {
                         this.lastCheck = data.timestamp;
                         localStorage.setItem('ims_last_notif_poll_ts', String(data.timestamp));
+
+                        if (typeof data.wa_unread_count === 'number') {
+                            const count = data.wa_unread_count;
+                            document.querySelectorAll('.wa-unread-badge').forEach((el) => {
+                                el.textContent = count > 99 ? '99+' : String(count);
+                                el.classList.toggle('hidden', count <= 0);
+                                el.classList.toggle('inline-flex', count > 0);
+                            });
+                            document.querySelectorAll('.wa-online-dot').forEach((el) => {
+                                el.classList.toggle('hidden', count > 0);
+                                el.classList.toggle('inline-block', count <= 0);
+                            });
+                        }
 
                         if (Array.isArray(data.notifications) && data.notifications.length > 0) {
                             data.notifications.forEach((notif) => {

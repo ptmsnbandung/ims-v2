@@ -45,7 +45,7 @@ Route::middleware('auth')->group(function () {
         }
 
         $remoteBase = rtrim((string) env('PTMSN_PUBLIC_URL', 'https://www.ptmsn.co.id'), '/');
-        $remote = Http::timeout(10)->get($remoteBase . '/uploads/registrasi/' . rawurlencode($safe));
+        $remote = Http::withoutVerifying()->timeout(10)->get($remoteBase . '/daftar/file', ['f' => $safe]);
 
         if ($remote->successful()) {
             $body = $remote->body();

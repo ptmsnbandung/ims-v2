@@ -14,6 +14,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PsdDashboardController;
 use App\Http\Controllers\Teknik\TeknikController;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 // Standalone Public Dashboard: Proyek Sains Data (Di luar halaman login, tidak mengganggu IMS2)
@@ -33,6 +34,35 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::get('/api/notifications/poll', [NotificationController::class, 'poll'])->name('api.notifications.poll');
+
+    Route::get('/uploads/registrasi/{filename}', function (string $filename) {
+        $safe = basename($filename);
+        $localDir = public_path('uploads/registrasi');
+        $localPath = $localDir . DIRECTORY_SEPARATOR . $safe;
+
+        if (is_file($localPath)) {
+            return response()->file($localPath);
+        }
+
+        $remoteBase = rtrim((string) env('PTMSN_PUBLIC_URL', 'https://www.ptmsn.co.id'), '/');
+        $remote = Http::timeout(10)->get($remoteBase . '/uploads/registrasi/' . rawurlencode($safe));
+
+        if ($remote->successful()) {
+            $body = $remote->body();
+            if (!is_dir($localDir)) {
+                @mkdir($localDir, 0775, true);
+            }
+            if (is_dir($localDir) && is_writable($localDir)) {
+                @file_put_contents($localPath, $body);
+            }
+
+            return response($body, 200)
+                ->header('Content-Type', $remote->header('Content-Type') ?: 'application/octet-stream')
+                ->header('Cache-Control', 'public, max-age=86400');
+        }
+
+        abort(404);
+    })->where('filename', '[^/]+');
     Route::get('/api/notifications/stream', [NotificationController::class, 'stream'])->name('api.notifications.stream');
     Route::get('/api/notifications/payments', [NotificationController::class, 'getRecentPayments'])->name('api.notifications.payments');
 

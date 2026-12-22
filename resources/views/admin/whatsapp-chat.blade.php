@@ -3346,6 +3346,35 @@
 </div>
 
 <script>
+(() => {
+    const rawFetch = window.fetch.bind(window);
+    let activeCsrfToken = '{{ csrf_token() }}';
+
+    window.fetch = async (input, init = undefined) => {
+        const hasCsrf = init && init.headers && typeof init.headers === 'object' && !Array.isArray(init.headers) && ('X-CSRF-TOKEN' in init.headers);
+        if (!hasCsrf) return rawFetch(input, init);
+
+        const nextInit = { ...init, headers: { ...init.headers, 'X-CSRF-TOKEN': activeCsrfToken } };
+        const res = await rawFetch(input, nextInit);
+        if (res.status !== 419) return res;
+
+        try {
+            const tokenRes = await rawFetch(`{{ route('api.csrf-token') }}`, { headers: { 'Accept': 'application/json' } });
+            if (tokenRes.ok) {
+                const tokenData = await tokenRes.json();
+                if (tokenData && tokenData.token) {
+                    activeCsrfToken = tokenData.token;
+                    const meta = document.querySelector('meta[name="csrf-token"]');
+                    if (meta) meta.setAttribute('content', activeCsrfToken);
+                    return rawFetch(input, { ...init, headers: { ...init.headers, 'X-CSRF-TOKEN': activeCsrfToken } });
+                }
+            }
+        } catch (e) {}
+
+        return res;
+    };
+})();
+
 function waChatApp() {
     return {
         conversations: [],

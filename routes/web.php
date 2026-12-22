@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::get('/api/notifications/poll', [NotificationController::class, 'poll'])->name('api.notifications.poll');
+    Route::get('/api/csrf-token', fn () => response()->json(['token' => csrf_token()]))->name('api.csrf-token');
 
     Route::get('/uploads/registrasi/{filename}', function (string $filename) {
         $safe = basename($filename);

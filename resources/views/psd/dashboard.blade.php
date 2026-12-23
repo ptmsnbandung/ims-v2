@@ -225,57 +225,55 @@
             <!-- Unified Executive Metric Strip -->
             <div class="surface overflow-hidden">
                 <div class="grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 divide-x divide-slate-200">
-                    <div class="p-4 sm:p-5">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Total Tagihan Bersih</span>
+                    <div class="p-4 flex flex-col justify-between gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-medium text-slate-500 truncate">Tagihan Bersih</span>
                             <span class="font-mono text-[10px] font-semibold text-[#0f5bb5] bg-sky-50 border border-sky-200/70 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">95,4% lunas</span>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight mt-1.5" x-text="fmtNum(data.dataset.total_rows)"></div>
-                        <div class="text-[11px] text-slate-500 mt-1.5">
-                            <span class="font-mono text-slate-700" x-text="fmtNum(data.dataset.unique_customers)"></span> pelanggan (dari 30.922 mentah)
+                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none" x-text="fmtNum(data.dataset.total_rows)"></div>
+                        <div class="text-[11px] text-slate-500 truncate">
+                            <span class="font-mono text-slate-700" x-text="fmtNum(data.dataset.unique_customers)"></span> pelanggan unik
                         </div>
                     </div>
 
-                    <div class="p-4 sm:p-5">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Prioritas Penagihan</span>
+                    <div class="p-4 flex flex-col justify-between gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-medium text-slate-500 truncate">Prioritas Tagih</span>
                             <span class="font-mono text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">AUC <span x-text="data.late_payment.report_metrics.svm_final_roc_auc"></span></span>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight mt-1.5">
-                            3,7&times;
-                            <span class="text-xs font-sans font-normal text-slate-500 ml-0.5">efektif</span>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none">
+                            3,7&times;<span class="text-xs font-sans font-normal text-slate-500 ml-1">efektif</span>
                         </div>
-                        <div class="text-[11px] text-slate-500 mt-1.5">Fokus Top 5% risiko telat (SVM)</div>
+                        <div class="text-[11px] text-slate-500 truncate">Top 5% risiko telat (SVM)</div>
                     </div>
 
-                    <div class="p-4 sm:p-5">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Estimasi Waktu Lunas</span>
+                    <div class="p-4 flex flex-col justify-between gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-medium text-slate-500 truncate">Estimasi Lunas</span>
                             <span class="font-mono text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">R&sup2; <span x-text="(data.time_to_pay.r2 * 100).toFixed(1) + '%'"></span></span>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight mt-1.5">
-                            &plusmn;<span x-text="Number(data.time_to_pay.mae_days).toFixed(1)"></span>
-                            <span class="text-xs font-sans font-normal text-slate-500 ml-0.5">hari</span>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none">
+                            &plusmn;<span x-text="Number(data.time_to_pay.mae_days).toFixed(1)"></span><span class="text-xs font-sans font-normal text-slate-500 ml-1">hari</span>
                         </div>
-                        <div class="text-[11px] text-slate-500 mt-1.5">Rata-rata lunas <span class="font-mono text-slate-700" x-text="Number(data.time_to_pay.avg_days).toFixed(1)"></span> hr (MAE)</div>
+                        <div class="text-[11px] text-slate-500 truncate">Rata-rata <span class="font-mono text-slate-700" x-text="Number(data.time_to_pay.avg_days).toFixed(1)"></span> hr (MAE)</div>
                     </div>
 
-                    <div class="p-4 sm:p-5">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Ganti Paket &amp; Churn</span>
+                    <div class="p-4 flex flex-col justify-between gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-medium text-slate-500 truncate">Paket &amp; Churn</span>
                             <span class="font-mono text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">Churn <span x-text="(data.churn.roc_auc * 100).toFixed(1) + '%'"></span></span>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight mt-1.5" x-text="(data.package_tito.accuracy * 100).toFixed(1) + '%'"></div>
-                        <div class="text-[11px] text-slate-500 mt-1.5">Akurasi TITO &middot; Churn AUC <span class="font-mono text-slate-700" x-text="data.churn.roc_auc"></span></div>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none" x-text="(data.package_tito.accuracy * 100).toFixed(1) + '%'"></div>
+                        <div class="text-[11px] text-slate-500 truncate">Akurasi TITO &middot; AUC <span class="font-mono text-slate-700" x-text="data.churn.roc_auc"></span></div>
                     </div>
 
-                    <div class="p-4 sm:p-5 col-span-2 lg:col-span-1">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Ketepatan Jadwal WA</span>
+                    <div class="p-4 flex flex-col justify-between gap-2 col-span-2 lg:col-span-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-medium text-slate-500 truncate">Jadwal Notif WA</span>
                             <span class="font-mono text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">&plusmn;3 hr</span>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight mt-1.5" x-text="data.notification_schedule.within_3days_pct + '%'"></div>
-                        <div class="text-[11px] text-slate-500 mt-1.5">Selisih rata-rata <span class="font-mono text-slate-700" x-text="Number(data.notification_schedule.mae_days).toFixed(1)"></span> hari (MAE)</div>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none" x-text="data.notification_schedule.within_3days_pct + '%'"></div>
+                        <div class="text-[11px] text-slate-500 truncate">Selisih <span class="font-mono text-slate-700" x-text="Number(data.notification_schedule.mae_days).toFixed(1)"></span> hari (MAE)</div>
                     </div>
                 </div>
             </div>

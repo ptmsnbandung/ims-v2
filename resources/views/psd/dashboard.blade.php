@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analitik &amp; Prediksi Pembayaran — Proyek Sains Data</title>
+    <title>Analitik &amp; Prediksi Pembayaran — PT Media Solusi Network</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -54,16 +54,7 @@
         <!-- Sidebar Brand -->
         <div class="h-16 px-5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 3v18h18"/>
-                        <path d="M7 15l4-4 4 3 5-7"/>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <div class="text-xs font-semibold text-slate-950 tracking-tight truncate">Analitik Pembayaran</div>
-                    <div class="text-[10px] font-medium text-teal-800 truncate">Proyek Sains Data</div>
-                </div>
+                <img src="{{ asset('assets/images/logo-msn.png') }}" alt="PT Media Solusi Network" class="h-8 w-auto object-contain">
             </div>
             <button type="button"
                     @click="sidebarOpen = false"

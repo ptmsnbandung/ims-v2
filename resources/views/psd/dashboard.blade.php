@@ -38,62 +38,132 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-teal-100 selection:text-teal-950" x-data="psdApp()" x-init="init()">
+<body class="min-h-screen antialiased selection:bg-teal-100 selection:text-teal-950 bg-[#f8fafc]" x-data="psdApp()" x-init="init()">
 
-    <!-- Clean Editorial Top Bar -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="py-3.5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-                <div class="flex items-start sm:items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-                        <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 3v18h18"/>
-                            <path d="M7 15l4-4 4 3 5-7"/>
-                        </svg>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-950">
-                                Analitik &amp; Prediksi Pembayaran
-                            </h1>
-                            <span class="text-[11px] font-medium text-teal-800 bg-teal-50 border border-teal-200/80 px-2 py-0.5 rounded-md">
-                                Supervised Learning
-                            </span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] sm:text-xs text-slate-500 mt-0.5">
-                            <span class="font-mono text-slate-700 truncate max-w-[230px] sm:max-w-none" x-text="data.dataset.filename"></span>
-                            <span class="text-slate-300">/</span>
-                            <span><span class="font-mono font-medium text-slate-700" x-text="fmtNum(data.dataset.total_rows)"></span> baris bersih</span>
-                            <span class="text-slate-300">/</span>
-                            <span><span class="font-mono font-medium text-slate-700" x-text="fmtNum(data.dataset.unique_customers)"></span> pelanggan</span>
-                        </div>
-                    </div>
+    <!-- Mobile Sidebar Backdrop -->
+    <div x-show="sidebarOpen"
+         x-transition.opacity
+         x-cloak
+         @click="sidebarOpen = false"
+         class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[1px] lg:hidden"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+           class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-200 ease-out">
+
+        <!-- Sidebar Brand -->
+        <div class="h-16 px-5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18"/>
+                        <path d="M7 15l4-4 4 3 5-7"/>
+                    </svg>
                 </div>
+                <div class="min-w-0">
+                    <div class="text-xs font-semibold text-slate-950 tracking-tight truncate">Analitik Pembayaran</div>
+                    <div class="text-[10px] font-medium text-teal-800 truncate">Proyek Sains Data</div>
+                </div>
+            </div>
+            <button type="button"
+                    @click="sidebarOpen = false"
+                    class="lg:hidden p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    aria-label="Tutup Menu">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
 
-                <div class="flex items-center gap-2 text-xs text-slate-500 border-t border-slate-100 pt-2 lg:border-t-0 lg:pt-0">
-                    <span class="text-[11px] uppercase tracking-wider font-medium text-slate-400">Tim PSD</span>
-                    <span class="text-slate-300">&middot;</span>
-                    <span class="font-medium text-slate-700">Azmi (Ketua), Faiz, Kaka, Rijal, Razan</span>
+        <!-- Grouped Sidebar Navigation -->
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Menu Analitik">
+            <div>
+                <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Ikhtisar</div>
+                <button type="button"
+                        @click="switchTab('overview')"
+                        :class="activeTab === 'overview' ? 'bg-slate-900 text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 font-medium'"
+                        class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+                    </svg>
+                    <span>Ringkasan</span>
+                </button>
+            </div>
+
+            <div>
+                <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Model Supervised Learning</div>
+                <div class="space-y-1">
+                    <template x-for="m in modelMenus" :key="m.id">
+                        <button type="button"
+                                @click="switchTab(m.id)"
+                                :class="activeTab === m.id ? 'bg-slate-900 text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 font-medium'"
+                                class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
+                            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded shrink-0"
+                                  :class="activeTab === m.id ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500'"
+                                  x-text="m.num"></span>
+                            <span class="truncate" x-text="m.label"></span>
+                        </button>
+                    </template>
                 </div>
             </div>
 
-            <!-- Editorial Underline Navigation -->
-            <nav class="flex overflow-x-auto no-scrollbar items-center gap-1 -mb-px" aria-label="Menu Analitik">
-                <template x-for="t in tabs" :key="t.id">
-                    <button type="button"
-                            @click="switchTab(t.id)"
-                            :class="activeTab === t.id
-                                ? 'border-slate-950 text-slate-950 font-semibold'
-                                : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300 font-medium'"
-                            class="px-3 py-2.5 border-b-2 text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer">
-                        <span x-text="t.label"></span>
-                    </button>
-                </template>
-            </nav>
-        </div>
-    </header>
+            <div>
+                <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Operasional</div>
+                <button type="button"
+                        @click="switchTab('customers')"
+                        :class="activeTab === 'customers' ? 'bg-slate-900 text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 font-medium'"
+                        class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Simulasi Pelanggan</span>
+                </button>
+            </div>
+        </nav>
 
-    <main class="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <!-- Sidebar Footer Metadata -->
+        <div class="p-4 border-t border-slate-200 bg-slate-50/70 space-y-2.5 text-[11px] shrink-0">
+            <div>
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Dataset</div>
+                <div class="font-mono text-slate-700 truncate mt-0.5" :title="data.dataset.filename" x-text="data.dataset.filename"></div>
+                <div class="text-slate-500 mt-0.5">
+                    <span class="font-mono text-slate-700" x-text="fmtNum(data.dataset.total_rows)"></span> baris &middot;
+                    <span class="font-mono text-slate-700" x-text="fmtNum(data.dataset.unique_customers)"></span> plg
+                </div>
+            </div>
+            <div class="pt-2 border-t border-slate-200/80">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Tim Proyek</div>
+                <div class="text-slate-700 font-medium mt-0.5 leading-snug">Azmi (Ketua), Faiz, Kaka, Rijal, Razan</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace Wrapper -->
+    <div class="lg:pl-64 min-h-screen flex flex-col">
+
+        <!-- Slim Sticky Context Header -->
+        <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button"
+                        @click="sidebarOpen = true"
+                        class="lg:hidden p-2 -ml-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
+                        aria-label="Buka Menu">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-semibold text-slate-950 tracking-tight truncate" x-text="currentGuide.title"></h1>
+                </div>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-500 shrink-0">
+                <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200/80 font-medium">Supervised Learning</span>
+                <span class="font-mono text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md" x-text="fmtNum(data.dataset.total_rows) + ' rows'"></span>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
         <!-- Per-Menu Guide Disclosure -->
         <div class="surface overflow-hidden">
@@ -637,7 +707,8 @@
             </div>
         </section>
 
-    </main>
+        </main>
+    </div>
 
 <script>
 Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
@@ -655,9 +726,17 @@ function psdApp() {
     return {
         data: @json($analytics),
         activeTab: 'overview',
+        sidebarOpen: false,
         infoOpen: false,
         custQuery: '',
         chartsInitialized: {},
+        modelMenus: [
+            { id: 'late', num: '01', label: 'Keterlambatan (SVM)' },
+            { id: 'ttp', num: '02', label: 'Waktu Lunas' },
+            { id: 'tito', num: '03', label: 'Paket (TITO)' },
+            { id: 'churn', num: '04', label: 'Retensi & Churn' },
+            { id: 'schedule', num: '05', label: 'Jadwal Notif Optimal' },
+        ],
         tabGuides: {
             overview: {
                 title: 'Ringkasan Eksekutif & Tren Dataset',
@@ -726,15 +805,6 @@ function psdApp() {
         get currentGuide() {
             return this.tabGuides[this.activeTab] || this.tabGuides.overview;
         },
-        tabs: [
-            { id: 'overview', label: 'Ringkasan' },
-            { id: 'late', label: '1. Keterlambatan (SVM)' },
-            { id: 'ttp', label: '2. Waktu Lunas' },
-            { id: 'tito', label: '3. Paket (TITO)' },
-            { id: 'churn', label: '4. Retensi & Churn' },
-            { id: 'schedule', label: '5. Jadwal Notif' },
-            { id: 'customers', label: 'Simulasi Pelanggan' },
-        ],
 
         init() {
             this.$nextTick(() => this.renderChartsFor('overview'));
@@ -742,6 +812,7 @@ function psdApp() {
 
         switchTab(id) {
             this.activeTab = id;
+            this.sidebarOpen = false;
             this.$nextTick(() => this.renderChartsFor(id));
         },
 

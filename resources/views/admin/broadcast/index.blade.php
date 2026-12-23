@@ -329,12 +329,17 @@
             </div>
 
             <!-- LANGKAH 3 ACTION BUTTON -->
-            <button @click="triggerBulkBroadcast()" type="button" :disabled="selectedTargets.length === 0" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-40 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 transition cursor-pointer">
-                <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
-                </svg>
-                <span>3. KIRIM BROADCAST (<span x-text="selectedTargets.length">0</span> DIPILIH)</span>
-            </button>
+            <div class="flex items-center gap-2">
+                <button x-show="selectedTargets.length > 0" x-cloak @click="clearSelectedTargets()" type="button" class="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-300 text-slate-600 dark:text-slate-300 hover:text-rose-600 font-bold text-xs transition cursor-pointer" title="Hapus semua ceklis terpilih">
+                    Reset Pilihan
+                </button>
+                <button @click="triggerBulkBroadcast()" type="button" :disabled="selectedTargets.length === 0" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-40 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+                    </svg>
+                    <span>3. KIRIM BROADCAST (<span x-text="selectedTargets.length">0</span> DIPILIH)</span>
+                </button>
+            </div>
         </div>
 
         <!-- Filter Toolbar -->
@@ -854,6 +859,20 @@ function broadcastApp() {
 
         init() {
             try {
+                const savedTargets = JSON.parse(localStorage.getItem('ims_broadcast_selected_targets') || '[]');
+                if (Array.isArray(savedTargets)) {
+                    this.selectedTargets = Array.from(new Set(savedTargets.map(String)));
+                }
+            } catch (e) {}
+
+            this.$watch('selectedTargets', (val) => {
+                try {
+                    const clean = Array.from(new Set((val || []).map(String)));
+                    localStorage.setItem('ims_broadcast_selected_targets', JSON.stringify(clean));
+                } catch (e) {}
+            });
+
+            try {
                 const savedTplId = localStorage.getItem('ims_broadcast_selected_template_id');
                 const selectEl = document.querySelector('select[x-model="selectedTemplateId"]');
                 if (savedTplId && selectEl && Array.from(selectEl.options).some(o => String(o.value) === String(savedTplId))) {
@@ -869,15 +888,23 @@ function broadcastApp() {
             }
         },
 
+        clearSelectedTargets() {
+            this.selectedTargets = [];
+            try {
+                localStorage.removeItem('ims_broadcast_selected_targets');
+            } catch (e) {}
+        },
+
         toggleSelectAll(e) {
+            const visibleIds = [
+                @foreach($pelangganList as $item)
+                    "{{ $item->nomor_internet }}",
+                @endforeach
+            ];
             if (e.target.checked) {
-                this.selectedTargets = [
-                    @foreach($pelangganList as $item)
-                        "{{ $item->nomor_internet }}",
-                    @endforeach
-                ];
+                this.selectedTargets = Array.from(new Set([...this.selectedTargets, ...visibleIds]));
             } else {
-                this.selectedTargets = [];
+                this.selectedTargets = this.selectedTargets.filter(id => !visibleIds.includes(String(id)));
             }
         },
 

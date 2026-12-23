@@ -175,7 +175,7 @@
             </div>
         </header>
 
-        <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
 
         <!-- Per-Menu Guide Disclosure -->
         <div class="surface overflow-hidden">
@@ -221,7 +221,7 @@
         </div>
 
         <!-- TAB 0: OVERVIEW -->
-        <section x-show="activeTab === 'overview'" x-cloak class="space-y-6">
+        <section x-show="activeTab === 'overview'" x-cloak class="space-y-3.5">
             <!-- Unified Executive Metric Strip -->
             <div class="surface overflow-hidden">
                 <div class="grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 divide-x divide-slate-200">
@@ -275,7 +275,7 @@
             </div>
 
             <!-- Main Chart + Clean Interactive Model Directory -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
                 <div class="surface p-5 sm:p-6 lg:col-span-8 flex flex-col">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
                         <div>
@@ -360,8 +360,8 @@
         </section>
 
         <!-- TAB 1: KLASIFIKASI KETERLAMBATAN (SVM) -->
-        <section x-show="activeTab === 'late'" x-cloak class="space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section x-show="activeTab === 'late'" x-cloak class="space-y-3.5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
                 <div class="surface p-5 sm:p-6">
                     <div class="pb-3.5 mb-4 border-b border-slate-100 flex items-start justify-between gap-3">
                         <div>
@@ -381,7 +381,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
                 <!-- Scientific Confusion Matrix -->
                 <div class="surface p-5 sm:p-6">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
@@ -446,7 +446,7 @@
         </section>
 
         <!-- TAB 2: TIME TO PAY REGRESSION -->
-        <section x-show="activeTab === 'ttp'" x-cloak class="space-y-6">
+        <section x-show="activeTab === 'ttp'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
                 <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
@@ -476,7 +476,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
                 <div class="surface p-5 sm:p-6">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
                         <h2 class="text-sm font-semibold text-slate-900">Distribusi Lama Waktu Lunas</h2>
@@ -495,7 +495,7 @@
         </section>
 
         <!-- TAB 3: TITO (UPGRADE / DOWNGRADE) -->
-        <section x-show="activeTab === 'tito'" x-cloak class="space-y-6">
+        <section x-show="activeTab === 'tito'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
                 <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
@@ -541,7 +541,7 @@
         </section>
 
         <!-- TAB 4: CHURN & RETENSI -->
-        <section x-show="activeTab === 'churn'" x-cloak class="space-y-6">
+        <section x-show="activeTab === 'churn'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
                 <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
@@ -573,7 +573,7 @@
         </section>
 
         <!-- TAB 5: OPTIMAL NOTIFICATION SCHEDULING -->
-        <section x-show="activeTab === 'schedule'" x-cloak class="space-y-6">
+        <section x-show="activeTab === 'schedule'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
                 <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
@@ -607,7 +607,7 @@
         </section>
 
         <!-- TAB 6: CUSTOMER PREDICTOR TABLE -->
-        <section x-show="activeTab === 'customers'" x-cloak class="space-y-4">
+        <section x-show="activeTab === 'customers'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
                 <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>

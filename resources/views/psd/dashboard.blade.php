@@ -760,7 +760,7 @@ function psdApp() {
                 ]
             },
             late: {
-                title: '1. Klasifikasi Keterlambatan Bayar (SVM RBF — WBS 2.1)',
+                title: '1. Klasifikasi Keterlambatan Bayar (SVM RBF)',
                 about: 'Menampilkan proses audit kebocoran fitur (data leakage), perbandingan skenario model SVM dari awal hingga sesudah tuning (C=0,1, gamma=0,01), Confusion Matrix pada 9.000 data uji, dan Lift Table peringkat risiko.',
                 insights: [
                     'Menghindari model menipu (AUC 0,972 akibat fitur pasca-kejadian seperti notif & denda) menjadi evaluasi realistis (ROC-AUC 0,689).',

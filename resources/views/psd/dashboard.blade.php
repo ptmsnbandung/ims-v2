@@ -73,11 +73,9 @@
            class="fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-[#0b2240] via-[#0e2d54] to-[#0a1d38] text-slate-200 border-r border-[#1a3f6e]/80 shadow-[4px_0_20px_rgba(11,34,64,0.22)] flex flex-col transition-transform duration-200 ease-out">
 
         <!-- Sidebar Brand -->
-        <div class="h-16 px-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+        <div class="h-16 px-5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center min-w-0">
-                <div class="bg-white/95 rounded-lg px-2.5 py-1.5 shadow-xs">
-                    <img src="{{ asset('assets/images/logo-msn.png') }}" alt="PT Media Solusi Network" class="h-6 w-auto object-contain">
-                </div>
+                <img src="{{ asset('assets/images/logo-msn-white.png') }}" alt="PT Media Solusi Network" class="h-8 w-auto object-contain">
             </div>
             <button type="button"
                     @click="sidebarOpen = false"

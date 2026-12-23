@@ -70,16 +70,18 @@
 
     <!-- Left Navigation Sidebar -->
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-           class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-300/90 shadow-[2px_0_12px_rgba(11,34,64,0.05)] flex flex-col transition-transform duration-200 ease-out">
+           class="fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-[#0b2240] via-[#0e2d54] to-[#0a1d38] text-slate-200 border-r border-[#1a3f6e]/80 shadow-[4px_0_20px_rgba(11,34,64,0.22)] flex flex-col transition-transform duration-200 ease-out">
 
         <!-- Sidebar Brand -->
-        <div class="h-16 px-5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <img src="{{ asset('assets/images/logo-msn.png') }}" alt="PT Media Solusi Network" class="h-8 w-auto object-contain">
+        <div class="h-16 px-4 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center min-w-0">
+                <div class="bg-white/95 rounded-lg px-2.5 py-1.5 shadow-xs">
+                    <img src="{{ asset('assets/images/logo-msn.png') }}" alt="PT Media Solusi Network" class="h-6 w-auto object-contain">
+                </div>
             </div>
             <button type="button"
                     @click="sidebarOpen = false"
-                    class="lg:hidden p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    class="lg:hidden p-1.5 rounded-md text-sky-200/70 hover:text-white hover:bg-white/10 cursor-pointer"
                     aria-label="Tutup Menu">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M18 6 6 18M6 6l12 12"/>
@@ -90,12 +92,12 @@
         <!-- Grouped Sidebar Navigation -->
         <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Menu Analitik">
             <div>
-                <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Ikhtisar</div>
+                <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Ikhtisar</div>
                 <button type="button"
                         @click="switchTab('overview')"
-                        :class="activeTab === 'overview' ? 'bg-[#0f5bb5] text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-sky-50/70 hover:text-[#0f5bb5] font-medium'"
+                        :class="activeTab === 'overview' ? 'bg-[#0f5bb5] text-white font-semibold shadow-sm ring-1 ring-[#45bfd0]/40' : 'text-sky-100/80 hover:bg-white/10 hover:text-white font-medium'"
                         class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="w-4 h-4 shrink-0" :class="activeTab === 'overview' ? 'text-[#45bfd0]' : 'text-sky-300/70'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
                     </svg>
                     <span>Ringkasan</span>
@@ -103,15 +105,15 @@
             </div>
 
             <div>
-                <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Model Supervised Learning</div>
+                <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Model Supervised Learning</div>
                 <div class="space-y-1">
                     <template x-for="m in modelMenus" :key="m.id">
                         <button type="button"
                                 @click="switchTab(m.id)"
-                                :class="activeTab === m.id ? 'bg-[#0f5bb5] text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-sky-50/70 hover:text-[#0f5bb5] font-medium'"
+                                :class="activeTab === m.id ? 'bg-[#0f5bb5] text-white font-semibold shadow-sm ring-1 ring-[#45bfd0]/40' : 'text-sky-100/80 hover:bg-white/10 hover:text-white font-medium'"
                                 class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
                             <span class="font-mono text-[10px] px-1.5 py-0.5 rounded shrink-0"
-                                  :class="activeTab === m.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'"
+                                  :class="activeTab === m.id ? 'bg-[#45bfd0]/25 text-[#7ee8f7]' : 'bg-white/10 text-sky-200/80'"
                                   x-text="m.num"></span>
                             <span class="truncate" x-text="m.label"></span>
                         </button>
@@ -120,12 +122,12 @@
             </div>
 
             <div>
-                <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Operasional</div>
+                <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Operasional</div>
                 <button type="button"
                         @click="switchTab('customers')"
-                        :class="activeTab === 'customers' ? 'bg-[#0f5bb5] text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-sky-50/70 hover:text-[#0f5bb5] font-medium'"
+                        :class="activeTab === 'customers' ? 'bg-[#0f5bb5] text-white font-semibold shadow-sm ring-1 ring-[#45bfd0]/40' : 'text-sky-100/80 hover:bg-white/10 hover:text-white font-medium'"
                         class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="w-4 h-4 shrink-0" :class="activeTab === 'customers' ? 'text-[#45bfd0]' : 'text-sky-300/70'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                     </svg>
                     <span>Simulasi Pelanggan</span>
@@ -134,18 +136,18 @@
         </nav>
 
         <!-- Sidebar Footer Metadata -->
-        <div class="p-4 border-t border-slate-200 bg-slate-50/70 space-y-2.5 text-[11px] shrink-0">
+        <div class="p-4 border-t border-white/10 bg-[#071830]/60 space-y-2.5 text-[11px] shrink-0">
             <div>
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Dataset</div>
-                <div class="font-mono text-slate-700 truncate mt-0.5" :title="data.dataset.filename" x-text="data.dataset.filename"></div>
-                <div class="text-slate-500 mt-0.5">
-                    <span class="font-mono text-slate-700" x-text="fmtNum(data.dataset.total_rows)"></span> baris &middot;
-                    <span class="font-mono text-slate-700" x-text="fmtNum(data.dataset.unique_customers)"></span> plg
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Dataset</div>
+                <div class="font-mono text-sky-100 truncate mt-0.5" :title="data.dataset.filename" x-text="data.dataset.filename"></div>
+                <div class="text-sky-200/70 mt-0.5">
+                    <span class="font-mono text-white" x-text="fmtNum(data.dataset.total_rows)"></span> baris &middot;
+                    <span class="font-mono text-white" x-text="fmtNum(data.dataset.unique_customers)"></span> plg
                 </div>
             </div>
-            <div class="pt-2 border-t border-slate-200/80">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Tim Proyek</div>
-                <div class="text-slate-700 font-medium mt-0.5 leading-snug">Azmi (Ketua), Faiz, Kaka, Rijal, Razan</div>
+            <div class="pt-2 border-t border-white/10">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Tim Proyek</div>
+                <div class="text-sky-100/90 font-medium mt-0.5 leading-snug">Azmi (Ketua), Faiz, Kaka, Rijal, Razan</div>
             </div>
         </div>
     </aside>

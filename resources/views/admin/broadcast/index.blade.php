@@ -853,6 +853,14 @@ function broadcastApp() {
         },
 
         init() {
+            try {
+                const savedTplId = localStorage.getItem('ims_broadcast_selected_template_id');
+                const selectEl = document.querySelector('select[x-model="selectedTemplateId"]');
+                if (savedTplId && selectEl && Array.from(selectEl.options).some(o => String(o.value) === String(savedTplId))) {
+                    this.selectedTemplateId = savedTplId;
+                    selectEl.value = savedTplId;
+                }
+            } catch (e) {}
             this.loadSelectedTemplate();
             if (sessionStorage.getItem('broadcast_scroll_to_table') === '1' || window.location.hash === '#tabel-pelanggan') {
                 sessionStorage.removeItem('broadcast_scroll_to_table');
@@ -874,7 +882,17 @@ function broadcastApp() {
         },
 
         loadSelectedTemplate() {
+            try {
+                if (this.selectedTemplateId) {
+                    localStorage.setItem('ims_broadcast_selected_template_id', String(this.selectedTemplateId));
+                }
+            } catch (e) {}
             const selectEl = document.querySelector('select[x-model="selectedTemplateId"]');
+            if (selectEl) {
+                if (this.selectedTemplateId && String(selectEl.value) !== String(this.selectedTemplateId)) {
+                    selectEl.value = String(this.selectedTemplateId);
+                }
+            }
             if (selectEl && selectEl.selectedIndex >= 0) {
                 const opt = selectEl.options[selectEl.selectedIndex];
                 const rawPesan = opt.getAttribute('data-pesan');

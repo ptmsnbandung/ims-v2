@@ -38,7 +38,7 @@
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-teal-100 selection:text-teal-950 bg-[#f8fafc]" x-data="psdApp()" x-init="init()">
+<body class="min-h-screen antialiased selection:bg-sky-100 selection:text-[#0b2240] bg-[#f8fafc]" x-data="psdApp()" x-init="init()">
 
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="sidebarOpen"
@@ -72,9 +72,9 @@
                 <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Ikhtisar</div>
                 <button type="button"
                         @click="switchTab('overview')"
-                        :class="activeTab === 'overview' ? 'bg-slate-900 text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 font-medium'"
+                        :class="activeTab === 'overview' ? 'bg-[#0f5bb5] text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-sky-50/70 hover:text-[#0f5bb5] font-medium'"
                         class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="w-4 h-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
                     </svg>
                     <span>Ringkasan</span>
@@ -87,10 +87,10 @@
                     <template x-for="m in modelMenus" :key="m.id">
                         <button type="button"
                                 @click="switchTab(m.id)"
-                                :class="activeTab === m.id ? 'bg-slate-900 text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 font-medium'"
+                                :class="activeTab === m.id ? 'bg-[#0f5bb5] text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-sky-50/70 hover:text-[#0f5bb5] font-medium'"
                                 class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
                             <span class="font-mono text-[10px] px-1.5 py-0.5 rounded shrink-0"
-                                  :class="activeTab === m.id ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500'"
+                                  :class="activeTab === m.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'"
                                   x-text="m.num"></span>
                             <span class="truncate" x-text="m.label"></span>
                         </button>
@@ -102,7 +102,7 @@
                 <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Operasional</div>
                 <button type="button"
                         @click="switchTab('customers')"
-                        :class="activeTab === 'customers' ? 'bg-slate-900 text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 font-medium'"
+                        :class="activeTab === 'customers' ? 'bg-[#0f5bb5] text-white font-medium shadow-xs' : 'text-slate-600 hover:bg-sky-50/70 hover:text-[#0f5bb5] font-medium'"
                         class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
                     <svg class="w-4 h-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
@@ -149,7 +149,7 @@
             </div>
 
             <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-500 shrink-0">
-                <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200/80 font-medium">Supervised Learning</span>
+                <span class="px-2 py-0.5 rounded-md bg-sky-50 text-[#0f5bb5] border border-sky-200/80 font-medium">Supervised Learning</span>
                 <span class="font-mono text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md" x-text="fmtNum(data.dataset.total_rows) + ' rows'"></span>
             </div>
         </header>
@@ -189,7 +189,7 @@
                         <ul class="space-y-1.5 text-slate-700">
                             <template x-for="(item, i) in currentGuide.insights" :key="i">
                                 <li class="flex items-start gap-2 leading-relaxed">
-                                    <span class="text-teal-700 font-mono text-[11px] mt-0.5 shrink-0" x-text="'0' + (i + 1)"></span>
+                                    <span class="text-[#0f5bb5] font-mono text-[11px] mt-0.5 shrink-0" x-text="'0' + (i + 1)"></span>
                                     <span x-text="item"></span>
                                 </li>
                             </template>
@@ -215,7 +215,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[11px] font-medium text-slate-500">Late Payment (SVM)</span>
-                            <span class="font-mono text-[10px] font-semibold text-teal-800 bg-teal-50 px-1.5 py-0.5 rounded">3,7&times; lift</span>
+                            <span class="font-mono text-[10px] font-semibold text-[#0f5bb5] bg-sky-50 border border-sky-200/70 px-1.5 py-0.5 rounded">3,7&times; lift</span>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight mt-1.5" x-text="data.late_payment.report_metrics.svm_final_roc_auc"></div>
                         <div class="text-[11px] text-slate-500 mt-1.5">ROC-AUC uji (Top 5% risiko)</div>
@@ -263,10 +263,10 @@
                         </div>
                         <div class="flex items-center gap-4 text-[11px] font-medium text-slate-600 shrink-0">
                             <span class="inline-flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-xs bg-[#0f766e]"></span>Lunas
+                                <span class="w-2.5 h-2.5 rounded-xs bg-[#0f5bb5]"></span>Lunas
                             </span>
                             <span class="inline-flex items-center gap-1.5">
-                                <span class="w-2.5 h-2.5 rounded-xs bg-[#d97706]"></span>Tidak Bayar
+                                <span class="w-2.5 h-2.5 rounded-xs bg-[#45bfd0]"></span>Tidak Bayar
                             </span>
                         </div>
                     </div>
@@ -283,7 +283,7 @@
                             <div class="flex items-start gap-3">
                                 <span class="font-mono text-[11px] font-semibold text-slate-400 pt-0.5">01</span>
                                 <div>
-                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-teal-800 transition-colors">Klasifikasi Keterlambatan (SVM RBF)</div>
+                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Klasifikasi Keterlambatan (SVM RBF)</div>
                                     <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Audit kebocoran fitur, split temporal, &amp; peringkat risiko.</div>
                                 </div>
                             </div>
@@ -294,7 +294,7 @@
                             <div class="flex items-start gap-3">
                                 <span class="font-mono text-[11px] font-semibold text-slate-400 pt-0.5">02</span>
                                 <div>
-                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-teal-800 transition-colors">Estimasi Waktu Lunas (Regression)</div>
+                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Estimasi Waktu Lunas (Regression)</div>
                                     <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Prediksi jumlah hari sejak tagihan terbit sampai dibayar.</div>
                                 </div>
                             </div>
@@ -305,7 +305,7 @@
                             <div class="flex items-start gap-3">
                                 <span class="font-mono text-[11px] font-semibold text-slate-400 pt-0.5">03</span>
                                 <div>
-                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-teal-800 transition-colors">Pergantian Paket (TITO)</div>
+                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Pergantian Paket (TITO)</div>
                                     <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Deteksi peluang Upgrade &amp; Downgrade bandwidth.</div>
                                 </div>
                             </div>
@@ -316,7 +316,7 @@
                             <div class="flex items-start gap-3">
                                 <span class="font-mono text-[11px] font-semibold text-slate-400 pt-0.5">04</span>
                                 <div>
-                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-teal-800 transition-colors">Prediksi Retensi &amp; Churn</div>
+                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Prediksi Retensi &amp; Churn</div>
                                     <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">87,6% tagihan tidak bayar merupakan tagihan terakhir sebelum berhenti.</div>
                                 </div>
                             </div>
@@ -327,7 +327,7 @@
                             <div class="flex items-start gap-3">
                                 <span class="font-mono text-[11px] font-semibold text-slate-400 pt-0.5">05</span>
                                 <div>
-                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-teal-800 transition-colors">Optimal Notification Scheduling</div>
+                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Optimal Notification Scheduling</div>
                                     <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Prediksi tanggal kebiasaan bayar (pola gajian) tanpa spam.</div>
                                 </div>
                             </div>
@@ -369,8 +369,8 @@
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
-                        <div class="p-4 sm:p-5 rounded-lg bg-slate-900 text-white border border-slate-800">
-                            <div class="text-[11px] font-medium text-slate-400">True Negative</div>
+                        <div class="p-4 sm:p-5 rounded-lg bg-[#0b2240] text-white border border-[#0f5bb5]/40">
+                            <div class="text-[11px] font-medium text-sky-300">True Negative</div>
                             <div class="text-[11px] text-slate-300 mt-0.5">Aktual Bayar &rarr; Prediksi Bayar</div>
                             <div class="text-2xl sm:text-3xl font-semibold font-mono tracking-tight mt-3" x-text="fmtNum(data.late_payment.report_metrics.confusion_matrix.tn)"></div>
                         </div>
@@ -384,9 +384,9 @@
                             <div class="text-[11px] text-slate-500 mt-0.5">Aktual Telat &rarr; Prediksi Bayar</div>
                             <div class="text-2xl sm:text-3xl font-semibold font-mono tracking-tight mt-3" x-text="fmtNum(data.late_payment.report_metrics.confusion_matrix.fn)"></div>
                         </div>
-                        <div class="p-4 sm:p-5 rounded-lg bg-teal-50 text-teal-950 border border-teal-200">
-                            <div class="text-[11px] font-semibold text-teal-800">True Positive</div>
-                            <div class="text-[11px] text-teal-700 mt-0.5">Aktual Telat &rarr; Prediksi Telat</div>
+                        <div class="p-4 sm:p-5 rounded-lg bg-sky-50 text-[#0b2240] border border-sky-200">
+                            <div class="text-[11px] font-semibold text-[#0f5bb5]">True Positive</div>
+                            <div class="text-[11px] text-sky-700 mt-0.5">Aktual Telat &rarr; Prediksi Telat</div>
                             <div class="text-2xl sm:text-3xl font-semibold font-mono tracking-tight mt-3" x-text="fmtNum(data.late_payment.report_metrics.confusion_matrix.tp)"></div>
                         </div>
                     </div>
@@ -414,7 +414,7 @@
                                         <td class="py-3 px-3 font-sans font-semibold text-slate-900" x-text="row.top"></td>
                                         <td class="py-3 px-3 text-slate-600" x-text="row.caught + ' tagihan'"></td>
                                         <td class="py-3 px-3 text-slate-700" x-text="row.recall"></td>
-                                        <td class="py-3 px-3 text-right font-semibold text-teal-800" x-text="row.lift"></td>
+                                        <td class="py-3 px-3 text-right font-semibold text-[#0f5bb5]" x-text="row.lift"></td>
                                     </tr>
                                 </template>
                             </tbody>
@@ -443,7 +443,7 @@
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="text-[11px] font-medium text-slate-500">MAE (Mean Absolute Error)</div>
-                        <div class="text-2xl font-semibold font-mono text-teal-800 mt-1.5">
+                        <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5">
                             <span x-text="data.time_to_pay.mae_days"></span>
                             <span class="text-xs font-sans font-normal text-slate-500">hari</span>
                         </div>
@@ -483,7 +483,7 @@
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="text-[11px] font-medium text-slate-500">Upgrade Paket</div>
-                        <div class="text-2xl font-semibold font-mono text-teal-800 mt-1.5" x-text="fmtNum(data.package_tito.upgrade_count)"></div>
+                        <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5" x-text="fmtNum(data.package_tito.upgrade_count)"></div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="text-[11px] font-medium text-slate-500">Downgrade Paket</div>
@@ -508,7 +508,7 @@
                                 <div class="text-xs font-semibold font-mono text-slate-900" x-text="p.path"></div>
                                 <span class="inline-flex items-center mt-1.5 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide border"
                                       :class="p.type === 'Upgrade'
-                                          ? 'bg-teal-50 text-teal-800 border-teal-200'
+                                          ? 'bg-sky-50 text-[#0f5bb5] border-sky-200'
                                           : 'bg-amber-50 text-amber-800 border-amber-200'"
                                       x-text="p.type"></span>
                             </div>
@@ -525,7 +525,7 @@
                 <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="text-[11px] font-medium text-slate-500">Pelanggan Aktif (Retained)</div>
-                        <div class="text-2xl font-semibold font-mono text-teal-800 mt-1.5" x-text="fmtNum(data.churn.retained_count)"></div>
+                        <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5" x-text="fmtNum(data.churn.retained_count)"></div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="text-[11px] font-medium text-slate-500">Pelanggan Churn / Berhenti</div>
@@ -557,7 +557,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="text-[11px] font-medium text-slate-500">Ketepatan Prediksi (&plusmn;3 Hari)</div>
-                        <div class="text-2xl font-semibold font-mono text-teal-800 mt-1.5" x-text="data.notification_schedule.within_3days_pct + '%'"></div>
+                        <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5" x-text="data.notification_schedule.within_3days_pct + '%'"></div>
                         <div class="text-[11px] text-slate-500 mt-1">Akurasi memprediksi siklus tanggal bayar pelanggan</div>
                     </div>
                     <div class="p-4 sm:p-5">
@@ -602,7 +602,7 @@
                         <input type="text"
                                x-model="custQuery"
                                placeholder="Cari ID pelanggan, invoice, paket..."
-                               class="pl-9 pr-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 placeholder:text-slate-400 w-full focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 transition">
+                               class="pl-9 pr-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 placeholder:text-slate-400 w-full focus:outline-none focus:border-[#0f5bb5] focus:ring-2 focus:ring-[#0f5bb5]/15 transition">
                     </div>
                 </div>
 
@@ -634,12 +634,12 @@
                                                   ? 'bg-rose-50 text-rose-800 border-rose-200'
                                                   : (c.late_risk_pct >= 25
                                                       ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                                      : 'bg-teal-50 text-teal-800 border-teal-200')"
+                                                      : 'bg-sky-50 text-[#0f5bb5] border-sky-200')"
                                               x-text="c.late_risk_pct + '%'"></span>
                                     </td>
                                     <td class="py-3 px-4 font-mono text-slate-700" x-text="c.est_days_to_pay + ' hari'"></td>
                                     <td class="py-3 px-4 font-mono text-[11px]">
-                                        <span class="text-teal-800 font-medium" x-text="'↑ ' + c.upgrade_prob_pct + '%'"></span>
+                                        <span class="text-[#0f5bb5] font-medium" x-text="'↑ ' + c.upgrade_prob_pct + '%'"></span>
                                         <span class="text-slate-300 mx-1">/</span>
                                         <span class="text-amber-700 font-medium" x-text="'↓ ' + c.downgrade_prob_pct + '%'"></span>
                                     </td>
@@ -651,9 +651,9 @@
                                               x-text="c.churn_risk_pct + '%'"></span>
                                     </td>
                                     <td class="py-3 px-4">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 text-white font-mono font-medium text-[11px]">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0b2240] text-white font-mono font-medium text-[11px]">
                                             <span x-text="'Tgl ' + c.recommended_notif_day"></span>
-                                            <span class="text-slate-400 font-sans font-normal" x-text="'(bayar tgl ' + c.optimal_pay_day + ')'"></span>
+                                            <span class="text-sky-300 font-sans font-normal" x-text="'(bayar tgl ' + c.optimal_pay_day + ')'"></span>
                                         </span>
                                     </td>
                                 </tr>
@@ -671,13 +671,13 @@
                                     <div class="font-mono font-semibold text-sm text-slate-950" x-text="c.customer_id"></div>
                                     <div class="text-[11px] text-slate-500 font-mono mt-0.5" x-text="c.paket + ' · Rp ' + fmtNum(c.total_layanan)"></div>
                                 </div>
-                                <span class="px-2 py-1 rounded bg-slate-900 text-white font-mono font-medium text-[10px] shrink-0"
+                                <span class="px-2 py-1 rounded bg-[#0b2240] text-white font-mono font-medium text-[10px] shrink-0"
                                       x-text="'Notif Tgl ' + c.recommended_notif_day"></span>
                             </div>
                             <div class="grid grid-cols-2 gap-3 text-[11px] pt-2.5 border-t border-slate-100">
                                 <div>
                                     <span class="text-slate-400 block text-[10px]">Risiko Telat</span>
-                                    <span class="font-mono font-semibold" :class="c.late_risk_pct >= 50 ? 'text-rose-700' : 'text-teal-800'" x-text="c.late_risk_pct + '%'"></span>
+                                    <span class="font-mono font-semibold" :class="c.late_risk_pct >= 50 ? 'text-rose-700' : 'text-[#0f5bb5]'" x-text="c.late_risk_pct + '%'"></span>
                                 </div>
                                 <div>
                                     <span class="text-slate-400 block text-[10px]">Est. Lunas</span>
@@ -704,7 +704,7 @@
 <script>
 Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 Chart.defaults.color = '#64748b';
-Chart.defaults.plugins.tooltip.backgroundColor = '#0f172a';
+Chart.defaults.plugins.tooltip.backgroundColor = '#0b2240';
 Chart.defaults.plugins.tooltip.titleFont = { size: 12, weight: '600' };
 Chart.defaults.plugins.tooltip.bodyFont = { family: "'JetBrains Mono', monospace", size: 11 };
 Chart.defaults.plugins.tooltip.padding = 10;
@@ -846,8 +846,8 @@ function psdApp() {
                     data: {
                         labels: t.map(x => x.label),
                         datasets: [
-                            { label: 'Lunas', data: t.map(x => x.paid), backgroundColor: '#0f766e', borderRadius: 3, barPercentage: 0.72 },
-                            { label: 'Tidak Bayar', data: t.map(x => x.unpaid), backgroundColor: '#d97706', borderRadius: 3, barPercentage: 0.72 }
+                            { label: 'Lunas', data: t.map(x => x.paid), backgroundColor: '#0f5bb5', borderRadius: 3, barPercentage: 0.72 },
+                            { label: 'Tidak Bayar', data: t.map(x => x.unpaid), backgroundColor: '#45bfd0', borderRadius: 3, barPercentage: 0.72 }
                         ]
                     },
                     options: {
@@ -895,7 +895,7 @@ function psdApp() {
                         datasets: [{
                             label: 'ROC-AUC Uji',
                             data: [0.972, 0.870, 0.609, 0.643, 0.689],
-                            backgroundColor: ['#d97706', '#f59e0b', '#64748b', '#0f766e', '#0f172a'],
+                            backgroundColor: ['#d97706', '#f59e0b', '#64748b', '#45bfd0', '#0f5bb5'],
                             borderRadius: 3,
                             barThickness: 22
                         }]
@@ -919,7 +919,7 @@ function psdApp() {
                     type: 'bar',
                     data: {
                         labels: dist.map(x => x.label),
-                        datasets: [{ label: 'Jumlah Tagihan', data: dist.map(x => x.count), backgroundColor: '#0f766e', borderRadius: 4, barPercentage: 0.65 }]
+                        datasets: [{ label: 'Jumlah Tagihan', data: dist.map(x => x.count), backgroundColor: '#0f5bb5', borderRadius: 4, barPercentage: 0.65 }]
                     },
                     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: baseScales }
                 });
@@ -929,7 +929,7 @@ function psdApp() {
                     type: 'bar',
                     data: {
                         labels: bw.map(x => x.bw),
-                        datasets: [{ label: 'Rata-rata Hari Lunas', data: bw.map(x => x.avg_days), backgroundColor: '#1e293b', borderRadius: 4, barPercentage: 0.6 }]
+                        datasets: [{ label: 'Rata-rata Hari Lunas', data: bw.map(x => x.avg_days), backgroundColor: '#0b2240', borderRadius: 4, barPercentage: 0.6 }]
                     },
                     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: baseScales }
                 });
@@ -941,7 +941,7 @@ function psdApp() {
                     type: 'bar',
                     data: {
                         labels: imp.map(x => x.feature),
-                        datasets: [{ label: 'Importance', data: imp.map(x => x.importance), backgroundColor: '#0f766e', borderRadius: 3, barThickness: 20 }]
+                        datasets: [{ label: 'Importance', data: imp.map(x => x.importance), backgroundColor: '#0f5bb5', borderRadius: 3, barThickness: 20 }]
                     },
                     options: {
                         indexAxis: 'y',
@@ -962,7 +962,7 @@ function psdApp() {
                     type: 'bar',
                     data: {
                         labels: b.map(x => x.label),
-                        datasets: [{ label: 'Frekuensi Pelunasan', data: b.map(x => x.count), backgroundColor: '#0f172a', borderRadius: 4, barPercentage: 0.6 }]
+                        datasets: [{ label: 'Frekuensi Pelunasan', data: b.map(x => x.count), backgroundColor: '#0f5bb5', borderRadius: 4, barPercentage: 0.6 }]
                     },
                     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: baseScales }
                 });

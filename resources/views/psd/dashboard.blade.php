@@ -16,7 +16,7 @@
         }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f8fafc;
+            background-color: #eef2f6;
             color: #0f172a;
             font-feature-settings: "cv02", "cv03", "cv04", "cv11";
         }
@@ -30,15 +30,36 @@
         [x-cloak] { display: none !important; }
         .surface {
             background: #ffffff;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #cbd5e1;
             border-radius: 12px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 6px 18px -4px rgba(11, 34, 64, 0.09), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
+        }
+        /* Clean Thin Scrollbar */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 9999px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #0f5bb5;
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-sky-100 selection:text-[#0b2240] bg-[#f8fafc]" x-data="psdApp()" x-init="init()">
+<body class="min-h-screen antialiased selection:bg-sky-100 selection:text-[#0b2240] bg-[#eef2f6]" x-data="psdApp()" x-init="init()">
 
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="sidebarOpen"
@@ -49,7 +70,7 @@
 
     <!-- Left Navigation Sidebar -->
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-           class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-200 ease-out">
+           class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-300/90 shadow-[2px_0_12px_rgba(11,34,64,0.05)] flex flex-col transition-transform duration-200 ease-out">
 
         <!-- Sidebar Brand -->
         <div class="h-16 px-5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
@@ -133,7 +154,7 @@
     <div class="lg:pl-64 min-h-screen flex flex-col">
 
         <!-- Slim Sticky Context Header -->
-        <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slate-300/90 shadow-[0_1px_6px_rgba(11,34,64,0.05)] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
                 <button type="button"
                         @click="sidebarOpen = true"
@@ -213,18 +234,18 @@
                     </div>
 
                     <div class="p-4 sm:p-5">
-                        <div class="flex items-center justify-between gap-1">
+                        <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Late Payment (SVM)</span>
-                            <span class="font-mono text-[10px] font-semibold text-[#0f5bb5] bg-sky-50 border border-sky-200/70 px-1.5 py-0.5 rounded">3,7&times; lift</span>
+                            <span class="font-mono text-[10px] font-semibold text-[#0f5bb5] bg-sky-50 border border-sky-200/70 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">3,7&times; lift</span>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight mt-1.5" x-text="data.late_payment.report_metrics.svm_final_roc_auc"></div>
                         <div class="text-[11px] text-slate-500 mt-1.5">ROC-AUC uji (Top 5% risiko)</div>
                     </div>
 
                     <div class="p-4 sm:p-5">
-                        <div class="flex items-center justify-between gap-1">
+                        <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Time-to-Pay Reg.</span>
-                            <span class="font-mono text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">R&sup2; <span x-text="data.time_to_pay.r2"></span></span>
+                            <span class="font-mono text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">R&sup2; <span x-text="data.time_to_pay.r2"></span></span>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight mt-1.5">
                             <span x-text="data.time_to_pay.mae_days"></span>

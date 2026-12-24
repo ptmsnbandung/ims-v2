@@ -410,9 +410,11 @@ class NotificationController extends Controller
 
             // 3.4 Konfirmasi Transfer Manual / Bukti Upload Pelanggan (payment_confirmations & ptmsn.payment_confirmations)
             $seenPayKodes = [];
+            $pendingLocalPayments = collect();
+            $pendingPtmsnPayments = [];
             if ($this->hasTableFast('payment_confirmations')) {
                 try {
-                    $newPayments = DB::table('payment_confirmations')
+                    $pendingLocalPayments = DB::table('payment_confirmations')
                         ->where(function ($q) use ($sinceFormatted) {
                             $q->where('created_at', '>=', $sinceFormatted)
                               ->orWhere('updated_at', '>=', $sinceFormatted);
@@ -422,68 +424,76 @@ class NotificationController extends Controller
                         ->orderBy('created_at', 'desc')
                         ->limit(5)
                         ->get();
-
-                    foreach ($newPayments as $pay) {
-                        $k = $pay->kode_billing_layanan ?? '';
-                        $normK = !empty($k) ? strtolower(str_replace(['/', '-'], '_', $k)) : null;
-                        if ($normK) {
-                            $seenPayKodes[$normK] = true;
-                        }
-
-                        $nama = $pay->nama_pelanggan ?? ($pay->nomor_internet ?? 'Pelanggan');
-                        $payId = $pay->id ?: ($pay->kode_billing_layanan ?: 'pay');
-                        $payDate = $pay->created_at ?: ($pay->updated_at ?: 'pending');
-
-                        $notifications[] = [
-                            'id' => 'pay_conf_' . $payId . '_' . md5($payDate),
-                            'type' => 'pembayaran',
-                            'title' => 'Konfirmasi Pembayaran Masuk',
-                            'message' => "Konfirmasi transfer dari {$nama} (" . ($pay->kode_billing_layanan ?? '') . ")",
-                            'speech_text' => "Ada konfirmasi pembayaran transfer baru dari {$nama} menunggu verifikasi",
-                            'url' => route('finance.billing-layanan', ['search' => $pay->kode_billing_layanan ?? '']),
-                            'created_at' => $pay->created_at,
-                        ];
-                    }
                 } catch (\Throwable $e) {
                     Log::warning('Poll payment confirmations error: ' . $e->getMessage());
                 }
             }
 
-            // Fallback cross-database ptmsn.payment_confirmations
             try {
-                $ptmsnPayments = DB::select("
+                $pendingPtmsnPayments = DB::select("
                     SELECT * FROM ptmsn.payment_confirmations
                     WHERE (created_at >= '{$sinceFormatted}' OR updated_at >= '{$sinceFormatted}')
                       AND status != 'approved' AND status != 'rejected'
                     ORDER BY id DESC LIMIT 5
                 ");
-
-                foreach ($ptmsnPayments as $pay) {
-                    $k = $pay->kode_billing_layanan ?? '';
-                    $normK = !empty($k) ? strtolower(str_replace(['/', '-'], '_', $k)) : null;
-                    if ($normK && isset($seenPayKodes[$normK])) {
-                        continue; // Hindari notifikasi ganda jika sudah ada di tabel lokal
-                    }
-                    if ($normK) {
-                        $seenPayKodes[$normK] = true;
-                    }
-
-                    $nama = $pay->nama_pelanggan ?? ($pay->nomor_internet ?? 'Pelanggan');
-                    $payId = $pay->id ?: ($pay->kode_billing_layanan ?: 'ptmsn_pay');
-                    $payDate = $pay->created_at ?: ($pay->updated_at ?: 'pending');
-
-                    $notifications[] = [
-                        'id' => 'ptmsn_pay_conf_' . $payId . '_' . md5($payDate),
-                        'type' => 'pembayaran',
-                        'title' => 'Konfirmasi Pembayaran Masuk',
-                        'message' => "Konfirmasi transfer dari {$nama} (" . ($pay->kode_billing_layanan ?? '') . ")",
-                        'speech_text' => "Ada konfirmasi pembayaran transfer baru dari {$nama} menunggu verifikasi",
-                        'url' => route('finance.billing-layanan', ['search' => $pay->kode_billing_layanan ?? '']),
-                        'created_at' => $pay->created_at,
-                    ];
-                }
             } catch (\Throwable $e) {
                 // Ignore if ptmsn cross-db table unavailable
+            }
+
+            $allPollKodes = array_merge(
+                $pendingLocalPayments->pluck('kode_billing_layanan')->filter()->all(),
+                array_filter(array_map(fn($p) => $p->kode_billing_layanan ?? null, $pendingPtmsnPayments))
+            );
+            $paidPollKodes = $this->getPaidBillingCodes($allPollKodes);
+
+            foreach ($pendingLocalPayments as $pay) {
+                $k = $pay->kode_billing_layanan ?? '';
+                $normK = !empty($k) ? strtoupper(str_replace('-', '/', trim((string)$k))) : null;
+                if ($normK && isset($paidPollKodes[$normK])) {
+                    continue;
+                }
+                if ($normK) {
+                    $seenPayKodes[$normK] = true;
+                }
+
+                $nama = $pay->nama_pelanggan ?? ($pay->nomor_internet ?? 'Pelanggan');
+                $payId = $pay->id ?: ($pay->kode_billing_layanan ?: 'pay');
+                $payDate = $pay->created_at ?: ($pay->updated_at ?: 'pending');
+
+                $notifications[] = [
+                    'id' => 'pay_conf_' . $payId . '_' . md5($payDate),
+                    'type' => 'pembayaran',
+                    'title' => 'Konfirmasi Pembayaran Masuk',
+                    'message' => "Konfirmasi transfer dari {$nama} (" . ($pay->kode_billing_layanan ?? '') . ")",
+                    'speech_text' => "Ada konfirmasi pembayaran transfer baru dari {$nama} menunggu verifikasi",
+                    'url' => route('finance.billing-layanan', ['search' => $pay->kode_billing_layanan ?? '']),
+                    'created_at' => $pay->created_at,
+                ];
+            }
+
+            foreach ($pendingPtmsnPayments as $pay) {
+                $k = $pay->kode_billing_layanan ?? '';
+                $normK = !empty($k) ? strtoupper(str_replace('-', '/', trim((string)$k))) : null;
+                if ($normK && (isset($seenPayKodes[$normK]) || isset($paidPollKodes[$normK]))) {
+                    continue;
+                }
+                if ($normK) {
+                    $seenPayKodes[$normK] = true;
+                }
+
+                $nama = $pay->nama_pelanggan ?? ($pay->nomor_internet ?? 'Pelanggan');
+                $payId = $pay->id ?: ($pay->kode_billing_layanan ?: 'ptmsn_pay');
+                $payDate = $pay->created_at ?: ($pay->updated_at ?: 'pending');
+
+                $notifications[] = [
+                    'id' => 'ptmsn_pay_conf_' . $payId . '_' . md5($payDate),
+                    'type' => 'pembayaran',
+                    'title' => 'Konfirmasi Pembayaran Masuk',
+                    'message' => "Konfirmasi transfer dari {$nama} (" . ($pay->kode_billing_layanan ?? '') . ")",
+                    'speech_text' => "Ada konfirmasi pembayaran transfer baru dari {$nama} menunggu verifikasi",
+                    'url' => route('finance.billing-layanan', ['search' => $pay->kode_billing_layanan ?? '']),
+                    'created_at' => $pay->created_at,
+                ];
             }
 
             // 3.5 Request Invoice Tagihan Mandiri dari Pelanggan (trx_billing_request)
@@ -801,103 +811,123 @@ class NotificationController extends Controller
                 }
             }
 
-            // 2. Konfirmasi Transfer Manual dari Pelanggan (payment_confirmations lokal)
+            // 2. Konfirmasi Transfer Manual dari Pelanggan (payment_confirmations lokal & ptmsn)
             $seenConfKodes = [];
+            $localConfirmations = collect();
+            $ptmsnPending = [];
+
             if ($this->hasTableFast('payment_confirmations')) {
                 try {
-                    $confirmations = DB::table('payment_confirmations')
+                    $localConfirmations = DB::table('payment_confirmations')
                         ->where('status', '!=', 'approved')
                         ->where('status', '!=', 'rejected')
                         ->orderBy('created_at', 'desc')
                         ->limit(10)
                         ->get();
-
-                    $nowJkt = Carbon::now('Asia/Jakarta');
-                    foreach ($confirmations as $c) {
-                        $k = $c->kode_billing_layanan ?? '';
-                        if (!empty($k)) $seenConfKodes[$k] = true;
-                        $cDate = ($c->created_at ?? null) ?: (($c->updated_at ?? null) ?: $nowJkt);
-                        $carbonDate = Carbon::parse($cDate, 'Asia/Jakarta');
-                        $merchant = ($c->destination_bank ?? null) ?: (($c->bank ?? null) ?: (($c->bank_name ?? null) ?: 'Transfer Manual'));
-                        $namaPelanggan = trim((string)($c->customer_name ?? ''));
-                        if ((empty($namaPelanggan) || strcasecmp($namaPelanggan, 'Pelanggan') === 0 || $namaPelanggan === '-') && !empty($c->customer_id) && $c->customer_id !== '-') {
-                            $custRow = DB::table(Schema::hasTable('view_batchjob') ? 'view_batchjob' : 'trx_batchjob_register')
-                                ->where('nomor_internet', $c->customer_id)
-                                ->first();
-                            if ($custRow && !empty($custRow->nama_pelanggan)) {
-                                $namaPelanggan = $custRow->nama_pelanggan;
-                            }
-                        }
-                        if (empty($namaPelanggan)) {
-                            $namaPelanggan = 'Pelanggan';
-                        }
-
-                        $payments[] = [
-                            'id' => 'conf_' . md5(($c->id ?? '') . '_' . $k),
-                            'kode_billing' => $k ?: '-',
-                            'nomor_internet' => $c->customer_id ?? '-',
-                            'nama_pelanggan' => $namaPelanggan,
-                            'nominal' => 0,
-                            'nominal_formatted' => 'Bukti Transfer',
-                            'status' => 'waiting',
-                            'status_label' => 'MENUNGGU VERIFIKASI',
-                            'merchant' => $merchant,
-                            'date' => $carbonDate->format('d M Y H:i'),
-                            'time_ago' => $carbonDate->locale('id')->diffForHumans($nowJkt),
-                            'timestamp' => $carbonDate->timestamp,
-                            'url' => route('finance.billing-layanan', ['search' => $k ?: '']),
-                        ];
-                    }
                 } catch (\Throwable $e) {}
             }
 
-            // 2.1 Fallback cross-database ptmsn.payment_confirmations
             try {
                 $ptmsnPending = DB::select("
                     SELECT * FROM ptmsn.payment_confirmations 
                     WHERE status != 'approved' AND status != 'rejected'
                     ORDER BY id DESC LIMIT 10
                 ");
-                $nowJkt = Carbon::now('Asia/Jakarta');
-                foreach ($ptmsnPending as $c) {
-                    $k = $c->kode_billing_layanan ?? '';
-                    if (!empty($k) && isset($seenConfKodes[$k])) {
-                        continue;
-                    }
-                    $cDate = ($c->created_at ?? null) ?: (($c->updated_at ?? null) ?: $nowJkt);
-                    $carbonDate = Carbon::parse($cDate, 'Asia/Jakarta');
-                    $merchant = ($c->destination_bank ?? null) ?: (($c->bank ?? null) ?: (($c->bank_name ?? null) ?: 'Transfer Manual'));
-
-                    $namaPelanggan = trim((string)($c->customer_name ?? ''));
-                    if ((empty($namaPelanggan) || strcasecmp($namaPelanggan, 'Pelanggan') === 0 || $namaPelanggan === '-') && !empty($c->customer_id) && $c->customer_id !== '-') {
-                        $custRow = DB::table(Schema::hasTable('view_batchjob') ? 'view_batchjob' : 'trx_batchjob_register')
-                            ->where('nomor_internet', $c->customer_id)
-                            ->first();
-                        if ($custRow && !empty($custRow->nama_pelanggan)) {
-                            $namaPelanggan = $custRow->nama_pelanggan;
-                        }
-                    }
-                    if (empty($namaPelanggan)) {
-                        $namaPelanggan = 'Pelanggan';
-                    }
-
-                    $payments[] = [
-                        'id' => 'ptmsn_conf_' . md5(($c->id ?? '') . '_' . $k),
-                        'kode_billing' => $k ?: '-',
-                        'nomor_internet' => $c->customer_id ?? '-',
-                        'nama_pelanggan' => $namaPelanggan,
-                        'nominal' => 0,
-                        'nominal_formatted' => 'Bukti Transfer',
-                        'status' => 'waiting',
-                        'status_label' => 'MENUNGGU VERIFIKASI',
-                        'merchant' => $merchant,
-                        'date' => $carbonDate->format('d M Y H:i'),
-                        'time_ago' => $carbonDate->locale('id')->diffForHumans($nowJkt),
-                        'timestamp' => $carbonDate->timestamp,
-                        'url' => route('finance.billing-layanan', ['search' => $k ?: '']),
-                    ];
-                }
             } catch (\Throwable $e) {}
+
+            $allRecentConfKodes = array_merge(
+                $localConfirmations->pluck('kode_billing_layanan')->filter()->all(),
+                array_filter(array_map(fn($c) => $c->kode_billing_layanan ?? null, $ptmsnPending))
+            );
+            $paidRecentKodes = $this->getPaidBillingCodes($allRecentConfKodes);
+
+            $nowJkt = Carbon::now('Asia/Jakarta');
+            foreach ($localConfirmations as $c) {
+                $k = $c->kode_billing_layanan ?? '';
+                $normK = !empty($k) ? strtoupper(str_replace('-', '/', trim((string)$k))) : null;
+                if ($normK && isset($paidRecentKodes[$normK])) {
+                    continue;
+                }
+                if ($normK) {
+                    $seenConfKodes[$normK] = true;
+                }
+
+                $cDate = ($c->created_at ?? null) ?: (($c->updated_at ?? null) ?: $nowJkt);
+                $carbonDate = Carbon::parse($cDate, 'Asia/Jakarta');
+                $merchant = ($c->destination_bank ?? null) ?: (($c->bank ?? null) ?: (($c->bank_name ?? null) ?: 'Transfer Manual'));
+                $namaPelanggan = trim((string)($c->customer_name ?? ''));
+                if ((empty($namaPelanggan) || strcasecmp($namaPelanggan, 'Pelanggan') === 0 || $namaPelanggan === '-') && !empty($c->customer_id) && $c->customer_id !== '-') {
+                    $custRow = DB::table(Schema::hasTable('view_batchjob') ? 'view_batchjob' : 'trx_batchjob_register')
+                        ->where('nomor_internet', $c->customer_id)
+                        ->first();
+                    if ($custRow && !empty($custRow->nama_pelanggan)) {
+                        $namaPelanggan = $custRow->nama_pelanggan;
+                    }
+                }
+                if (empty($namaPelanggan)) {
+                    $namaPelanggan = 'Pelanggan';
+                }
+
+                $payments[] = [
+                    'id' => 'conf_' . md5(($c->id ?? '') . '_' . $k),
+                    'kode_billing' => $k ?: '-',
+                    'nomor_internet' => $c->customer_id ?? '-',
+                    'nama_pelanggan' => $namaPelanggan,
+                    'nominal' => 0,
+                    'nominal_formatted' => 'Bukti Transfer',
+                    'status' => 'waiting',
+                    'status_label' => 'MENUNGGU VERIFIKASI',
+                    'merchant' => $merchant,
+                    'date' => $carbonDate->format('d M Y H:i'),
+                    'time_ago' => $carbonDate->locale('id')->diffForHumans($nowJkt),
+                    'timestamp' => $carbonDate->timestamp,
+                    'url' => route('finance.billing-layanan', ['search' => $k ?: '']),
+                ];
+            }
+
+            foreach ($ptmsnPending as $c) {
+                $k = $c->kode_billing_layanan ?? '';
+                $normK = !empty($k) ? strtoupper(str_replace('-', '/', trim((string)$k))) : null;
+                if ($normK && (isset($seenConfKodes[$normK]) || isset($paidRecentKodes[$normK]))) {
+                    continue;
+                }
+                if ($normK) {
+                    $seenConfKodes[$normK] = true;
+                }
+
+                $cDate = ($c->created_at ?? null) ?: (($c->updated_at ?? null) ?: $nowJkt);
+                $carbonDate = Carbon::parse($cDate, 'Asia/Jakarta');
+                $merchant = ($c->destination_bank ?? null) ?: (($c->bank ?? null) ?: (($c->bank_name ?? null) ?: 'Transfer Manual'));
+
+                $namaPelanggan = trim((string)($c->customer_name ?? ''));
+                if ((empty($namaPelanggan) || strcasecmp($namaPelanggan, 'Pelanggan') === 0 || $namaPelanggan === '-') && !empty($c->customer_id) && $c->customer_id !== '-') {
+                    $custRow = DB::table(Schema::hasTable('view_batchjob') ? 'view_batchjob' : 'trx_batchjob_register')
+                        ->where('nomor_internet', $c->customer_id)
+                        ->first();
+                    if ($custRow && !empty($custRow->nama_pelanggan)) {
+                        $namaPelanggan = $custRow->nama_pelanggan;
+                    }
+                }
+                if (empty($namaPelanggan)) {
+                    $namaPelanggan = 'Pelanggan';
+                }
+
+                $payments[] = [
+                    'id' => 'ptmsn_conf_' . md5(($c->id ?? '') . '_' . $k),
+                    'kode_billing' => $k ?: '-',
+                    'nomor_internet' => $c->customer_id ?? '-',
+                    'nama_pelanggan' => $namaPelanggan,
+                    'nominal' => 0,
+                    'nominal_formatted' => 'Bukti Transfer',
+                    'status' => 'waiting',
+                    'status_label' => 'MENUNGGU VERIFIKASI',
+                    'merchant' => $merchant,
+                    'date' => $carbonDate->format('d M Y H:i'),
+                    'time_ago' => $carbonDate->locale('id')->diffForHumans($nowJkt),
+                    'timestamp' => $carbonDate->timestamp,
+                    'url' => route('finance.billing-layanan', ['search' => $k ?: '']),
+                ];
+            }
 
             // Urutkan: transaksi waiting di paling atas, lalu terbaru berdasarkan timestamp
             usort($payments, function($a, $b) {
@@ -920,6 +950,36 @@ class NotificationController extends Controller
             Log::error('Get recent payments error: ' . $e->getMessage());
             return response()->json(['status' => 'error', 'payments' => [], 'message' => $e->getMessage()], 500);
         }
+    }
+
+    private function getPaidBillingCodes(array $kodes): array
+    {
+        if (empty($kodes) || !$this->hasTableFast('trx_billing_layanan')) {
+            return [];
+        }
+
+        $variants = [];
+        foreach ($kodes as $k) {
+            $k = trim((string)$k);
+            if ($k === '') {
+                continue;
+            }
+            $variants[] = $k;
+            $variants[] = str_replace('/', '-', $k);
+            $variants[] = str_replace('-', '/', $k);
+        }
+
+        if (empty($variants)) {
+            return [];
+        }
+
+        return DB::table('trx_billing_layanan')
+            ->where('status_bill_lay', '15')
+            ->whereIn('kode_billing_layanan', array_values(array_unique($variants)))
+            ->pluck('kode_billing_layanan')
+            ->map(fn($k) => strtoupper(str_replace('-', '/', trim((string)$k))))
+            ->flip()
+            ->all();
     }
 }
 

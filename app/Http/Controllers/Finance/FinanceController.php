@@ -878,14 +878,26 @@ class FinanceController extends Controller
                 $nowStr = Carbon::now()->toDateTimeString();
                 $adminNoteStr = addslashes("Diverifikasi oleh {$userUpdate} via Approval Billing Layanan");
 
-                DB::statement("
-                    UPDATE ptmsn.payment_confirmations 
-                    SET status = 'approved',
-                        verified_at = '{$nowStr}',
-                        admin_notes = '{$adminNoteStr}',
-                        updated_at = '{$nowStr}'
-                    WHERE kode_billing_layanan IN ('{$escapedKode}', '{$escapedAlt1}', '{$escapedAlt2}')
-                ");
+                try {
+                    DB::statement("
+                        UPDATE ptmsn.payment_confirmations 
+                        SET status = 'approved',
+                            verified_at = '{$nowStr}',
+                            admin_notes = '{$adminNoteStr}',
+                            updated_at = '{$nowStr}'
+                        WHERE kode_billing_layanan IN ('{$escapedKode}', '{$escapedAlt1}', '{$escapedAlt2}')
+                    ");
+                } catch (\Throwable $e) {
+                    try {
+                        DB::statement("
+                            UPDATE ptmsn.payment_confirmations 
+                            SET status = 'approved'
+                            WHERE kode_billing_layanan IN ('{$escapedKode}', '{$escapedAlt1}', '{$escapedAlt2}')
+                        ");
+                    } catch (\Throwable $e2) {
+                        // Ignore jika ptmsn bukan database lokal
+                    }
+                }
             } catch (\Throwable $e) {
                 // Ignore jika ptmsn bukan database lokal
             }
@@ -4915,6 +4927,30 @@ class FinanceController extends Controller
             }
         } catch (\Throwable $e) {}
 
+        // Keluarkan invoice yang sudah Lunas (status_bill_lay = '15') di trx_billing_layanan agar tidak terhitung pending
+        if (!empty($countedPendingKodes)) {
+            $allPendingVariants = [];
+            foreach (array_keys($countedPendingKodes) as $pk) {
+                $allPendingVariants[] = $pk;
+                $allPendingVariants[] = str_replace('/', '-', $pk);
+                $allPendingVariants[] = str_replace('-', '/', $pk);
+            }
+            $paidKodesMap = DB::table('trx_billing_layanan')
+                ->where('status_bill_lay', '15')
+                ->whereIn('kode_billing_layanan', array_values(array_unique($allPendingVariants)))
+                ->pluck('kode_billing_layanan')
+                ->map(fn($k) => strtoupper(str_replace('-', '/', trim((string)$k))))
+                ->flip()
+                ->all();
+
+            foreach (array_keys($countedPendingKodes) as $pk) {
+                $normPk = strtoupper(str_replace('-', '/', trim((string)$pk)));
+                if (isset($paidKodesMap[$normPk])) {
+                    unset($countedPendingKodes[$pk]);
+                }
+            }
+        }
+
         $kpiPendingCount = count($countedPendingKodes);
 
         // Tambahkan tagihan status '14' (Menunggu Verifikasi) di trx_billing_layanan yang belum terhitung
@@ -5284,7 +5320,6 @@ class FinanceController extends Controller
 
             $cDate = ($c->created_at ?? null) ?: (($c->updated_at ?? null) ?: $nowJkt);
             $carbonDate = Carbon::parse($cDate, 'Asia/Jakarta');
-            $isApproved = (($c->status ?? '') === 'approved');
 
             // Cek invoice terkait jika ada (mendukung variasi / dan -)
             $relatedBill = null;
@@ -5294,6 +5329,14 @@ class FinanceController extends Controller
                     ->orWhere('kode_billing_layanan', str_replace('/', '-', $kodeBillingConf))
                     ->orWhere('kode_billing_layanan', str_replace('-', '/', $kodeBillingConf))
                     ->first();
+            }
+
+            // Jika invoice di trx_billing_layanan sudah PAID/Lunas (status '15'), anggap sudah approved/terverifikasi
+            $isBillPaid = ($relatedBill && (string)$relatedBill->status_bill_lay === '15');
+            $isApproved = (($c->status ?? '') === 'approved') || $isBillPaid;
+
+            if ($tab === 'pending' && $isApproved) {
+                continue;
             }
 
             $nominal = (float) ($relatedBill?->total_layanan ?: $relatedBill?->amount_paid ?: 0);
@@ -5342,7 +5385,7 @@ class FinanceController extends Controller
                 'proof_file' => $proofFile,
                 'notes' => $c->notes ?? ($c->keterangan ?? null),
                 'admin_notes' => $c->admin_notes ?? null,
-                'status' => $c->status ?? ($isApproved ? 'approved' : 'pending'),
+                'status' => $isApproved ? 'approved' : ($c->status ?? 'pending'),
                 'is_approved' => $isApproved,
                 'date' => $carbonDate->format('d M Y H:i'),
                 'time_ago' => $carbonDate->locale('id')->diffForHumans($nowJkt),
@@ -5704,14 +5747,26 @@ class FinanceController extends Controller
                 $nowStr = Carbon::now()->toDateTimeString();
                 $adminNoteStr = addslashes("Diverifikasi & disetujui oleh {$userUpdate} via Approval Notifikasi: {$catatan}");
 
-                DB::statement("
-                    UPDATE ptmsn.payment_confirmations 
-                    SET status = 'approved',
-                        verified_at = '{$nowStr}',
-                        admin_notes = '{$adminNoteStr}',
-                        updated_at = '{$nowStr}'
-                    WHERE kode_billing_layanan IN ('{$escapedKode}', '{$escapedAlt1}', '{$escapedAlt2}')
-                ");
+                try {
+                    DB::statement("
+                        UPDATE ptmsn.payment_confirmations 
+                        SET status = 'approved',
+                            verified_at = '{$nowStr}',
+                            admin_notes = '{$adminNoteStr}',
+                            updated_at = '{$nowStr}'
+                        WHERE kode_billing_layanan IN ('{$escapedKode}', '{$escapedAlt1}', '{$escapedAlt2}')
+                    ");
+                } catch (\Throwable $e) {
+                    try {
+                        DB::statement("
+                            UPDATE ptmsn.payment_confirmations 
+                            SET status = 'approved'
+                            WHERE kode_billing_layanan IN ('{$escapedKode}', '{$escapedAlt1}', '{$escapedAlt2}')
+                        ");
+                    } catch (\Throwable $e2) {
+                        // Ignore jika ptmsn bukan database lokal
+                    }
+                }
 
                 if (!empty($custName) && strcasecmp($custName, 'Pelanggan') !== 0) {
                     $escapedCustName = addslashes($custName);

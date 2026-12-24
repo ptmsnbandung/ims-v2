@@ -37,16 +37,23 @@ class AutoSuspendUnpaidCustomers extends Command
             return 1;
         }
 
-        $now = Carbon::now()->toDateTimeString();
-        $today = Carbon::now()->format('Y-m-d');
+        $nowCarbon = Carbon::now('Asia/Jakarta');
+        $now = $nowCarbon->toDateTimeString();
+        $today = $nowCarbon->format('Y-m-d');
+        $bulanPad = $nowCarbon->format('m');
+        $bulanInt = (string) $nowCarbon->month;
+        $tahun = $nowCarbon->format('Y');
+        $periodeLabel = $nowCarbon->format('M Y');
         $userCreate = $this->option('user') ?: 'System Auto Suspend';
 
         $customerTable = Schema::hasTable('trx_batchjob_register') ? 'trx_batchjob_register' : 'view_batchjob';
 
-        // 1. Ambil nomor internet pelanggan AKTIF (status_reg = '20') yang memiliki tagihan Publish belum dibayar (status_bill_lay = '13')
+        // 1. Ambil nomor internet pelanggan AKTIF (status_reg = '20') yang memiliki tagihan BULAN BERJALAN berstatus Publish belum dibayar (status_bill_lay = '13')
         $unpaidQuery = DB::table('trx_billing_layanan as b')
             ->join("{$customerTable} as r", 'b.nomor_internet', '=', 'r.nomor_internet')
             ->where('b.status_bill_lay', '13')
+            ->whereIn('b.bulan_tagihan', array_unique([$bulanPad, $bulanInt]))
+            ->where('b.tahun_tagihan', $tahun)
             ->where(function ($q) {
                 $q->whereNull('b.hide')->orWhere('b.hide', '0');
             })
@@ -60,7 +67,7 @@ class AutoSuspendUnpaidCustomers extends Command
             ->pluck('b.nomor_internet');
 
         if ($unpaidQuery->isEmpty()) {
-            $this->info('Tidak ada pelanggan aktif dengan tagihan menunggak/belum lunas.');
+            $this->info("Tidak ada pelanggan aktif dengan tagihan periode {$periodeLabel} yang belum lunas.");
             return 0;
         }
 
@@ -123,7 +130,7 @@ class AutoSuspendUnpaidCustomers extends Command
                         'nomor_internet' => $nomorInternet,
                         'suspend_start'  => $today,
                         'status_suspend' => '11', // 11: Request Suspend Baru ke NOC
-                        'desc_suspend'   => 'Otomatis Request Suspend oleh System (Jatuh Tempo Tanggal 25 jam 06:00)',
+                        'desc_suspend'   => "Otomatis Request Suspend oleh System (Jatuh Tempo Tanggal 25 - Periode {$periodeLabel})",
                         'date_create'    => $now,
                         'user_create'    => mb_substr($userCreate, 0, 50),
                         'hide'           => '0',

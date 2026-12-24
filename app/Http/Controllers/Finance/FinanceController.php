@@ -5168,6 +5168,103 @@ class FinanceController extends Controller
             $mergedConfirmations->push($bestConf);
         }
 
+        $detectPaymentSource = function($confObj, $billObj, $bankDest, $proof) {
+            $bankLower = strtolower((string)$bankDest);
+            $merchantLower = strtolower((string)($billObj?->merchant_type ?? ''));
+            $paymentType = (string)($billObj?->payment_type ?? '');
+            $proofStr = (string)$proof;
+            $adminNotes = (string)($confObj?->admin_notes ?? '');
+            $notes = (string)($confObj?->notes ?? ($confObj?->keterangan ?? ''));
+            $userUpdate = strtoupper(trim((string)($billObj?->user_update ?? '')));
+
+            // 1. CASH / Kolektor / Kasir loket
+            $isCash = ($paymentType === '3')
+                || str_contains($bankLower, 'cash')
+                || str_contains($bankLower, 'kolektor')
+                || str_contains($bankLower, 'collector')
+                || str_contains($bankLower, 'kasir')
+                || str_contains($bankLower, 'tunai')
+                || str_contains($merchantLower, 'cash')
+                || str_contains($merchantLower, 'kolektor')
+                || str_contains($merchantLower, 'collector')
+                || str_contains($merchantLower, 'kasir')
+                || str_contains($merchantLower, 'tunai');
+
+            if ($isCash) {
+                return [
+                    'is_portal' => false,
+                    'source_type' => 'cash',
+                    'label' => 'Cash / Kolektor',
+                ];
+            }
+
+            // 2. Bukti transfer yang diupload manual oleh staf/admin di IMS2
+            $isManualAdminUpload = str_contains($proofStr, 'proof_')
+                || stripos($notes, 'manual oleh admin') !== false
+                || stripos($adminNotes, 'diupload oleh') !== false
+                || stripos($adminNotes, 'diupload & diverifikasi') !== false
+                || stripos($adminNotes, 'diperbarui oleh') !== false
+                || stripos($notes, 'diinput oleh admin') !== false;
+
+            if ($isManualAdminUpload) {
+                return [
+                    'is_portal' => false,
+                    'source_type' => 'manual_finance',
+                    'label' => 'Transfer Manual Finance',
+                ];
+            }
+
+            // 3. Online Payment Gateway (QRIS, Midtrans, Snap, Gopay, ShopeePay) -> Portal Pelanggan
+            $isGateway = ($paymentType === '1')
+                || in_array($merchantLower, ['qris', 'gopay', 'shopeepay', 'midtrans', 'snap'])
+                || str_contains($merchantLower, 'qris')
+                || str_contains($merchantLower, 'midtrans')
+                || str_contains($merchantLower, 'snap')
+                || str_contains($bankLower, 'qris')
+                || str_contains($bankLower, 'gopay')
+                || str_contains($bankLower, 'shopeepay')
+                || str_contains($bankLower, 'midtrans')
+                || str_contains($bankLower, 'snap')
+                || str_contains($userUpdate, 'MIDTRANS');
+
+            if ($isGateway) {
+                return [
+                    'is_portal' => true,
+                    'source_type' => 'portal',
+                    'label' => 'Portal Pelanggan',
+                ];
+            }
+
+            // 4. Bukti transfer dari Portal Pelanggan
+            if (!empty($proofStr)) {
+                if (str_contains($proofStr, 'tf_')
+                    || str_contains($proofStr, 'portal.ptmsn.co.id')
+                    || (str_contains($proofStr, 'ptmsn.co.id') && !str_contains($proofStr, 'proof_'))) {
+                    return [
+                        'is_portal' => true,
+                        'source_type' => 'portal',
+                        'label' => 'Portal Pelanggan',
+                    ];
+                }
+            }
+
+            // 5. Konfirmasi dari tabel payment_confirmations (bukan upload manual admin)
+            if ($confObj && !$isManualAdminUpload) {
+                return [
+                    'is_portal' => true,
+                    'source_type' => 'portal',
+                    'label' => 'Portal Pelanggan',
+                ];
+            }
+
+            // 6. Transfer manual langsung oleh Finance di IMS
+            return [
+                'is_portal' => false,
+                'source_type' => 'manual_finance',
+                'label' => 'Transfer Manual Finance',
+            ];
+        };
+
         // Tambahkan dari Payment Confirmations yang sudah dideduplikasi
         foreach ($mergedConfirmations as $c) {
             $kodeBillingConf = $c->kode_billing_layanan ?? '';
@@ -5225,103 +5322,6 @@ class FinanceController extends Controller
             }
 
             $proofFile = ($c->proof_file ?? null) ?: (($c->bukti_transfer ?? null) ?: ($c->file ?? null));
-
-            // Logika Pemisahan Asal Pembayaran yang Presisi:
-            // 1. Portal Pelanggan (Mandiri oleh Pelanggan via Gateway / Upload Bukti Transfer Portal)
-            // 2. Transfer Manual Finance (Metode Transfer yang di-input / diverifikasi manual oleh Finance di IMS)
-            // 3. Cash / Kolektor (Pembayaran Tunai ke Kolektor atau Loket Kasir)
-            $detectPaymentSource = function($confObj, $billObj, $bankDest, $proof) {
-                $bankLower = strtolower((string)$bankDest);
-                $merchantLower = strtolower((string)($billObj?->merchant_type ?? ''));
-                $paymentType = (string)($billObj?->payment_type ?? '');
-                $proofStr = (string)$proof;
-                $adminNotes = (string)($confObj?->admin_notes ?? '');
-                $notes = (string)($confObj?->notes ?? ($confObj?->keterangan ?? ''));
-                $userUpdate = strtoupper(trim((string)($billObj?->user_update ?? '')));
-
-                // 1. CASH / Kolektor / Kasir loket selalu Cash / Kolektor
-                $isCash = ($paymentType === '3')
-                    || str_contains($bankLower, 'cash') 
-                    || str_contains($bankLower, 'kolektor') 
-                    || str_contains($bankLower, 'collector') 
-                    || str_contains($bankLower, 'kasir')
-                    || str_contains($bankLower, 'tunai')
-                    || str_contains($merchantLower, 'cash')
-                    || str_contains($merchantLower, 'kolektor')
-                    || str_contains($merchantLower, 'collector')
-                    || str_contains($merchantLower, 'kasir')
-                    || str_contains($merchantLower, 'tunai');
-
-                if ($isCash) {
-                    return [
-                        'is_portal' => false,
-                        'source_type' => 'cash',
-                        'label' => 'Cash / Kolektor',
-                    ];
-                }
-
-                // 2. Bukti transfer yang diupload MANUAL oleh internal staf / admin di menu IMS2 -> Transfer Manual Finance
-                $isManualAdminUpload = str_contains($proofStr, 'proof_')
-                    || stripos($notes, 'manual oleh admin') !== false 
-                    || stripos($adminNotes, 'diupload oleh') !== false 
-                    || stripos($adminNotes, 'diupload & diverifikasi') !== false
-                    || stripos($adminNotes, 'diperbarui oleh') !== false
-                    || stripos($notes, 'diinput oleh admin') !== false;
-
-                if ($isManualAdminUpload) {
-                    return [
-                        'is_portal' => false,
-                        'source_type' => 'manual_finance',
-                        'label' => 'Transfer Manual Finance',
-                    ];
-                }
-
-                // 3. Online Payment Gateway (QRIS, Midtrans, Snap, Gopay, ShopeePay) -> PORTAL PELANGGAN
-                $isGateway = ($paymentType === '1')
-                    || in_array($merchantLower, ['qris', 'gopay', 'shopeepay', 'midtrans', 'snap'])
-                    || str_contains($merchantLower, 'qris')
-                    || str_contains($merchantLower, 'midtrans')
-                    || str_contains($merchantLower, 'snap')
-                    || str_contains($userUpdate, 'MIDTRANS');
-
-                if ($isGateway) {
-                    return [
-                        'is_portal' => true,
-                        'source_type' => 'portal',
-                        'label' => 'Portal Pelanggan',
-                    ];
-                }
-
-                // 4. Bukti transfer dengan prefix portal 'tf_' atau domain portal / ptmsn (tanpa prefix proof_) -> PORTAL PELANGGAN
-                if (!empty($proofStr)) {
-                    if (str_contains($proofStr, 'tf_') 
-                        || str_contains($proofStr, 'portal.ptmsn.co.id') 
-                        || (str_contains($proofStr, 'ptmsn.co.id') && !str_contains($proofStr, 'proof_'))) {
-                        return [
-                            'is_portal' => true,
-                            'source_type' => 'portal',
-                            'label' => 'Portal Pelanggan',
-                        ];
-                    }
-                }
-
-                // 5. Konfirmasi yang tercatat di tabel payment_confirmations:
-                // Jika ada record konfirmasi dan bukan manual admin upload -> PORTAL PELANGGAN
-                if ($confObj && !$isManualAdminUpload) {
-                    return [
-                        'is_portal' => true,
-                        'source_type' => 'portal',
-                        'label' => 'Portal Pelanggan',
-                    ];
-                }
-
-                // 6. Transaksi tagihan Transfer yang di-input langsung oleh internal Finance di IMS tanpa konfirmasi portal pelanggan
-                return [
-                    'is_portal' => false,
-                    'source_type' => 'manual_finance',
-                    'label' => 'Transfer Manual Finance',
-                ];
-            };
 
             $sourceInfo = $detectPaymentSource($c, $relatedBill, $bankTujuan, $proofFile);
             $isPortal = $sourceInfo['is_portal'];
@@ -5383,10 +5383,7 @@ class FinanceController extends Controller
                 return $raw;
             })();
 
-            // Deteksi pemisahan asal pembayaran: Portal Pelanggan, Transfer Manual Finance, atau Cash / Kolektor
-            $sourceInfo = isset($detectPaymentSource) 
-                ? $detectPaymentSource($conf, $b, $bankTujuanRow, $proofFile) 
-                : ['is_portal' => false, 'source_type' => 'manual_finance', 'label' => 'Transfer Manual Finance'];
+            $sourceInfo = $detectPaymentSource($conf, $b, $bankTujuanRow, $proofFile);
             $isPortal = $sourceInfo['is_portal'];
 
             $items->push((object)[

@@ -823,13 +823,10 @@
                                 </div>
                                 @endif
 
-                                <!-- Notification Badges -->
+                                <!-- Notification Badge -->
                                 <div class="inline-flex items-center rounded-md border border-slate-200 dark:border-slate-700/80 overflow-hidden text-[9px] font-bold">
                                     <span class="px-1.5 py-0.5 {{ ($inv->notif_wa ?? 0) > 0 ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400' }}">
                                         WA: {{ ($inv->notif_wa ?? 0) > 0 ? 'Sent' : 'UnSend' }}
-                                    </span>
-                                    <span class="px-1.5 py-0.5 border-l border-slate-200 dark:border-slate-700/80 {{ ($inv->notif_mail ?? 0) > 0 ? 'bg-blue-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400' }}">
-                                        Mail: {{ ($inv->notif_mail ?? 0) > 0 ? 'Sent' : 'UnSend' }}
                                     </span>
                                 </div>
                             </div>
@@ -1307,9 +1304,6 @@
                         <div class="flex items-center gap-1 text-[10px]">
                             <span class="px-2 py-0.5 rounded font-medium {{ ($inv->notif_wa ?? 0) > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400' : 'bg-slate-200/70 text-slate-500 dark:bg-slate-800' }}">
                                 WA: {{ ($inv->notif_wa ?? 0) > 0 ? '✓' : '✗' }}
-                            </span>
-                            <span class="px-2 py-0.5 rounded font-medium {{ ($inv->notif_mail ?? 0) > 0 ? 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-500/10 dark:text-blue-400' : 'bg-slate-200/70 text-slate-500 dark:bg-slate-800' }}">
-                                Mail: {{ ($inv->notif_mail ?? 0) > 0 ? '✓' : '✗' }}
                             </span>
                         </div>
                     </div>

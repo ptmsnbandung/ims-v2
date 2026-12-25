@@ -4235,31 +4235,56 @@ function waChatApp() {
         },
 
         connectLiveStream() {
-            if (typeof EventSource === 'undefined') {
-                this.pollTimer = setInterval(() => this.refreshAll(), 3000);
-                return;
+            if (this.eventSource) {
+                this.eventSource.close();
+                this.eventSource = null;
             }
-            if (this.eventSource) this.eventSource.close();
+            if (this.pollTimer) {
+                clearInterval(this.pollTimer);
+                this.pollTimer = null;
+            }
 
-            const lastIdParam = this.lastNotifiedInboundId ? `?last_id=${encodeURIComponent(this.lastNotifiedInboundId)}` : '';
-            this.eventSource = new EventSource(`{{ route('admin.wa-chat.stream') }}${lastIdParam}`);
-            this.eventSource.onopen = () => {
-                this.liveConnected = true;
+            this.liveVersion = '';
+            this.pollInFlight = false;
+            this.liveConnected = true;
+
+            const pollOnce = async () => {
+                if (document.hidden || this.pollInFlight) return;
+                this.pollInFlight = true;
+                try {
+                    const params = new URLSearchParams({ mode: 'poll' });
+                    if (this.liveVersion) params.set('v', this.liveVersion);
+                    if (this.lastNotifiedInboundId) params.set('last_id', String(this.lastNotifiedInboundId));
+
+                    const res = await fetch(`{{ route('admin.wa-chat.stream') }}?${params.toString()}`, {
+                        headers: { 'Accept': 'application/json' },
+                    });
+                    if (!res.ok) {
+                        this.liveConnected = false;
+                        return;
+                    }
+                    this.liveConnected = true;
+                    const payload = await res.json();
+                    if (payload.version) {
+                        this.liveVersion = payload.version;
+                    }
+                    if (payload.changed) {
+                        const prevUnread = this.lastKnownUnread;
+                        await this.refreshAll();
+                        const inbound = payload.latest_inbound || null;
+                        this.notifyIfNewInbound(inbound, (payload.unread || 0) > prevUnread || this.totalUnread > prevUnread);
+                        this.lastKnownUnread = this.totalUnread;
+                        this.updateTabTitle();
+                    }
+                } catch (e) {
+                    this.liveConnected = false;
+                } finally {
+                    this.pollInFlight = false;
+                }
             };
-            this.eventSource.addEventListener('wa_update', async (e) => {
-                const payload = JSON.parse(e.data || '{}');
-                const prevUnread = this.lastKnownUnread;
-                await this.refreshAll();
 
-                const inbound = payload.latest_inbound || null;
-                this.notifyIfNewInbound(inbound, (payload.unread || 0) > prevUnread || this.totalUnread > prevUnread);
-
-                this.lastKnownUnread = this.totalUnread;
-                this.updateTabTitle();
-            });
-            this.eventSource.onerror = () => {
-                this.liveConnected = false;
-            };
+            pollOnce();
+            this.pollTimer = setInterval(pollOnce, 4000);
         },
 
         notifyIfNewInbound(inbound, unreadIncreased = false) {
@@ -5096,10 +5121,27 @@ function waChatApp() {
         },
 
         async fetchMessages(waNumber, scrollBottom = true) {
+            if (this._msgAbortController) {
+                try { this._msgAbortController.abort(); } catch (e) {}
+            }
+            const controller = new AbortController();
+            this._msgAbortController = controller;
+
             const url = `{{ url('/admin/whatsapp-chat/messages') }}/${encodeURIComponent(waNumber)}`;
-            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            let res;
+            try {
+                res = await fetch(url, {
+                    headers: { 'Accept': 'application/json' },
+                    signal: controller.signal,
+                });
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+                throw e;
+            }
             if (!res.ok) return;
             const data = await res.json();
+            if (!this.activeConv || this.activeConv.wa_number !== waNumber) return;
+
             const prevLen = this.messages.length;
             this.messages = data.messages || [];
             if (scrollBottom || this.messages.length > prevLen) {

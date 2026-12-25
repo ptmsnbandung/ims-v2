@@ -30,7 +30,7 @@ class WhatsAppChatController extends Controller
         ]);
     }
 
-    public function stream(Request $request): StreamedResponse
+    public function stream(Request $request): StreamedResponse|JsonResponse
     {
         if (session()->isStarted()) {
             session()->save();
@@ -43,23 +43,61 @@ class WhatsAppChatController extends Controller
             ? (int) $headerLastId
             : (is_numeric($queryLastId) ? (int) $queryLastId : null);
 
+        // Lightweight non-blocking JSON poll mode so PHP-FPM workers are never held open
+        if ($request->query('mode') === 'poll') {
+            $hasTable = Cache::remember('wa_chat_has_messages_table', 86400, fn () => Schema::hasTable('tb_wa_messages'));
+            if (!$hasTable) {
+                return response()->json(['changed' => false, 'version' => '', 'unread' => 0, 'latest_inbound' => null]);
+            }
+
+            $snap = DB::table('tb_wa_messages')
+                ->selectRaw("COALESCE(MAX(id), 0) as max_id, COALESCE(MAX(updated_at), '') as max_upd, SUM(CASE WHEN direction = 'inbound' AND is_read = 0 THEN 1 ELSE 0 END) as unread")
+                ->first();
+
+            $ver = ($snap->max_id ?? 0) . '|' . ($snap->max_upd ?? '') . '|' . ($snap->unread ?? 0);
+            $latestIn = null;
+            if ($clientLastId !== null) {
+                $latestIn = DB::table('tb_wa_messages')
+                    ->where('direction', 'inbound')
+                    ->where('id', '>', $clientLastId)
+                    ->orderByDesc('id')
+                    ->first(['id', 'wa_number', 'contact_name', 'body']);
+            }
+
+            $changed = ($latestIn !== null) || ($lastVersion !== '' && $ver !== $lastVersion);
+
+            return response()->json([
+                'changed'        => $changed,
+                'version'        => $ver,
+                'max_id'         => (int) ($snap->max_id ?? 0),
+                'unread'         => (int) ($snap->unread ?? 0),
+                'latest_inbound' => $latestIn ? [
+                    'id'           => (int) $latestIn->id,
+                    'wa_number'    => $latestIn->wa_number,
+                    'contact_name' => $latestIn->contact_name,
+                    'body'         => $latestIn->body,
+                ] : null,
+            ]);
+        }
+
         $response = new StreamedResponse(function () use (&$lastVersion, $clientLastId) {
             while (ob_get_level() > 0) {
                 ob_end_clean();
             }
 
-            echo "retry: 2000\n\n";
+            echo "retry: 3000\n\n";
             flush();
 
             $lastInboundId = $clientLastId;
             $startTime = time();
+            $hasTable = Cache::remember('wa_chat_has_messages_table', 86400, fn () => Schema::hasTable('tb_wa_messages'));
 
-            while ((time() - $startTime) < 20) {
+            while ((time() - $startTime) < 5) {
                 if (connection_aborted()) {
                     break;
                 }
 
-                if (Schema::hasTable('tb_wa_messages')) {
+                if ($hasTable) {
                     $snap = DB::table('tb_wa_messages')
                         ->selectRaw("COALESCE(MAX(id), 0) as max_id, COALESCE(MAX(updated_at), '') as max_upd, SUM(CASE WHEN direction = 'inbound' AND is_read = 0 THEN 1 ELSE 0 END) as unread")
                         ->first();
@@ -232,7 +270,8 @@ class WhatsAppChatController extends Controller
 
     public function messages(string $waNumber): JsonResponse
     {
-        if (!Schema::hasTable('tb_wa_messages')) {
+        $hasTable = Cache::remember('wa_chat_has_messages_table', 86400, fn () => Schema::hasTable('tb_wa_messages'));
+        if (!$hasTable) {
             return response()->json(['messages' => []]);
         }
 
@@ -244,7 +283,7 @@ class WhatsAppChatController extends Controller
             ->where('is_read', 0)
             ->update(['is_read' => 1, 'updated_at' => now()]);
 
-        if (Schema::hasTable('tb_wa_chat_states')) {
+        if (Cache::remember('wa_chat_has_states_table', 86400, fn () => Schema::hasTable('tb_wa_chat_states'))) {
             DB::table('tb_wa_chat_states')
                 ->where('wa_number', $clean)
                 ->where('marked_unread', 1)
@@ -254,10 +293,11 @@ class WhatsAppChatController extends Controller
         self::ensureReplyColumn();
         $msgRows = DB::table('tb_wa_messages')
             ->where('wa_number', $clean)
-            ->orderBy('message_at')
-            ->orderBy('id')
+            ->orderByDesc('id')
             ->limit(300)
-            ->get();
+            ->get()
+            ->reverse()
+            ->values();
 
         $replyIds = $msgRows->pluck('reply_to_id')->filter()->unique()->values()->all();
         $replyMap = !empty($replyIds)
@@ -1643,21 +1683,29 @@ class WhatsAppChatController extends Controller
 
     protected static function ensureReplyColumn(): void
     {
+        if (Cache::get('wa_chat_reply_col_ready')) {
+            return;
+        }
         if (Schema::hasTable('tb_wa_messages') && !Schema::hasColumn('tb_wa_messages', 'reply_to_id')) {
             Schema::table('tb_wa_messages', function ($table) {
                 $table->unsignedBigInteger('reply_to_id')->nullable()->after('meta_message_id');
             });
         }
+        Cache::put('wa_chat_reply_col_ready', true, 86400);
     }
 
     protected static function ensureChatStatesTable(): void
     {
+        if (Cache::get('wa_chat_states_schema_ready')) {
+            return;
+        }
         if (Schema::hasTable('tb_wa_chat_states')) {
             if (!Schema::hasColumn('tb_wa_chat_states', 'is_blocked')) {
                 Schema::table('tb_wa_chat_states', function ($table) {
                     $table->boolean('is_blocked')->default(false)->after('is_muted');
                 });
             }
+            Cache::put('wa_chat_states_schema_ready', true, 86400);
             return;
         }
         Schema::create('tb_wa_chat_states', function ($table) {
@@ -1669,6 +1717,7 @@ class WhatsAppChatController extends Controller
             $table->boolean('marked_unread')->default(false);
             $table->timestamps();
         });
+        Cache::put('wa_chat_states_schema_ready', true, 86400);
     }
 
     protected function upsertChatState(string $waClean, array $attributes): void

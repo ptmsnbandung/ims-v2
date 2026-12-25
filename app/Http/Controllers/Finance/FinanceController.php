@@ -4361,7 +4361,7 @@ class FinanceController extends Controller
      * 2. Tagihan bulan berjalan (Oktober) otomatis disesuaikan nilainya menjadi prorate (hanya bayar hari aktif).
      * 3. Tagihan bulan berikutnya (November) tetap terbit normal penuh saat digenerate.
      */
-    private function handleAutoUnsuspendAndProrate(string $nomorInternet, string $userUpdate, string $kodeBilling, string $bank = ''): string
+    public function handleAutoUnsuspendAndProrate(string $nomorInternet, string $userUpdate, string $kodeBilling, string $bank = ''): string
     {
         if (empty($nomorInternet)) {
             return '';
@@ -4407,31 +4407,8 @@ class FinanceController extends Controller
         }
 
         $now = Carbon::now('Asia/Jakarta');
-        $currentYear = (int)$now->format('Y');
-        $currentMonth = (int)$now->format('m');
 
-        // Cek apakah masih ada tunggakan bulan-bulan sebelumnya yang belum lunas (hanya status_bill_lay = '13')
-        $hasPastArrears = false;
-        if (Schema::hasTable('trx_billing_layanan')) {
-            $hasPastArrears = DB::table('trx_billing_layanan')
-                ->where('nomor_internet', $nomorInternet)
-                ->where('hide', '!=', '1')
-                ->where('status_bill_lay', '13')
-                ->where(function ($q) use ($currentYear, $currentMonth) {
-                    $q->where(DB::raw('CAST(tahun_tagihan AS UNSIGNED)'), '<', $currentYear)
-                      ->orWhere(function ($sub) use ($currentYear, $currentMonth) {
-                          $sub->where(DB::raw('CAST(tahun_tagihan AS UNSIGNED)'), '=', $currentYear)
-                              ->where(DB::raw('CAST(bulan_tagihan AS UNSIGNED)'), '<', $currentMonth);
-                      });
-                })
-                ->exists();
-        }
-
-        if ($hasPastArrears) {
-            return " (Catatan: Layanan tetap terisolir karena masih terdapat tunggakan bulan sebelumnya yang belum lunas).";
-        }
-
-        // 3. Seluruh tunggakan bulan lalu telah lunas -> Eksekusi Auto Unsuspend ke MikroTik & Database
+        // 3. Langsung eksekusi Auto Unsuspend ke MikroTik & Database tanpa terblokir tagihan bulan lama
         $unsuspendRes = null;
         try {
             $provisioning = app(CustomerProvisioningService::class);
@@ -5641,7 +5618,7 @@ class FinanceController extends Controller
                 }
 
                 DB::table('trx_billing_layanan')
-                    ->where('kode_billing_layanan', $kodeBilling)
+                    ->where('kode_billing_layanan', $inv->kode_billing_layanan)
                     ->update($updateData);
 
                 // Insert log billing

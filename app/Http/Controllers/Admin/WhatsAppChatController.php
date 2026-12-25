@@ -844,6 +844,17 @@ class WhatsAppChatController extends Controller
             DB::table('payment_confirmations')->insert($insertData);
         }
 
+        // 3.5 Auto Unsuspend (buka isolir di MikroTik & aktifkan status_reg=20 jika pelanggan sedang suspend)
+        $unsuspendInfo = '';
+        if (!empty($inv->nomor_internet)) {
+            try {
+                $unsuspendInfo = app(\App\Http\Controllers\Finance\FinanceController::class)
+                    ->handleAutoUnsuspendAndProrate((string) $inv->nomor_internet, $adminName, $kodeBilling, $bank);
+            } catch (\Throwable $e) {
+                Log::warning("Auto unsuspend from WA chat failed for {$inv->nomor_internet}: " . $e->getMessage());
+            }
+        }
+
         // 4. Simpan bubble konfirmasi & kirim ke WhatsApp pelanggan secara afterResponse agar UI instan
         $outboundMsg = null;
         if (!empty($msg->wa_number) && $this->metaWaService->isConfigured()) {
@@ -907,7 +918,7 @@ class WhatsAppChatController extends Controller
             'success'          => true,
             'wa_sent'          => $outboundMsg !== null,
             'outbound_message' => $outboundMsg,
-            'message'          => "{$kodeBilling} terverifikasi LUNAS & pesan konfirmasi langsung dikirim ke WhatsApp pelanggan!",
+            'message'          => "{$kodeBilling} terverifikasi LUNAS & pesan konfirmasi langsung dikirim ke WhatsApp pelanggan!{$unsuspendInfo}",
         ]);
     }
 

@@ -173,11 +173,19 @@ class WhatsAppChatController extends Controller
         $rows = DB::table('tb_wa_messages as m')
             ->joinSub($latestIds, 'latest', fn ($j) => $j->on('m.id', '=', 'latest.max_id'))
             ->leftJoin(
-                DB::raw("(SELECT wa_number,
-                    SUM(CASE WHEN direction = 'inbound' AND is_read = 0 THEN 1 ELSE 0 END) as unread_count,
-                    MAX(CASE WHEN direction = 'inbound' THEN message_at ELSE NULL END) as last_inbound_at,
-                    MAX(NULLIF(contact_name, '')) as saved_contact_name
-                    FROM tb_wa_messages GROUP BY wa_number) as agg"),
+                DB::raw("(SELECT
+                        t.wa_number,
+                        SUM(CASE WHEN t.direction = 'inbound' AND t.is_read = 0 AND t.id > COALESCE(ao.last_admin_out_id, 0) THEN 1 ELSE 0 END) as unread_count,
+                        MAX(CASE WHEN t.direction = 'inbound' THEN t.message_at ELSE NULL END) as last_inbound_at,
+                        MAX(NULLIF(t.contact_name, '')) as saved_contact_name
+                    FROM tb_wa_messages t
+                    LEFT JOIN (
+                        SELECT wa_number, MAX(id) as last_admin_out_id
+                        FROM tb_wa_messages
+                        WHERE direction = 'outbound' AND sent_by IS NOT NULL AND sent_by != '' AND sent_by != 'Auto-Reply'
+                        GROUP BY wa_number
+                    ) ao ON t.wa_number = ao.wa_number
+                    GROUP BY t.wa_number) as agg"),
                 'm.wa_number',
                 '=',
                 'agg.wa_number'
@@ -481,6 +489,19 @@ class WhatsAppChatController extends Controller
 
         $sender = Auth::user()->nama ?? Auth::user()->name ?? Auth::user()->username ?? 'Admin';
         $msgId = $res['message_id'] ?? null;
+
+        DB::table('tb_wa_messages')
+            ->where('wa_number', $to)
+            ->where('direction', 'inbound')
+            ->where('is_read', 0)
+            ->update(['is_read' => 1, 'updated_at' => now()]);
+
+        if (Cache::remember('wa_chat_has_states_table', 86400, fn () => Schema::hasTable('tb_wa_chat_states'))) {
+            DB::table('tb_wa_chat_states')
+                ->where('wa_number', $to)
+                ->where('marked_unread', 1)
+                ->update(['marked_unread' => 0, 'updated_at' => now()]);
+        }
 
         DB::table('tb_wa_messages')->insert([
             'wa_number'       => $to,

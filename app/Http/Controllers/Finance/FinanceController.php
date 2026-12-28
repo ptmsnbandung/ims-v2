@@ -109,7 +109,7 @@ class FinanceController extends Controller
             }
         }
         if ($request->filled('wilayah')) {
-            $query->where('nama_kota_pasang', $request->input('wilayah'));
+            $this->applyWilayahFilter($query, (string) $request->input('wilayah'));
         }
         if ($request->filled('metode_bayar')) {
             $query->where('payment_type', $request->input('metode_bayar'));
@@ -1443,7 +1443,7 @@ class FinanceController extends Controller
             }
         }
         if ($request->filled('wilayah')) {
-            $query->where('nama_kota_pasang', $request->input('wilayah'));
+            $this->applyWilayahFilter($query, (string) $request->input('wilayah'));
         }
         if ($request->filled('metode_bayar')) {
             $query->where('payment_type', $request->input('metode_bayar'));
@@ -4715,6 +4715,36 @@ class FinanceController extends Controller
         } catch (\Throwable $e) {
             return response()->json(['success' => false, 'message' => 'Gagal mengupload bukti: ' . $e->getMessage()], 500);
         }
+    }
+
+    private function applyWilayahFilter($query, string $wilayah): void
+    {
+        $wilayah = trim($wilayah);
+        if ($wilayah === '') {
+            return;
+        }
+
+        $query->where(function ($q) use ($wilayah) {
+            if (stripos($wilayah, 'BARAT') !== false) {
+                $q->where('nama_kota_pasang', 'like', '%BANDUNG BARAT%');
+            } elseif (stripos($wilayah, 'KOTA') !== false) {
+                $q->where('nama_kota_pasang', 'like', '%KOTA%BANDUNG%');
+            } elseif (stripos($wilayah, 'KAB') !== false && stripos($wilayah, 'BANDUNG') !== false) {
+                $q->where(function ($sub) {
+                    $sub->where(function ($w) {
+                        $w->where('nama_kota_pasang', 'like', '%KAB%BANDUNG%')
+                          ->orWhere('nama_kota_pasang', 'KABUPATEN BANDUNG')
+                          ->orWhere('nama_kota_pasang', 'KAB. BANDUNG')
+                          ->orWhere('nama_kota_pasang', 'KAB.BANDUNG');
+                    })
+                    ->where('nama_kota_pasang', 'not like', '%BARAT%')
+                    ->where('nama_kota_pasang', 'not like', '%KOTA%');
+                });
+            } else {
+                $q->where('nama_kota_pasang', $wilayah)
+                  ->orWhere('nama_kota_pasang', 'like', '%' . $wilayah . '%');
+            }
+        });
     }
 
     /**

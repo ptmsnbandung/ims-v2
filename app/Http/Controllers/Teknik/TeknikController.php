@@ -2627,19 +2627,9 @@ class TeknikController extends Controller
             $query->where('nama_sales', 'like', '%' . $sales . '%');
         }
 
-        // Filter: OLT
+        // Filter: OLT (sinkron dengan topologi OLT/PON/ODP gomsn + trx_batchjob_register)
         if ($request->filled('olt')) {
-            $oltVal = trim($request->olt);
-            if (Schema::hasColumn('view_batchjob', 'olt')) {
-                $query->where('olt', $oltVal);
-            } elseif (Schema::hasTable('trx_batchjob_register')) {
-                $query->whereExists(function ($sub) use ($oltVal) {
-                    $sub->select(DB::raw(1))
-                        ->from('trx_batchjob_register as reg_olt')
-                        ->whereColumn('reg_olt.nomor_internet', 'view_batchjob.nomor_internet')
-                        ->where('reg_olt.olt', $oltVal);
-                });
-            }
+            $this->applyOltFilter($query, (string) $request->olt);
         }
 
         $pelanggan = $query->orderBy('date_create', 'desc')
@@ -2749,6 +2739,74 @@ class TeknikController extends Controller
             'bwCounts' => $bwCounts,
             'filters' => array_merge($request->only(['layanan', 'group_layanan', 'search', 'alamat', 'wilayah', 'bulan', 'sales', 'olt', 'per_page']), ['status' => $statusFilter]),
         ]);
+    }
+
+    private function applyOltFilter($query, string $oltVal): void
+    {
+        $oltVal = trim($oltVal);
+        if ($oltVal === '') {
+            return;
+        }
+
+        $matchedNumbers = [];
+
+        try {
+            $oltObj = Schema::hasTable('m_olt')
+                ? DB::table('m_olt')->where('kode_olt', $oltVal)->first()
+                : null;
+            $gomsnOltId = app(OltConnectionService::class)->resolveGomsnOltId($oltObj ?: $oltVal);
+
+            if (
+                $gomsnOltId
+                && Schema::connection('gomsn')->hasTable('odp_customers')
+                && Schema::connection('gomsn')->hasTable('odps')
+                && Schema::connection('gomsn')->hasTable('pons')
+            ) {
+                $gomsnNums = DB::connection('gomsn')->table('odp_customers as u')
+                    ->join('odps as o', 'u.odp_id', '=', 'o.id')
+                    ->join('pons as p', 'o.pon_id', '=', 'p.id')
+                    ->where('p.olt_id', $gomsnOltId)
+                    ->whereNotNull('u.nomor_internet')
+                    ->where('u.nomor_internet', '!=', '')
+                    ->pluck('u.nomor_internet');
+
+                foreach ($gomsnNums as $num) {
+                    $clean = trim((string) $num);
+                    if ($clean === '') {
+                        continue;
+                    }
+                    $matchedNumbers[$clean] = true;
+                    $noPrefix = preg_replace('/^MS/i', '', $clean);
+                    if ($noPrefix !== '' && $noPrefix !== $clean) {
+                        $matchedNumbers[$noPrefix] = true;
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            Log::warning("applyOltFilter gomsn lookup failed for OLT {$oltVal}: " . $e->getMessage());
+        }
+
+        $matchedList = array_keys($matchedNumbers);
+        $hasViewOlt = Schema::hasColumn('view_batchjob', 'olt');
+        $hasRegTable = Schema::hasTable('trx_batchjob_register');
+
+        $query->where(function ($q) use ($matchedList, $oltVal, $hasViewOlt, $hasRegTable) {
+            if (!empty($matchedList)) {
+                $q->whereIn('view_batchjob.nomor_internet', $matchedList);
+            }
+            if ($hasViewOlt) {
+                $q->orWhere('view_batchjob.olt', $oltVal);
+            } elseif ($hasRegTable) {
+                $q->orWhereExists(function ($sub) use ($oltVal) {
+                    $sub->select(DB::raw(1))
+                        ->from('trx_batchjob_register as reg_olt')
+                        ->whereColumn('reg_olt.nomor_internet', 'view_batchjob.nomor_internet')
+                        ->where('reg_olt.olt', $oltVal);
+                });
+            } elseif (empty($matchedList)) {
+                $q->whereRaw('1 = 0');
+            }
+        });
     }
 
     /**
@@ -2862,17 +2920,8 @@ class TeknikController extends Controller
         }
 
         if ($request->filled('olt')) {
-            $oltVal = trim($request->olt);
-            if (Schema::hasColumn('view_batchjob', 'olt')) {
-                $query->where('olt', $oltVal);
-            } elseif (Schema::hasTable('trx_batchjob_register')) {
-                $query->whereExists(function ($sub) use ($oltVal) {
-                    $sub->select(DB::raw(1))
-                        ->from('trx_batchjob_register as reg_olt')
-                        ->whereColumn('reg_olt.nomor_internet', 'view_batchjob.nomor_internet')
-                        ->where('reg_olt.olt', $oltVal);
-                });
-            }
+            $oltVal = trim((string) $request->olt);
+            $this->applyOltFilter($query, $oltVal);
             $filterLabel .= ' | OLT: ' . $oltVal;
         }
 

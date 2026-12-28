@@ -57,6 +57,7 @@
          wilayahFilter: '{{ $filters['wilayah'] ?? '' }}',
          bulanFilter: '{{ $filters['bulan'] ?? '' }}',
          salesFilter: '{{ $filters['sales'] ?? '' }}',
+         oltFilter: '{{ $filters['olt'] ?? '' }}',
          perPageFilter: '{{ $filters['per_page'] ?? '10' }}',
          isLoading: false,
          filterDebounceTimer: null,
@@ -92,6 +93,7 @@
                  if (this.wilayahFilter) params.append('wilayah', this.wilayahFilter);
                  if (this.bulanFilter) params.append('bulan', this.bulanFilter);
                  if (this.salesFilter) params.append('sales', this.salesFilter);
+                 if (this.oltFilter) params.append('olt', this.oltFilter);
                  if (this.perPageFilter) params.append('per_page', this.perPageFilter);
                  url = '{{ route($pelangganRoute) }}?' + params.toString();
              }
@@ -144,6 +146,7 @@
              this.wilayahFilter = '';
              this.bulanFilter = '';
              this.salesFilter = '';
+             this.oltFilter = '';
              this.perPageFilter = '10';
              this.activeTab = 'all';
              this.fetchData('{{ route($pelangganRoute) }}?status=all&per_page=10');
@@ -431,6 +434,7 @@
              if (this.wilayahFilter) params.append('wilayah', this.wilayahFilter);
              if (this.bulanFilter) params.append('bulan', this.bulanFilter);
              if (this.salesFilter) params.append('sales', this.salesFilter);
+             if (this.oltFilter) params.append('olt', this.oltFilter);
              return params;
          },
 
@@ -782,8 +786,8 @@
     <!-- =================================================================== -->
     <div class="bg-white dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-3.5 shadow-xs">
         <form method="GET" action="{{ route($pelangganRoute) }}" id="filterForm" @submit.prevent="fetchData()" onsubmit="return false;" data-no-auto-search="true" data-ajax="true">
-            <!-- 8 Kolom Filter Responsif (4 Kolom Baris 1, 4 Kolom Baris 2) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+            <!-- 9 Kolom Filter Responsif (3x3 Grid di Desktop) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                 
                 <!-- 1. Search No Internet / Nama / NIK / HP (Paling Kiri - Focused) -->
                 <div>
@@ -935,6 +939,22 @@
                         @foreach($salesList as $sales)
                             <option value="{{ $sales }}" {{ ($filters['sales'] ?? '') == $sales ? 'selected' : '' }}>
                                 {{ strtoupper($sales) }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- 9. Dropdown Semua OLT -->
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">OLT</label>
+                    <select name="olt"
+                            x-model="oltFilter"
+                            @change="fetchData()"
+                            class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-blue-600 dark:focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 outline-none transition cursor-pointer">
+                        <option value="">SEMUA OLT</option>
+                        @foreach($oltList ?? [] as $oltItem)
+                            <option value="{{ $oltItem->kode_olt }}" {{ ($filters['olt'] ?? '') == $oltItem->kode_olt ? 'selected' : '' }}>
+                                {{ strtoupper($oltItem->name_olt ?: $oltItem->kode_olt) }} ({{ $oltItem->kode_olt }})
                             </option>
                         @endforeach
                     </select>

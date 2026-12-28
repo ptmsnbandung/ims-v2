@@ -2627,6 +2627,21 @@ class TeknikController extends Controller
             $query->where('nama_sales', 'like', '%' . $sales . '%');
         }
 
+        // Filter: OLT
+        if ($request->filled('olt')) {
+            $oltVal = trim($request->olt);
+            if (Schema::hasColumn('view_batchjob', 'olt')) {
+                $query->where('olt', $oltVal);
+            } elseif (Schema::hasTable('trx_batchjob_register')) {
+                $query->whereExists(function ($sub) use ($oltVal) {
+                    $sub->select(DB::raw(1))
+                        ->from('trx_batchjob_register as reg_olt')
+                        ->whereColumn('reg_olt.nomor_internet', 'view_batchjob.nomor_internet')
+                        ->where('reg_olt.olt', $oltVal);
+                });
+            }
+        }
+
         $pelanggan = $query->orderBy('date_create', 'desc')
                            ->orderBy('nomor_internet', 'desc')
                            ->paginate($perPage)
@@ -2717,6 +2732,10 @@ class TeknikController extends Controller
             ->orderBy('nama_sales')
             ->pluck('nama_sales');
 
+        $oltList = Schema::hasTable('m_olt')
+            ? DB::table('m_olt')->orderBy('kode_olt')->get(['kode_olt', 'name_olt'])
+            : collect();
+
         return view('teknik.pelanggan', [
             'user' => $request->user(),
             'pelanggan' => $pelanggan,
@@ -2725,9 +2744,10 @@ class TeknikController extends Controller
             'statusList' => $statusList,
             'wilayahList' => $wilayahList,
             'salesList' => $salesList,
+            'oltList' => $oltList,
             'paketList' => $paketList,
             'bwCounts' => $bwCounts,
-            'filters' => array_merge($request->only(['layanan', 'group_layanan', 'search', 'alamat', 'wilayah', 'bulan', 'sales', 'per_page']), ['status' => $statusFilter]),
+            'filters' => array_merge($request->only(['layanan', 'group_layanan', 'search', 'alamat', 'wilayah', 'bulan', 'sales', 'olt', 'per_page']), ['status' => $statusFilter]),
         ]);
     }
 
@@ -2839,6 +2859,21 @@ class TeknikController extends Controller
             $sales = trim($request->sales);
             $query->where('nama_sales', 'like', '%' . $sales . '%');
             $filterLabel .= ' | Sales: ' . $sales;
+        }
+
+        if ($request->filled('olt')) {
+            $oltVal = trim($request->olt);
+            if (Schema::hasColumn('view_batchjob', 'olt')) {
+                $query->where('olt', $oltVal);
+            } elseif (Schema::hasTable('trx_batchjob_register')) {
+                $query->whereExists(function ($sub) use ($oltVal) {
+                    $sub->select(DB::raw(1))
+                        ->from('trx_batchjob_register as reg_olt')
+                        ->whereColumn('reg_olt.nomor_internet', 'view_batchjob.nomor_internet')
+                        ->where('reg_olt.olt', $oltVal);
+                });
+            }
+            $filterLabel .= ' | OLT: ' . $oltVal;
         }
 
         $title = 'DATA PELANGGAN IMS (INTERNET MANAGEMENT SYSTEM)';

@@ -1261,15 +1261,22 @@ function psdApp() {
                 const dist = this.data.time_to_pay.distribution;
                 const totalDist = dist.reduce((s, x) => s + Number(x.count || 0), 0) || 1;
                 new Chart(document.getElementById('chartTtpDist'), {
-                    type: 'bar',
+                    type: 'line',
                     data: {
                         labels: dist.map(x => x.label),
                         datasets: [{
                             label: 'Jumlah Tagihan',
                             data: dist.map(x => x.count),
-                            backgroundColor: dist.map((x, i) => i === dist.length - 1 ? '#0f5bb5' : '#64748b'),
-                            borderRadius: 5,
-                            barPercentage: 0.65
+                            borderColor: '#0f5bb5',
+                            backgroundColor: 'rgba(15, 91, 181, 0.16)',
+                            fill: true,
+                            borderWidth: 2.5,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            pointBackgroundColor: '#0f5bb5',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            tension: 0.32
                         }]
                     },
                     options: {
@@ -1288,26 +1295,32 @@ function psdApp() {
                         },
                         scales: {
                             x: { title: { display: true, text: 'Rentang Waktu Pelunasan', font: { size: 11, weight: '600' } }, grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: TICK_FONT } },
-                            y: { title: { display: true, text: 'Jumlah Tagihan', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT } }
+                            y: { beginAtZero: true, title: { display: true, text: 'Jumlah Tagihan', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT } }
                         }
                     }
                 });
 
                 const bw = [...this.data.time_to_pay.by_bandwidth].sort((a, b) => (parseFloat(a.bw) || 0) - (parseFloat(b.bw) || 0));
                 new Chart(document.getElementById('chartTtpBw'), {
-                    type: 'bar',
+                    type: 'line',
                     data: {
                         labels: bw.map(x => x.bw),
                         datasets: [{
                             label: 'Rata-rata Hari Lunas',
                             data: bw.map(x => Number(Number(x.avg_days).toFixed(1))),
-                            backgroundColor: '#0b2240',
-                            borderRadius: 4,
-                            barThickness: 22
+                            borderColor: '#0b2240',
+                            backgroundColor: 'rgba(69, 191, 208, 0.16)',
+                            fill: true,
+                            borderWidth: 2.5,
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: '#45bfd0',
+                            pointBorderColor: '#0b2240',
+                            pointBorderWidth: 2,
+                            tension: 0.25
                         }]
                     },
                     options: {
-                        indexAxis: 'y',
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
@@ -1316,14 +1329,14 @@ function psdApp() {
                                 callbacks: {
                                     label: ctx => {
                                         const row = bw[ctx.dataIndex];
-                                        return `Rata-rata ${ctx.parsed.x} hari (${Number(row.count).toLocaleString('id-ID')} tagihan)`;
+                                        return `Rata-rata ${ctx.parsed.y} hari (${Number(row.count).toLocaleString('id-ID')} tagihan)`;
                                     }
                                 }
                             }
                         },
                         scales: {
-                            x: { min: 0, max: 35, title: { display: true, text: 'Rata-rata Lama Pelunasan (Hari)', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT, callback: v => v + ' hr' } },
-                            y: { grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: TICK_FONT } }
+                            x: { title: { display: true, text: 'Paket Kecepatan Internet', font: { size: 11, weight: '600' } }, grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: TICK_FONT } },
+                            y: { min: 20, max: 32, title: { display: true, text: 'Rata-rata Lama Pelunasan (Hari)', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT, callback: v => v + ' hr' } }
                         }
                     }
                 });
@@ -1425,28 +1438,36 @@ function psdApp() {
 
                 const imp = this.data.churn.feature_importance;
                 new Chart(document.getElementById('chartChurnImp'), {
-                    type: 'bar',
+                    type: 'polarArea',
                     data: {
                         labels: imp.map(x => FEATURE_LABELS_ID[x.feature] || x.feature),
                         datasets: [{
                             label: 'Bobot Pengaruh (%)',
                             data: imp.map(x => Number((x.importance * 100).toFixed(1))),
-                            backgroundColor: imp.map((x, i) => i === 0 ? '#0b2240' : (i === 1 ? '#0f5bb5' : '#64748b')),
-                            borderRadius: 4,
-                            barThickness: 22
+                            backgroundColor: [
+                                'rgba(11, 34, 64, 0.88)',
+                                'rgba(15, 91, 181, 0.82)',
+                                'rgba(69, 191, 208, 0.80)',
+                                'rgba(56, 189, 248, 0.72)',
+                                'rgba(100, 116, 139, 0.65)',
+                                'rgba(148, 163, 184, 0.60)'
+                            ],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
                         }]
                     },
                     options: {
-                        indexAxis: 'y',
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { display: false },
-                            tooltip: { callbacks: { label: ctx => `Pengaruh terhadap risiko berhenti: ${ctx.parsed.x}%` } }
+                            legend: { position: 'right', labels: { boxWidth: 11, font: { size: 11 }, padding: 10 } },
+                            tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed.r}%` } }
                         },
                         scales: {
-                            x: { min: 0, max: 55, title: { display: true, text: 'Kontribusi Pengaruh (%)', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT, callback: v => v + '%' } },
-                            y: { grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: { size: 11, weight: '500' } } }
+                            r: {
+                                ticks: { display: false },
+                                grid: { color: GRID_COLOR }
+                            }
                         }
                     }
                 });
@@ -1456,15 +1477,22 @@ function psdApp() {
                 const b = this.data.notification_schedule.buckets;
                 const totalPay = b.reduce((s, x) => s + Number(x.count || 0), 0) || 1;
                 new Chart(document.getElementById('chartScheduleBuckets'), {
-                    type: 'bar',
+                    type: 'line',
                     data: {
                         labels: b.map(x => x.label),
                         datasets: [{
                             label: 'Jumlah Pelunasan',
                             data: b.map(x => x.count),
-                            backgroundColor: b.map(x => x.label.toLowerCase().includes('gajian') ? '#0f5bb5' : '#94a3b8'),
-                            borderRadius: 5,
-                            barPercentage: 0.58
+                            borderColor: '#0f5bb5',
+                            backgroundColor: 'rgba(15, 91, 181, 0.16)',
+                            fill: true,
+                            borderWidth: 2.6,
+                            tension: 0.35,
+                            pointRadius: b.map(x => x.label.toLowerCase().includes('gajian') ? 7 : 4.5),
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: b.map(x => x.label.toLowerCase().includes('gajian') ? '#0f5bb5' : '#94a3b8'),
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2
                         }]
                     },
                     options: {
@@ -1482,8 +1510,8 @@ function psdApp() {
                             }
                         },
                         scales: {
-                            x: { title: { display: true, text: 'Kelompok Tanggal Pelunasan dalam Sebulan', font: { size: 11, weight: '600' } }, grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: { size: 11, weight: '500' } } },
-                            y: { title: { display: true, text: 'Jumlah Transaksi Lunas', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT } }
+                            x: { title: { display: true, text: 'Siklus Tanggal Pelunasan dalam Sebulan', font: { size: 11, weight: '600' } }, grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: { size: 11, weight: '500' } } },
+                            y: { beginAtZero: true, title: { display: true, text: 'Jumlah Transaksi Lunas', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT } }
                         }
                     }
                 });

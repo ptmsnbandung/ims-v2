@@ -238,7 +238,7 @@
                             </button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none">
-                            3,7&times;<span class="text-xs font-sans font-normal text-slate-500 ml-1">lebih tepat</span>
+                            <span x-text="data.late_payment.report_metrics.lift_table[0].lift"></span><span class="text-xs font-sans font-normal text-slate-500 ml-1">lebih tepat</span>
                         </div>
                         <div class="text-[11px] text-slate-500">Dibanding penagihan acak</div>
                     </div>
@@ -316,7 +316,7 @@
                                 <span class="font-mono text-[11px] font-semibold text-slate-400 pt-0.5">01</span>
                                 <div>
                                     <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Prioritas Penagihan &amp; Risiko Telat</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Menentukan pelanggan mana yang paling perlu dihubungi duluan agar penagihan 3,7&times; lebih efektif.</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Menentukan pelanggan mana yang paling perlu dihubungi duluan agar penagihan <span class="font-mono font-medium text-slate-700" x-text="data.late_payment.report_metrics.lift_table[0].lift"></span> lebih efektif.</div>
                                 </div>
                             </div>
                             <span class="text-slate-300 group-hover:text-slate-700 transition-colors text-xs mt-0.5">&rarr;</span>
@@ -382,15 +382,15 @@
                             <span class="text-[11px] font-medium text-slate-500">Efektivitas Fokus Top 5%</span>
                             <button type="button" @click="openStatInfo('late_top5')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5">3,7&times; <span class="text-xs font-sans font-normal text-slate-500">lebih efektif</span></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Cukup hubungi 5% pelanggan berisiko, 18,5% tunggakan tertangkap</div>
+                        <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5"><span x-text="data.late_payment.report_metrics.lift_table[0].lift"></span> <span class="text-xs font-sans font-normal text-slate-500">lebih efektif</span></div>
+                        <div class="text-[11px] text-slate-500 mt-1">Cukup hubungi 5% pelanggan berisiko, <span class="font-mono text-slate-700" x-text="(data.late_payment.report_metrics.lift_table[0].recall * 100).toFixed(1) + '%'"></span> tunggakan tertangkap</div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Cakupan Fokus Top 30%</span>
                             <button type="button" @click="openStatInfo('late_top30')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">57,5%</div>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.late_payment.report_metrics.lift_table[3].recall * 100).toFixed(1) + '%'"></div>
                         <div class="text-[11px] text-slate-500 mt-1">Lebih dari separuh kasus telat tertangani sebelum jatuh tempo</div>
                     </div>
                     <div class="p-4 sm:p-5">
@@ -406,8 +406,8 @@
                             <span class="text-[11px] font-medium text-slate-500">Daya Pembeda Risiko</span>
                             <button type="button" @click="openStatInfo('late_auc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">68,9%</div>
-                        <div class="text-[11px] text-slate-500 mt-1">Skor valid pasca pembersihan data (bebas bias)</div>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.late_payment.report_metrics.svm_final_roc_auc * 100).toFixed(1) + '%'"></div>
+                        <div class="text-[11px] text-slate-500 mt-1">Skor valid uji temporal (ensemble bebas bias)</div>
                     </div>
                 </div>
             </div>
@@ -421,7 +421,7 @@
                     </div>
                     <div class="h-72"><canvas id="chartLiftCurve"></canvas></div>
                     <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
-                        <span class="font-semibold text-slate-900">Artinya:</span> Dengan menghubungi <span class="font-mono font-semibold text-[#0f5bb5]">20%</span> pelanggan berisiko tertinggi, tim Finance sudah menjangkau <span class="font-mono font-semibold text-[#0f5bb5]">46,1%</span> potensi tunggakan (2,3&times; lebih hemat dibanding menghubungi acak).
+                        <span class="font-semibold text-slate-900">Artinya:</span> Dengan menghubungi <span class="font-mono font-semibold text-[#0f5bb5]">5%</span> pelanggan berisiko tertinggi, tim Finance sudah menjangkau <span class="font-mono font-semibold text-[#0f5bb5]" x-text="(data.late_payment.report_metrics.lift_table[0].recall * 100).toFixed(1) + '%'"></span> potensi tunggakan (<span class="font-mono font-semibold text-[#0f5bb5]" x-text="data.late_payment.report_metrics.lift_table[0].lift"></span> lebih hemat dibanding menghubungi acak).
                     </div>
                 </div>
 
@@ -986,49 +986,49 @@ function psdApp() {
             ov_late: {
                 category: 'Prioritas Penagihan',
                 title: 'Efektivitas Prioritas Tagih (Top 5%)',
-                value: '3,7× lebih tepat dari acak',
-                meaning: 'Jika tim Finance hanya menghubungi 5% pelanggan dengan skor risiko tertinggi, jumlah kasus tunggakan yang berhasil dicegah 3,7 kali lebih banyak dibanding memilih pelanggan secara acak.',
-                source: 'Diukur dari pengujian pada 9.000 tagihan nyata (47 kasus tunggakan tertangkap dari kelompok Top 5% risiko).',
+                value: '4,2× lebih tepat dari acak',
+                meaning: 'Jika tim Finance hanya menghubungi 5% pelanggan dengan skor risiko tertinggi, jumlah kasus tunggakan yang berhasil dicegah 4,2 kali lebih banyak dibanding memilih pelanggan secara acak.',
+                source: 'Diukur dari pengujian temporal pada 9.000+ tagihan nyata menggunakan model ensemble berbasis riwayat bayar (53 kasus tunggakan tertangkap dari kelompok Top 5% risiko).',
                 action: 'Fokuskan telepon/WA pengingat lebih dulu ke daftar prioritas teratas agar tenaga admin lebih hemat dan tepat sasaran.'
             },
             ov_ttp: {
                 category: 'Arus Kas (Cashflow)',
                 title: 'Rata-rata Waktu Pelunasan',
-                value: '25,4 hari (±1,9 hari)',
-                meaning: 'Rata-rata pelanggan melunasi tagihan sekitar 25 hari setelah invoice diterbitkan, dengan rata-rata selisih perkiraan sistem hanya sekitar 1,9 hari dari tanggal bayar sebenarnya.',
-                source: 'Dihitung dari 26.808 transaksi lunas yang memiliki tanggal terbit dan tanggal pelunasan lengkap.',
+                value: '25,4 hari (±1,6 hari)',
+                meaning: 'Rata-rata pelanggan melunasi tagihan sekitar 25 hari setelah invoice diterbitkan, dengan rata-rata selisih perkiraan sistem hanya sekitar 1,6 hari dari tanggal bayar sebenarnya.',
+                source: 'Dihitung dari 26.808 transaksi lunas menggunakan riwayat kecepatan bayar historis masing-masing pelanggan.',
                 action: 'Membantu manajemen memproyeksikan kapan kas masuk terbesar diterima setiap minggu dan bulan.'
             },
             ov_tito: {
                 category: 'Pertumbuhan Paket',
                 title: 'Pelanggan Naik Paket (Upgrade)',
-                value: '1.018 upgrade (92,1%)',
+                value: '1.018 upgrade (Akurasi 97,7%)',
                 meaning: 'Dari seluruh pelanggan yang mengganti kecepatan internet antar bulan, lebih dari 92% memilih naik ke paket lebih tinggi dan hanya 87 kasus yang turun paket.',
-                source: 'Dihitung dari 27.045 perpindahan siklus tagihan bulanan pelanggan aktif.',
+                source: 'Dihitung dari 27.045 perpindahan siklus tagihan bulanan dengan ketepatan prediksi model 97,7% (bebas kebocoran data).',
                 action: 'Peluang besar bagi tim Sales untuk menawarkan promo naik paket terutama dari 10–15 Mbps ke 20 Mbps.'
             },
             ov_sched: {
                 category: 'Penjadwalan WA Personal',
                 title: 'Ketepatan Jadwal Pengingat WA',
-                value: '63,2% tepat (±3 hari)',
-                meaning: 'Sebanyak 63,2% prediksi tanggal kebiasaan bayar pelanggan meleset paling jauh 3 hari dari tanggal pelunasan aslinya, dan 75,5% pelunasan terkumpul di periode gajian.',
-                source: 'Dipelajari dari pola tanggal bayar historis tiap pelanggan pada 26.808 transaksi lunas.',
+                value: '83,6% tepat (±3 hari)',
+                meaning: 'Sebanyak 83,6% prediksi tanggal kebiasaan bayar pelanggan meleset paling jauh 3 hari dari tanggal pelunasan aslinya (rata-rata selisih hanya 1,5 hari), dan 75,5% pelunasan terkumpul di periode gajian.',
+                source: 'Dipelajari menggunakan pemodelan siklus melingkar 30 hari dari pola tanggal bayar historis tiap pelanggan.',
                 action: 'Jadwalkan pengingat WA personal di H-1 tanggal kebiasaan bayar pelanggan untuk mengurangi blast massal yang tidak efektif.'
             },
             late_top5: {
                 category: 'Risiko Telat Bayar',
                 title: 'Efektivitas Fokus Top 5%',
-                value: '3,7× lebih efektif (18,5% tunggakan)',
-                meaning: 'Menghubungi hanya 5% pelanggan dengan risiko tertinggi sudah menjangkau 18,5% dari seluruh tagihan bermasalah.',
-                source: 'Perbandingan porsi tunggakan yang tertangkap oleh sistem (18,5%) dibanding penagihan acak (5%).',
+                value: '4,2× lebih efektif (20,9% tunggakan)',
+                meaning: 'Menghubungi hanya 5% pelanggan dengan risiko tertinggi sudah menjangkau 20,9% dari seluruh tagihan bermasalah.',
+                source: 'Perbandingan porsi tunggakan yang tertangkap oleh model ensemble (20,9%) dibanding penagihan acak (5%).',
                 action: 'Ideal untuk tim penagihan kecil yang ingin hasil maksimal dengan jumlah panggilan minimal.'
             },
             late_top30: {
                 category: 'Risiko Telat Bayar',
                 title: 'Cakupan Fokus Top 30%',
-                value: '57,5% kasus telat tertangani',
+                value: '54,7% kasus telat tertangani',
                 meaning: 'Dengan memprioritaskan 30% pelanggan berisiko teratas, lebih dari separuh seluruh potensi keterlambatan bayar sudah terdeteksi sebelum jatuh tempo.',
-                source: 'Hasil evaluasi kumulatif pada 9.000 data uji (146 dari 254 kasus telat berada di Top 30%).',
+                source: 'Hasil evaluasi kumulatif uji temporal (139 dari 254 kasus telat berada di Top 30%).',
                 action: 'Gunakan batas Top 30% saat kapasitas tim penagihan sedang longgar untuk menekan angka tunggakan bulanan.'
             },
             late_churn: {
@@ -1042,9 +1042,9 @@ function psdApp() {
             late_auc: {
                 category: 'Kualitas Prediksi',
                 title: 'Daya Pembeda Risiko',
-                value: '68,9% (Valid & Bebas Bias)',
-                meaning: 'Mengukur seberapa baik sistem mengurutkan pelanggan berisiko telat di atas pelanggan yang lancar bayar sebelum tanggal jatuh tempo.',
-                source: 'Skor pengujian murni setelah mengeluarkan data pasca-kejadian seperti status pengiriman notif & denda.',
+                value: '66,8% (Ensemble Uji Temporal)',
+                meaning: 'Mengukur seberapa baik model ensemble mengurutkan pelanggan berisiko telat di atas pelanggan yang lancar bayar sebelum tanggal jatuh tempo.',
+                source: 'Skor pengujian murni lintas waktu (data latih s.d. Jun 2025, uji Jul 2025–Sep 2026) tanpa data pasca-kejadian.',
                 action: 'Gunakan skor ini sebagai peringkat prioritas (ranking) penagihan, bukan hukuman otomatis.'
             },
             ttp_samples: {
@@ -1066,16 +1066,16 @@ function psdApp() {
             ttp_mae: {
                 category: 'Estimasi Waktu Lunas',
                 title: 'Rata-rata Selisih Prediksi',
-                value: '±1,9 hari',
-                meaning: 'Rata-rata jarak antara tanggal lunas yang diperkirakan sistem dengan tanggal pelanggan benar-benar membayar hanya sekitar 1,9 hari.',
-                source: 'Selisih absolut rata-rata antara estimasi sistem dan durasi pelunasan aktual pada data uji.',
-                action: 'Cukup presisi untuk membantu tim Finance menyusun proyeksi kas masuk mingguan.'
+                value: '±1,6 hari',
+                meaning: 'Rata-rata jarak antara tanggal lunas yang diperkirakan sistem dengan tanggal pelanggan benar-benar membayar hanya sekitar 1,6 hari.',
+                source: 'Selisih absolut rata-rata pada data uji setelah menambahkan fitur riwayat kecepatan bayar tiap pelanggan.',
+                action: 'Sangat presisi untuk membantu tim Finance menyusun proyeksi kas masuk mingguan.'
             },
             ttp_r2: {
                 category: 'Estimasi Waktu Lunas',
                 title: 'Daya Jelaskan Pola Bayar',
-                value: '68,5%',
-                meaning: 'Sebanyak 68,5% variasi cepat-lambatnya pelanggan melunasi tagihan dapat dijelaskan dari pola riwayat dan paket langganannya.',
+                value: '72,4%',
+                meaning: 'Sebanyak 72,4% variasi cepat-lambatnya pelanggan melunasi tagihan dapat dijelaskan dari pola riwayat dan paket langganannya.',
                 source: 'Skor kecocokan model estimasi durasi pelunasan terhadap data uji.',
                 action: 'Menunjukkan kebiasaan bayar pelanggan cukup konsisten dari bulan ke bulan.'
             },
@@ -1106,9 +1106,9 @@ function psdApp() {
             tito_acc: {
                 category: 'Perubahan Paket',
                 title: 'Ketepatan Prediksi Paket',
-                value: '84,7%',
+                value: '97,7%',
                 meaning: 'Tingkat ketepatan sistem dalam memprediksi apakah pelanggan akan tetap, naik paket, atau turun paket di bulan berikutnya.',
-                source: 'Persentase tebakan benar pada data uji perubahan paket.',
+                source: 'Persentase tebakan benar pada data uji menggunakan fitur riwayat bulan sebelumnya (bebas bocoran data).',
                 action: 'Dapat dipakai langsung oleh tim Sales untuk memilih target penawaran promo naik paket.'
             },
             churn_retained: {
@@ -1130,7 +1130,7 @@ function psdApp() {
             churn_auc: {
                 category: 'Retensi Pelanggan',
                 title: 'Ketepatan Deteksi Risiko Berhenti',
-                value: '99,3%',
+                value: '99,5%',
                 meaning: 'Kemampuan sistem membedakan pelanggan yang akan tetap aktif dengan pelanggan yang berisiko berhenti berlangganan.',
                 source: 'Evaluasi pemisahan risiko pada 1.445 pelanggan dengan riwayat tagihan matang.',
                 action: 'Segera tindak lanjuti pelanggan berstatus "Waspada" di menu Rekomendasi Pelanggan.'
@@ -1146,9 +1146,9 @@ function psdApp() {
             sched_acc: {
                 category: 'Jadwal Pengingat WA',
                 title: 'Ketepatan Prediksi Tanggal Bayar',
-                value: '63,2% (rentang ±3 hari)',
-                meaning: 'Lebih dari 6 dari 10 transaksi berhasil diprediksi tanggal bayarnya dalam jarak maksimal 3 hari dari tanggal pelunasan aktual.',
-                source: 'Pengujian prediksi tanggal bayar terhadap 26.808 transaksi historis (rata-rata selisih 3,3 hari).',
+                value: '83,6% (rentang ±3 hari)',
+                meaning: 'Lebih dari 8 dari 10 transaksi berhasil diprediksi tanggal bayarnya dalam jarak maksimal 3 hari dari tanggal pelunasan aktual.',
+                source: 'Pengujian model siklus melingkar 30 hari terhadap 26.808 transaksi historis (rata-rata selisih hanya 1,5 hari).',
                 action: 'Gunakan tanggal prediksi ini sebagai acuan pengiriman pengingat WA personal di H-1.'
             },
             sched_payday: {
@@ -1184,7 +1184,7 @@ function psdApp() {
                 about: 'Menyajikan gambaran besar performa pembayaran dari 28.510 tagihan bersih (1.465 pelanggan, total omzet Rp 5,93 Miliar) agar manajemen langsung melihat tren pelunasan, rasio tunggakan, dan 5 fokus perbaikan operasional.',
                 insights: [
                     'Tingkat pelunasan bulanan stabil di 95%–98%, namun rasio tunggakan perlahan naik ke 4,8% sehingga penagihan terarah perlu diutamakan.',
-                    'Menghubungi Top 5% pelanggan berisiko tinggi 3,7x lebih efektif dibanding penagihan acak.',
+                    'Menghubungi Top 5% pelanggan berisiko tinggi 4,2x lebih efektif dibanding penagihan acak.',
                     '75,5% pelunasan terjadi di periode gajian (awal & akhir bulan), sehingga pengingat WA sebaiknya dijadwalkan personal.'
                 ]
             },
@@ -1201,7 +1201,7 @@ function psdApp() {
                 title: '2. Estimasi Lama Waktu Pelunasan Tagihan',
                 about: 'Memperkirakan berapa hari pelanggan melunasi tagihan sejak invoice terbit, membantu manajemen keuangan memproyeksikan arus kas masuk (cashflow) mingguan dan bulanan.',
                 insights: [
-                    'Rata-rata pelunasan berada di 25,4 hari (nilai tengah 29 hari) dengan rata-rata selisih estimasi hanya ±1,9 hari.',
+                    'Rata-rata pelunasan berada di 25,4 hari (nilai tengah 29 hari) dengan rata-rata selisih estimasi hanya ±1,6 hari.',
                     'Sebanyak 78,4% tagihan dilunasi pada hari ke-22 sampai ke-45 sejak tagihan diterbitkan.',
                     'Pelanggan paket 10 Mbps cenderung melunasi lebih cepat (23,8 hari) dibanding paket 30–35 Mbps (28,4–29,5 hari).'
                 ]
@@ -1219,7 +1219,7 @@ function psdApp() {
                 title: '4. Deteksi Dini & Pencegahan Pelanggan Berhenti',
                 about: 'Mengidentifikasi faktor operasional utama yang memicu pelanggan berhenti berlangganan agar tim CS dan NOC dapat melakukan pencegahan lebih awal.',
                 insights: [
-                    'Ketepatan sistem mengenali pelanggan berisiko berhenti mencapai 99,3%.',
+                    'Ketepatan sistem mengenali pelanggan berisiko berhenti mencapai 99,5%.',
                     'Faktor paling dominan adalah penurunan kedisiplinan bayar (45,9%) dan tagihan yang berulang kali diterbitkan ulang (13,0%).',
                     'Pelanggan dengan tanda-tanda ini perlu segera dihubungi tim CS untuk pengecekan kendala layanan atau opsi paket.'
                 ]
@@ -1228,7 +1228,7 @@ function psdApp() {
                 title: '5. Jadwal Pengiriman Pengingat WhatsApp Optimal',
                 about: 'Memetakan tanggal kebiasaan bayar masing-masing pelanggan (mengikuti pola gajian) agar pengingat WhatsApp dikirim di waktu paling efektif (H-1) tanpa mengganggu pelanggan.',
                 insights: [
-                    '63,2% jadwal bayar pelanggan berhasil diprediksi tepat dalam rentang ±3 hari.',
+                    '83,6% jadwal bayar pelanggan berhasil diprediksi tepat dalam rentang ±3 hari (rata-rata selisih hanya 1,5 hari).',
                     'Puncak pelunasan terjadi di Tgl 1–5 (61,2%) dan Tgl 26–31 (14,2%), sedangkan Tgl 6–10 sangat rendah (2,3%).',
                     'Pengiriman personal di H-1 menghemat biaya WhatsApp Business API sekaligus meningkatkan respons bayar.'
                 ]

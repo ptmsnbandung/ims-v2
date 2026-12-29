@@ -218,14 +218,11 @@
             <div class="surface overflow-hidden">
                 <div class="grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 divide-x divide-slate-200">
                     <div class="p-4 flex flex-col justify-between gap-2">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <div class="flex items-center gap-1 min-w-0">
-                                <span class="text-[11px] font-medium text-slate-600 truncate">Total Tagihan</span>
-                                <button type="button" @click="openStatInfo('ov_total')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                                </button>
-                            </div>
-                            <span class="font-mono text-[10px] font-semibold text-[#0f5bb5] bg-sky-50 border border-sky-200/70 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">95,4% Lunas</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-medium text-slate-600 truncate">Total Tagihan</span>
+                            <button type="button" @click="openStatInfo('ov_total')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                            </button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none" x-text="fmtNum(data.dataset.total_rows)"></div>
                         <div class="text-[11px] text-slate-500">
@@ -234,14 +231,11 @@
                     </div>
 
                     <div class="p-4 flex flex-col justify-between gap-2">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <div class="flex items-center gap-1 min-w-0">
-                                <span class="text-[11px] font-medium text-slate-600 truncate">Prioritas Tagih</span>
-                                <button type="button" @click="openStatInfo('ov_late')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                                </button>
-                            </div>
-                            <span class="font-mono text-[10px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">Top 5%</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-medium text-slate-600 truncate">Prioritas Tagih</span>
+                            <button type="button" @click="openStatInfo('ov_late')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                            </button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none">
                             3,7&times;<span class="text-xs font-sans font-normal text-slate-500 ml-1">lebih tepat</span>
@@ -250,14 +244,11 @@
                     </div>
 
                     <div class="p-4 flex flex-col justify-between gap-2">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <div class="flex items-center gap-1 min-w-0">
-                                <span class="text-[11px] font-medium text-slate-600 truncate">Waktu Lunas</span>
-                                <button type="button" @click="openStatInfo('ov_ttp')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                                </button>
-                            </div>
-                            <span class="font-mono text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">&plusmn;<span x-text="Number(data.time_to_pay.mae_days).toFixed(1)"></span> hr</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-medium text-slate-600 truncate">Waktu Lunas</span>
+                            <button type="button" @click="openStatInfo('ov_ttp')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                            </button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none">
                             <span x-text="Number(data.time_to_pay.avg_days).toFixed(1)"></span><span class="text-xs font-sans font-normal text-slate-500 ml-1">hari</span>
@@ -266,14 +257,11 @@
                     </div>
 
                     <div class="p-4 flex flex-col justify-between gap-2">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <div class="flex items-center gap-1 min-w-0">
-                                <span class="text-[11px] font-medium text-slate-600 truncate">Naik Paket</span>
-                                <button type="button" @click="openStatInfo('ov_tito')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                                </button>
-                            </div>
-                            <span class="font-mono text-[10px] font-medium text-[#0f5bb5] bg-sky-50 border border-sky-200/70 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">92% Naik</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-medium text-slate-600 truncate">Naik Paket</span>
+                            <button type="button" @click="openStatInfo('ov_tito')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                            </button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none">
                             <span x-text="fmtNum(data.package_tito.upgrade_count)"></span><span class="text-xs font-sans font-normal text-slate-500 ml-1">upgrade</span>
@@ -282,14 +270,11 @@
                     </div>
 
                     <div class="p-4 flex flex-col justify-between gap-2 col-span-2 lg:col-span-1">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <div class="flex items-center gap-1 min-w-0">
-                                <span class="text-[11px] font-medium text-slate-600 truncate">Jadwal WA</span>
-                                <button type="button" @click="openStatInfo('ov_sched')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                                </button>
-                            </div>
-                            <span class="font-mono text-[10px] font-medium text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">&plusmn;3 hari</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-medium text-slate-600 truncate">Jadwal WA</span>
+                            <button type="button" @click="openStatInfo('ov_sched')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                            </button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none" x-text="data.notification_schedule.within_3days_pct + '%'"></div>
                         <div class="text-[11px] text-slate-500">75,5% bayar periode gajian</div>
@@ -395,7 +380,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Efektivitas Fokus Top 5%</span>
-                            <button type="button" @click="openStatInfo('late_top5')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('late_top5')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5">3,7&times; <span class="text-xs font-sans font-normal text-slate-500">lebih efektif</span></div>
                         <div class="text-[11px] text-slate-500 mt-1">Cukup hubungi 5% pelanggan berisiko, 18,5% tunggakan tertangkap</div>
@@ -403,7 +388,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Cakupan Fokus Top 30%</span>
-                            <button type="button" @click="openStatInfo('late_top30')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('late_top30')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">57,5%</div>
                         <div class="text-[11px] text-slate-500 mt-1">Lebih dari separuh kasus telat tertangani sebelum jatuh tempo</div>
@@ -411,7 +396,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Korelasi Tunggakan &amp; Berhenti</span>
-                            <button type="button" @click="openStatInfo('late_churn')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('late_churn')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-rose-700 mt-1.5">87,6%</div>
                         <div class="text-[11px] text-slate-500 mt-1">Tagihan tidak bayar merupakan tagihan terakhir sebelum berhenti</div>
@@ -419,7 +404,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Daya Pembeda Risiko</span>
-                            <button type="button" @click="openStatInfo('late_auc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('late_auc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">68,9%</div>
                         <div class="text-[11px] text-slate-500 mt-1">Skor valid pasca pembersihan data (bebas bias)</div>
@@ -526,7 +511,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Riwayat Tagihan Lunas</span>
-                            <button type="button" @click="openStatInfo('ttp_samples')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('ttp_samples')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="fmtNum(data.time_to_pay.samples)"></div>
                         <div class="text-[11px] text-slate-500 mt-1">Transaksi pelunasan terverifikasi</div>
@@ -534,7 +519,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Rata-rata Lama Pelunasan</span>
-                            <button type="button" @click="openStatInfo('ttp_avg')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('ttp_avg')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">
                             <span x-text="Number(data.time_to_pay.avg_days).toFixed(1)"></span>
@@ -545,7 +530,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Rata-rata Selisih Prediksi</span>
-                            <button type="button" @click="openStatInfo('ttp_mae')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('ttp_mae')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5">
                             &plusmn;<span x-text="Number(data.time_to_pay.mae_days).toFixed(1)"></span>
@@ -556,7 +541,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Daya Jelaskan Pola Bayar</span>
-                            <button type="button" @click="openStatInfo('ttp_r2')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('ttp_r2')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.time_to_pay.r2 * 100).toFixed(1) + '%'"></div>
                         <div class="text-[11px] text-slate-500 mt-1">Pola durasi bayar konsisten tiap bulan</div>
@@ -598,7 +583,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Total Pergantian Bulan</span>
-                            <button type="button" @click="openStatInfo('tito_total')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('tito_total')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="fmtNum(data.package_tito.total_transitions)"></div>
                         <div class="text-[11px] text-slate-500 mt-1">95,9% bertahan di paket yang sama</div>
@@ -606,7 +591,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Naik Paket (Upgrade)</span>
-                            <button type="button" @click="openStatInfo('tito_up')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('tito_up')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5" x-text="fmtNum(data.package_tito.upgrade_count)"></div>
                         <div class="text-[11px] text-slate-500 mt-1">92,1% dari seluruh perubahan paket</div>
@@ -614,7 +599,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Turun Paket (Downgrade)</span>
-                            <button type="button" @click="openStatInfo('tito_down')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('tito_down')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-amber-700 mt-1.5" x-text="fmtNum(data.package_tito.downgrade_count)"></div>
                         <div class="text-[11px] text-slate-500 mt-1">Hanya 7,9% dari perubahan paket</div>
@@ -622,7 +607,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Ketepatan Prediksi Paket</span>
-                            <button type="button" @click="openStatInfo('tito_acc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('tito_acc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.package_tito.accuracy * 100).toFixed(1) + '%'"></div>
                         <div class="text-[11px] text-slate-500 mt-1">Siap jadi acuan target penawaran promo</div>
@@ -666,7 +651,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Pelanggan Tetap Aktif</span>
-                            <button type="button" @click="openStatInfo('churn_retained')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('churn_retained')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5" x-text="fmtNum(data.churn.retained_count)"></div>
                         <div class="text-[11px] text-slate-500 mt-1">39,1% dari total pelanggan historis</div>
@@ -674,7 +659,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Pelanggan Berhenti</span>
-                            <button type="button" @click="openStatInfo('churn_lost')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('churn_lost')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-rose-700 mt-1.5" x-text="fmtNum(data.churn.churn_count)"></div>
                         <div class="text-[11px] text-slate-500 mt-1">60,9% kumulatif sepanjang riwayat data</div>
@@ -682,7 +667,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Ketepatan Deteksi Risiko</span>
-                            <button type="button" @click="openStatInfo('churn_auc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('churn_auc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.churn.roc_auc * 100).toFixed(1) + '%'"></div>
                         <div class="text-[11px] text-slate-500 mt-1">Sangat akurat mengenali tanda berhenti</div>
@@ -690,7 +675,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Keseimbangan Deteksi</span>
-                            <button type="button" @click="openStatInfo('churn_f1')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('churn_f1')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.churn.f1 * 100).toFixed(1) + '%'"></div>
                         <div class="text-[11px] text-slate-500 mt-1">Minim salah sasaran saat retensi</div>
@@ -731,7 +716,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Ketepatan Prediksi Tanggal Bayar</span>
-                            <button type="button" @click="openStatInfo('sched_acc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('sched_acc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5" x-text="data.notification_schedule.within_3days_pct + '%'"></div>
                         <div class="text-[11px] text-slate-500 mt-1">Tepat dalam rentang &plusmn;3 hari dari tanggal bayar aktual</div>
@@ -739,7 +724,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Konsentrasi Periode Gajian</span>
-                            <button type="button" @click="openStatInfo('sched_payday')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('sched_payday')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">75,5%</div>
                         <div class="text-[11px] text-slate-500 mt-1">Pelunasan terjadi di Tgl 1&ndash;5 (61,2%) &amp; Tgl 26&ndash;31 (14,2%)</div>
@@ -747,7 +732,7 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Strategi Operasional Disarankan</span>
-                            <button type="button" @click="openStatInfo('sched_strategy')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('sched_strategy')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-sm font-semibold text-slate-900 mt-1.5">Kirim Pengingat WA Personal di H-1</div>
                         <div class="text-[11px] text-slate-500 mt-1">Hemat biaya WhatsApp API &amp; cegah pelanggan merasa dispam</div>

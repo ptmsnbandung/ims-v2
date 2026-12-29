@@ -740,55 +740,53 @@
                 <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left text-xs border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
-                                <th class="py-3 px-4 font-semibold">ID Pelanggan</th>
-                                <th class="py-3 px-4 font-semibold">Paket &amp; Tagihan</th>
-                                <th class="py-3 px-4 font-semibold">Risiko Telat Bayar</th>
-                                <th class="py-3 px-4 font-semibold">Perkiraan Lunas</th>
-                                <th class="py-3 px-4 font-semibold">Peluang Ganti Paket</th>
-                                <th class="py-3 px-4 font-semibold">Risiko Berhenti</th>
-                                <th class="py-3 px-4 font-semibold">Jadwal Kirim WA Terbaik</th>
+                            <tr class="bg-slate-50/90 border-b border-slate-200 text-[10.5px] uppercase tracking-wider text-slate-500">
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">ID Pelanggan</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">Paket &amp; Tagihan</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">Risiko Telat</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">Est. Lunas</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">Peluang Paket</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">Risiko Berhenti</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap text-right">Jadwal WA Optimal</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             <template x-for="c in filteredCustomers" :key="c.customer_id">
                                 <tr class="hover:bg-slate-50/80 transition-colors">
-                                    <td class="py-3 px-4 font-mono font-semibold text-slate-950" x-text="c.customer_id"></td>
-                                    <td class="py-3 px-4">
-                                        <span class="font-medium text-slate-900" x-text="c.paket"></span>
-                                        <span class="text-slate-500 font-mono text-[11px] block mt-0.5" x-text="'Rp ' + fmtNum(c.total_layanan)"></span>
+                                    <td class="py-3 px-4 align-middle whitespace-nowrap font-mono font-semibold text-slate-950" x-text="c.customer_id"></td>
+                                    <td class="py-3 px-4 align-middle whitespace-nowrap">
+                                        <div class="font-semibold text-slate-900 leading-tight" x-text="c.paket"></div>
+                                        <div class="text-slate-500 font-mono text-[11px] mt-0.5" x-text="'Rp ' + fmtNum(c.total_layanan)"></div>
                                     </td>
-                                    <td class="py-3 px-4">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border"
+                                    <td class="py-3 px-4 align-middle whitespace-nowrap">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border whitespace-nowrap"
                                               :class="c.late_risk_pct >= 50
                                                   ? 'bg-rose-50 text-rose-800 border-rose-200'
                                                   : (c.late_risk_pct >= 25
                                                       ? 'bg-amber-50 text-amber-800 border-amber-200'
                                                       : 'bg-sky-50 text-[#0f5bb5] border-sky-200')">
                                             <span x-text="c.late_risk_pct >= 50 ? 'Tinggi' : (c.late_risk_pct >= 25 ? 'Sedang' : 'Rendah')"></span>
-                                            <span class="font-mono font-normal opacity-80" x-text="'(' + c.late_risk_pct + '%)'"></span>
+                                            <span class="font-mono font-normal opacity-80" x-text="c.late_risk_pct + '%'"></span>
                                         </span>
                                     </td>
-                                    <td class="py-3 px-4 font-mono text-slate-700" x-text="c.est_days_to_pay + ' hari'"></td>
-                                    <td class="py-3 px-4 font-mono text-[11px]">
-                                        <span class="text-[#0f5bb5] font-medium" x-text="'Naik ' + c.upgrade_prob_pct + '%'"></span>
-                                        <span class="text-slate-300 mx-1">&middot;</span>
-                                        <span class="text-amber-700 font-medium" x-text="'Turun ' + c.downgrade_prob_pct + '%'"></span>
+                                    <td class="py-3 px-4 align-middle whitespace-nowrap font-mono font-medium text-slate-700" x-text="c.est_days_to_pay + ' hari'"></td>
+                                    <td class="py-3 px-4 align-middle whitespace-nowrap font-mono text-[11px] leading-snug">
+                                        <div class="text-[#0f5bb5] font-medium" x-text="'↑ Naik ' + c.upgrade_prob_pct + '%'"></div>
+                                        <div class="text-amber-700 font-medium mt-0.5" x-text="'↓ Turun ' + c.downgrade_prob_pct + '%'"></div>
                                     </td>
-                                    <td class="py-3 px-4">
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border"
+                                    <td class="py-3 px-4 align-middle whitespace-nowrap">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border whitespace-nowrap"
                                               :class="c.churn_risk_pct >= 60
                                                   ? 'bg-rose-50 text-rose-800 border-rose-200'
                                                   : 'bg-slate-100 text-slate-700 border-slate-200'">
                                             <span x-text="c.churn_risk_pct >= 60 ? 'Waspada' : 'Aman'"></span>
-                                            <span class="font-mono font-normal opacity-80" x-text="'(' + c.churn_risk_pct + '%)'"></span>
+                                            <span class="font-mono font-normal opacity-80" x-text="c.churn_risk_pct + '%'"></span>
                                         </span>
                                     </td>
-                                    <td class="py-3 px-4">
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0b2240] text-white font-mono font-medium text-[11px]">
-                                            <span x-text="'Tgl ' + c.recommended_notif_day"></span>
-                                            <span class="text-sky-300 font-sans font-normal" x-text="'(biasa bayar tgl ' + c.optimal_pay_day + ')'"></span>
-                                        </span>
+                                    <td class="py-3 px-4 align-middle whitespace-nowrap text-right">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#0b2240] text-white font-mono font-semibold text-[11px] whitespace-nowrap"
+                                              x-text="'Kirim Tgl ' + c.recommended_notif_day"></span>
+                                        <div class="text-[11px] text-slate-500 mt-1" x-text="'Biasa bayar tgl ' + c.optimal_pay_day"></div>
                                     </td>
                                 </tr>
                             </template>

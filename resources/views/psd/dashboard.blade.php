@@ -11,9 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            color-scheme: light;
-        }
+        :root { color-scheme: light; }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #eef2f6;
@@ -24,9 +22,7 @@
             font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
             font-variant-numeric: tabular-nums;
         }
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
         [x-cloak] { display: none !important; }
         .surface {
             background: #ffffff;
@@ -34,10 +30,7 @@
             border-radius: 12px;
             box-shadow: 0 6px 18px -4px rgba(11, 34, 64, 0.09), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
         }
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 transparent;
-        }
+        * { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
         ::-webkit-scrollbar { width: 7px; height: 7px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb {
@@ -52,10 +45,7 @@
 <body class="min-h-screen antialiased selection:bg-sky-100 selection:text-[#0b2240] bg-[#eef2f6]" x-data="psdApp()" x-init="init()">
 
     <!-- Mobile Sidebar Backdrop -->
-    <div x-show="sidebarOpen"
-         x-transition.opacity
-         x-cloak
-         @click="sidebarOpen = false"
+    <div x-show="sidebarOpen" x-transition.opacity x-cloak @click="sidebarOpen = false"
          class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[1px] lg:hidden"></div>
 
     <!-- Left Navigation Sidebar -->
@@ -67,8 +57,7 @@
             <div class="flex items-center min-w-0">
                 <img src="{{ asset('assets/images/logo-msn-white.png') }}" alt="PT Media Solusi Network" class="h-8 w-auto object-contain">
             </div>
-            <button type="button"
-                    @click="sidebarOpen = false"
+            <button type="button" @click="sidebarOpen = false"
                     class="lg:hidden p-1.5 rounded-md text-sky-200/70 hover:text-white hover:bg-white/10 cursor-pointer"
                     aria-label="Tutup Menu">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -81,8 +70,7 @@
         <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Menu Analitik">
             <div>
                 <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Ikhtisar Bisnis</div>
-                <button type="button"
-                        @click="switchTab('overview')"
+                <button type="button" @click="switchTab('overview')"
                         :class="activeTab === 'overview' ? 'bg-[#0f5bb5] text-white font-semibold shadow-sm ring-1 ring-[#45bfd0]/40' : 'text-sky-100/80 hover:bg-white/10 hover:text-white font-medium'"
                         class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" :class="activeTab === 'overview' ? 'text-[#45bfd0]' : 'text-sky-300/70'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -93,11 +81,10 @@
             </div>
 
             <div>
-                <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Analisis &amp; Prediksi</div>
+                <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Analisis Operasional</div>
                 <div class="space-y-1">
                     <template x-for="m in modelMenus" :key="m.id">
-                        <button type="button"
-                                @click="switchTab(m.id)"
+                        <button type="button" @click="switchTab(m.id)"
                                 :class="activeTab === m.id ? 'bg-[#0f5bb5] text-white font-semibold shadow-sm ring-1 ring-[#45bfd0]/40' : 'text-sky-100/80 hover:bg-white/10 hover:text-white font-medium'"
                                 class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
                             <span class="font-mono text-[10px] px-1.5 py-0.5 rounded shrink-0"
@@ -111,8 +98,7 @@
 
             <div>
                 <div class="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Tindak Lanjut Tim</div>
-                <button type="button"
-                        @click="switchTab('customers')"
+                <button type="button" @click="switchTab('customers')"
                         :class="activeTab === 'customers' ? 'bg-[#0f5bb5] text-white font-semibold shadow-sm ring-1 ring-[#45bfd0]/40' : 'text-sky-100/80 hover:bg-white/10 hover:text-white font-medium'"
                         class="w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" :class="activeTab === 'customers' ? 'text-[#45bfd0]' : 'text-sky-300/70'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -123,45 +109,37 @@
             </div>
         </nav>
 
-        <!-- Sidebar Footer Metadata -->
-        <div class="p-4 border-t border-white/10 bg-[#071830]/60 space-y-2.5 text-[11px] shrink-0">
-            <div>
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Cakupan Data Pembayaran</div>
-                <div class="text-sky-100 font-medium mt-0.5">Riwayat Tagihan Layanan</div>
-                <div class="text-sky-200/75 mt-0.5">
-                    <span class="font-mono text-white" x-text="fmtNum(data.dataset.total_rows)"></span> tagihan &middot;
-                    <span class="font-mono text-white" x-text="fmtNum(data.dataset.unique_customers)"></span> pelanggan
-                </div>
+        <!-- Clean Business Sidebar Footer -->
+        <div class="p-4 border-t border-white/10 bg-[#071830]/60 space-y-2 text-[11px] shrink-0">
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Cakupan Laporan</div>
+            <div class="text-sky-100 font-medium">Pembayaran Layanan Internet</div>
+            <div class="text-sky-200/80">
+                <span class="font-mono text-white" x-text="fmtNum(data.dataset.unique_customers)"></span> pelanggan &middot;
+                <span class="font-mono text-white">Rp 5,93 M</span>
             </div>
-            <div class="pt-2 border-t border-white/10">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-300/60">Tim Penyusun</div>
-                <div class="text-sky-100/90 font-medium mt-0.5 leading-snug">Azmi (Ketua), Faiz, Kaka, Rijal, Razan</div>
-            </div>
+            <div class="text-[10px] text-sky-300/60 pt-1">Periode tren: Mei 2025 &ndash; Okt 2026</div>
         </div>
     </aside>
 
     <!-- Main Workspace Wrapper -->
     <div class="lg:pl-64 min-h-screen flex flex-col">
 
-        <!-- Slim Sticky Context Header -->
+        <!-- Slim Sticky Header -->
         <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-slate-300/90 shadow-[0_1px_6px_rgba(11,34,64,0.05)] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <button type="button"
-                        @click="sidebarOpen = true"
+                <button type="button" @click="sidebarOpen = true"
                         class="lg:hidden p-2 -ml-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
                         aria-label="Buka Menu">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                         <path d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </button>
-                <div class="min-w-0">
-                    <h1 class="text-sm sm:text-base font-semibold text-slate-950 tracking-tight truncate" x-text="currentGuide.title"></h1>
-                </div>
+                <h1 class="text-sm sm:text-base font-semibold text-slate-950 tracking-tight truncate" x-text="currentGuide.title"></h1>
             </div>
 
             <div class="hidden sm:flex items-center gap-2 text-[11px] text-slate-500 shrink-0">
-                <span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-[#0f5bb5] border border-sky-200/80 font-medium">Analitik Operasional</span>
-                <span class="font-mono text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-md" x-text="fmtNum(data.dataset.total_rows) + ' Tagihan'"></span>
+                <span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-[#0f5bb5] border border-sky-200/80 font-medium">Analitik Manajemen</span>
+                <span class="font-mono text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-md" x-text="fmtNum(data.dataset.unique_customers) + ' Pelanggan'"></span>
             </div>
         </header>
 
@@ -169,17 +147,16 @@
 
         <!-- Per-Menu Executive Guide Disclosure -->
         <div class="surface overflow-hidden">
-            <button type="button"
-                    @click="infoOpen = !infoOpen"
+            <button type="button" @click="infoOpen = !infoOpen"
                     class="w-full px-4 sm:px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50/80 transition-colors cursor-pointer">
                 <div class="flex items-center gap-3 min-w-0">
                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-sky-50 text-[#0f5bb5] border border-sky-200/80 shrink-0">
-                        Ringkasan Menu
+                        Panduan Singkat
                     </span>
                     <div class="min-w-0 flex flex-col sm:flex-row sm:items-center sm:gap-2">
                         <span class="text-xs sm:text-sm font-semibold text-slate-900 truncate" x-text="currentGuide.title"></span>
                         <span class="text-[11px] text-slate-400 hidden sm:inline">&middot;</span>
-                        <span class="text-[11px] text-slate-500 truncate" x-text="infoOpen ? 'Tutup panduan baca' : 'Klik untuk lihat manfaat bisnis & cara membaca halaman ini'"></span>
+                        <span class="text-[11px] text-slate-500 truncate" x-text="infoOpen ? 'Tutup ringkasan' : 'Lihat manfaat bisnis & poin keputusan halaman ini'"></span>
                     </div>
                 </div>
                 <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200"
@@ -192,11 +169,11 @@
             <div x-show="infoOpen" x-transition x-cloak class="border-t border-slate-200 bg-slate-50/60">
                 <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 text-xs">
                     <div class="p-4 sm:p-5">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Manfaat untuk Manajemen &amp; Operasional</div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Manfaat untuk Manajemen</div>
                         <p class="text-slate-700 leading-relaxed" x-text="currentGuide.about"></p>
                     </div>
                     <div class="p-4 sm:p-5">
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Poin Keputusan Utama</div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Keputusan yang Bisa Diambil</div>
                         <ul class="space-y-1.5 text-slate-700">
                             <template x-for="(item, i) in currentGuide.insights" :key="i">
                                 <li class="flex items-start gap-2 leading-relaxed">
@@ -214,26 +191,23 @@
         <!-- TAB 0: RINGKASAN EKSEKUTIF                                      -->
         <!-- =============================================================== -->
         <section x-show="activeTab === 'overview'" x-cloak class="space-y-3.5">
-            <!-- Executive KPI Strip -->
             <div class="surface overflow-hidden">
                 <div class="grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 divide-x divide-slate-200">
                     <div class="p-4 flex flex-col justify-between gap-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-medium text-slate-600 truncate">Total Tagihan</span>
-                            <button type="button" @click="openStatInfo('ov_total')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
+                            <span class="text-[11px] font-medium text-slate-600 truncate">Total Omzet Lunas</span>
+                            <button type="button" @click="openStatInfo('ov_total')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
                             </button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none" x-text="fmtNum(data.dataset.total_rows)"></div>
-                        <div class="text-[11px] text-slate-500">
-                            <span class="font-mono text-slate-700" x-text="fmtNum(data.dataset.unique_customers)"></span> plg &middot; Rp <span class="font-mono text-slate-700">5,93 M</span>
-                        </div>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none">Rp 5,93 M</div>
+                        <div class="text-[11px] text-slate-500">95,4% tagihan lunas</div>
                     </div>
 
                     <div class="p-4 flex flex-col justify-between gap-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-medium text-slate-600 truncate">Prioritas Tagih</span>
-                            <button type="button" @click="openStatInfo('ov_late')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
+                            <button type="button" @click="openStatInfo('ov_late')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
                             </button>
                         </div>
@@ -246,7 +220,7 @@
                     <div class="p-4 flex flex-col justify-between gap-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-medium text-slate-600 truncate">Waktu Lunas</span>
-                            <button type="button" @click="openStatInfo('ov_ttp')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
+                            <button type="button" @click="openStatInfo('ov_ttp')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
                             </button>
                         </div>
@@ -259,7 +233,7 @@
                     <div class="p-4 flex flex-col justify-between gap-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-medium text-slate-600 truncate">Naik Paket</span>
-                            <button type="button" @click="openStatInfo('ov_tito')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
+                            <button type="button" @click="openStatInfo('ov_tito')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
                             </button>
                         </div>
@@ -271,24 +245,24 @@
 
                     <div class="p-4 flex flex-col justify-between gap-2 col-span-2 lg:col-span-1">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-medium text-slate-600 truncate">Jadwal WA</span>
-                            <button type="button" @click="openStatInfo('ov_sched')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik">
+                            <span class="text-[11px] font-medium text-slate-600 truncate">Bayar saat Gajian</span>
+                            <button type="button" @click="openStatInfo('ov_sched')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
                             </button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none" x-text="data.notification_schedule.within_3days_pct + '%'"></div>
-                        <div class="text-[11px] text-slate-500">75,5% bayar periode gajian</div>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none">75,5%</div>
+                        <div class="text-[11px] text-slate-500">Tgl 1&ndash;5 &amp; Tgl 26&ndash;31</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Main Combo Chart + Interactive Focus Directory -->
+            <!-- Main Combo Chart + Interactive Operational Focus -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
                 <div class="surface p-5 sm:p-6 lg:col-span-8 flex flex-col">
                     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
                         <div>
                             <h2 class="text-sm font-semibold text-slate-900">Tren Pelunasan Bulanan &amp; Rasio Tunggakan (%)</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">18 bulan terakhir &middot; Batang = jumlah tagihan lunas, Garis = persentase belum bayar (Okt 2026 masih masa penagihan berjalan)</p>
+                            <p class="text-xs text-slate-500 mt-0.5">18 bulan terakhir &middot; Batang = tagihan lunas, Garis = % belum bayar (Okt 2026 masih masa penagihan berjalan)</p>
                         </div>
                         <div class="flex items-center gap-4 text-[11px] font-medium text-slate-600 shrink-0">
                             <span class="inline-flex items-center gap-1.5">
@@ -301,14 +275,14 @@
                     </div>
                     <div class="h-72 sm:h-80 w-full"><canvas id="chartMonthlyTrend"></canvas></div>
                     <div class="mt-4 p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
-                        <span class="font-semibold text-slate-900">Catatan Bisnis:</span> Tingkat pelunasan sangat sehat di kisaran <span class="font-mono font-semibold text-[#0f5bb5]">95%&ndash;98%</span> setiap bulan (Mei 2025&ndash;Sep 2026). Namun rasio tunggakan perlahan naik dari <span class="font-mono font-semibold">1,6%</span> (Agu 2025) ke <span class="font-mono font-semibold text-rose-700">4,8%</span> (Agu 2026), sehingga penagihan terarah perlu diprioritaskan.
+                        <span class="font-semibold text-slate-900">Ringkasan Bisnis:</span> Tingkat pelunasan sangat sehat di <span class="font-mono font-semibold text-[#0f5bb5]">95%&ndash;98%</span> per bulan. Namun rasio tunggakan perlahan naik dari <span class="font-mono font-semibold">1,6%</span> (Agu 2025) menjadi <span class="font-mono font-semibold text-rose-700">4,8%</span> (Agu 2026), sehingga penagihan perlu diprioritaskan ke pelanggan berisiko tinggi.
                     </div>
                 </div>
 
                 <div class="surface p-5 sm:p-6 lg:col-span-4 flex flex-col">
                     <div class="pb-4 border-b border-slate-100">
-                        <h2 class="text-sm font-semibold text-slate-900">5 Fokus Analisis Operasional</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Klik salah satu topik untuk melihat detail &amp; rekomendasi</p>
+                        <h2 class="text-sm font-semibold text-slate-900">5 Fokus Keputusan Operasional</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Pilih topik untuk melihat detail &amp; rekomendasi aksi</p>
                     </div>
                     <div class="divide-y divide-slate-100 mt-1 flex-1 flex flex-col justify-between">
                         <button type="button" @click="switchTab('late')" class="w-full py-3 flex items-start justify-between gap-3 text-left group cursor-pointer">
@@ -316,7 +290,7 @@
                                 <span class="font-mono text-[11px] font-semibold text-slate-400 pt-0.5">01</span>
                                 <div>
                                     <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Prioritas Penagihan &amp; Risiko Telat</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Menentukan pelanggan mana yang paling perlu dihubungi duluan agar penagihan <span class="font-mono font-medium text-slate-700" x-text="data.late_payment.report_metrics.lift_table[0].lift"></span> lebih efektif.</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Menentukan urutan pelanggan yang perlu dihubungi duluan (<span class="font-mono font-medium text-slate-700" x-text="data.late_payment.report_metrics.lift_table[0].lift"></span> lebih efektif).</div>
                                 </div>
                             </div>
                             <span class="text-slate-300 group-hover:text-slate-700 transition-colors text-xs mt-0.5">&rarr;</span>
@@ -326,8 +300,8 @@
                             <div class="flex items-start gap-3">
                                 <span class="font-mono text-[11px] font-semibold text-slate-400 pt-0.5">02</span>
                                 <div>
-                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Estimasi Waktu Pelunasan</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Memperkirakan berapa hari tagihan akan lunas untuk proyeksi arus kas (cashflow) bulanan.</div>
+                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Estimasi Arus Kas &amp; Waktu Lunas</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Memperkirakan kapan uang masuk terbesar diterima setiap minggu dan per paket.</div>
                                 </div>
                             </div>
                             <span class="text-slate-300 group-hover:text-slate-700 transition-colors text-xs mt-0.5">&rarr;</span>
@@ -338,7 +312,7 @@
                                 <span class="font-mono text-[11px] font-semibold text-slate-400 pt-0.5">03</span>
                                 <div>
                                     <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Peluang Naik / Turun Paket</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Mendeteksi pelanggan yang berpotensi upgrade kecepatan untuk penawaran promo tepat sasaran.</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Menemukan segmen pelanggan paling potensial untuk promo upgrade bandwidth.</div>
                                 </div>
                             </div>
                             <span class="text-slate-300 group-hover:text-slate-700 transition-colors text-xs mt-0.5">&rarr;</span>
@@ -349,7 +323,7 @@
                                 <span class="font-mono text-[11px] font-semibold text-slate-400 pt-0.5">04</span>
                                 <div>
                                     <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Pencegahan Pelanggan Berhenti</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">87,6% tagihan tidak bayar adalah sinyal terakhir sebelum pelanggan berhenti berlangganan.</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">87,6% tagihan tidak bayar adalah sinyal terakhir sebelum pelanggan memutus layanan.</div>
                                 </div>
                             </div>
                             <span class="text-slate-300 group-hover:text-slate-700 transition-colors text-xs mt-0.5">&rarr;</span>
@@ -360,7 +334,7 @@
                                 <span class="font-mono text-[11px] font-semibold text-slate-400 pt-0.5">05</span>
                                 <div>
                                     <div class="text-xs font-semibold text-slate-900 group-hover:text-[#0f5bb5] transition-colors">Jadwal Pengingat WA Personal</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Mengirim pengingat H-1 sesuai kebiasaan tanggal gajian pelanggan, bukan blast massal.</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Kirim pengingat H-1 sesuai tanggal gajian pelanggan, hemat biaya WA API &amp; bebas spam.</div>
                                 </div>
                             </div>
                             <span class="text-slate-300 group-hover:text-slate-700 transition-colors text-xs mt-0.5">&rarr;</span>
@@ -374,129 +348,79 @@
         <!-- TAB 1: RISIKO TELAT BAYAR & PRIORITAS PENAGIHAN                 -->
         <!-- =============================================================== -->
         <section x-show="activeTab === 'late'" x-cloak class="space-y-3.5">
-            <!-- Business KPI Strip -->
             <div class="surface overflow-hidden">
-                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-200">
+                <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Efektivitas Fokus Top 5%</span>
-                            <button type="button" @click="openStatInfo('late_top5')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('late_top5')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5"><span x-text="data.late_payment.report_metrics.lift_table[0].lift"></span> <span class="text-xs font-sans font-normal text-slate-500">lebih efektif</span></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Cukup hubungi 5% pelanggan berisiko, <span class="font-mono text-slate-700" x-text="(data.late_payment.report_metrics.lift_table[0].recall * 100).toFixed(1) + '%'"></span> tunggakan tertangkap</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Hubungi 5% teratas &rarr; <span class="font-mono text-slate-700" x-text="(data.late_payment.report_metrics.lift_table[0].recall * 100).toFixed(1) + '%'"></span> tunggakan tertangani</div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Cakupan Fokus Top 30%</span>
-                            <button type="button" @click="openStatInfo('late_top30')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('late_top30')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.late_payment.report_metrics.lift_table[3].recall * 100).toFixed(1) + '%'"></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Lebih dari separuh kasus telat tertangani sebelum jatuh tempo</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Lebih dari separuh tunggakan dicegah sebelum jatuh tempo</div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Korelasi Tunggakan &amp; Berhenti</span>
-                            <button type="button" @click="openStatInfo('late_churn')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <span class="text-[11px] font-medium text-slate-500">Sinyal Berhenti Berlangganan</span>
+                            <button type="button" @click="openStatInfo('late_churn')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-rose-700 mt-1.5">87,6%</div>
-                        <div class="text-[11px] text-slate-500 mt-1">Tagihan tidak bayar merupakan tagihan terakhir sebelum berhenti</div>
-                    </div>
-                    <div class="p-4 sm:p-5">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Daya Pembeda Risiko</span>
-                            <button type="button" @click="openStatInfo('late_auc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
-                        </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.late_payment.report_metrics.svm_final_roc_auc * 100).toFixed(1) + '%'"></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Skor valid uji temporal (ensemble bebas bias)</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Tagihan tidak bayar adalah tagihan terakhir sebelum berhenti</div>
                     </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-                <!-- Chart 1: Gain / Capture Curve (Line Chart - matches cumulative % data!) -->
-                <div class="surface p-5 sm:p-6 flex flex-col">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                <!-- Gain Curve -->
+                <div class="surface p-5 sm:p-6 lg:col-span-7 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
                         <h2 class="text-sm font-semibold text-slate-900">Dampak Prioritas Penagihan vs Penagihan Acak</h2>
                         <p class="text-xs text-slate-500 mt-0.5">Semakin jauh kurva biru di atas garis putus-putus, semakin hemat tenaga tim penagihan.</p>
                     </div>
                     <div class="h-72"><canvas id="chartLiftCurve"></canvas></div>
                     <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
-                        <span class="font-semibold text-slate-900">Artinya:</span> Dengan menghubungi <span class="font-mono font-semibold text-[#0f5bb5]">5%</span> pelanggan berisiko tertinggi, tim Finance sudah menjangkau <span class="font-mono font-semibold text-[#0f5bb5]" x-text="(data.late_payment.report_metrics.lift_table[0].recall * 100).toFixed(1) + '%'"></span> potensi tunggakan (<span class="font-mono font-semibold text-[#0f5bb5]" x-text="data.late_payment.report_metrics.lift_table[0].lift"></span> lebih hemat dibanding menghubungi acak).
+                        <span class="font-semibold text-slate-900">Manfaat Operasional:</span> Tim Finance tidak perlu menghubungi seluruh pelanggan satu per satu — cukup fokus ke <span class="font-mono font-semibold text-[#0f5bb5]">5%&ndash;20%</span> daftar risiko teratas untuk hasil paling efisien.
                     </div>
                 </div>
 
-                <!-- Chart 2: Step Progression of Prediction Reliability (Line/Bar with Business Stage Labels) -->
-                <div class="surface p-5 sm:p-6 flex flex-col">
+                <!-- Actionable Priority Table -->
+                <div class="surface p-5 sm:p-6 lg:col-span-5 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
-                        <h2 class="text-sm font-semibold text-slate-900">Peningkatan Kualitas Prediksi dari Riwayat Pelanggan</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Setelah data pasca-kejadian (status notif &amp; denda) dibuang, riwayat kebiasaan bayar menaikkan ketepatan secara jujur.</p>
+                        <h2 class="text-sm font-semibold text-slate-900">Panduan Skala Prioritas Tim Finance</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Sesuaikan target follow-up dengan kapasitas tim harian.</p>
                     </div>
-                    <div class="h-72"><canvas id="chartPredictionProgress"></canvas></div>
-                    <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
-                        <span class="font-semibold text-slate-900">Kenapa data notif &amp; denda tidak dipakai?</span> Karena denda baru muncul <em>setelah</em> pelanggan telat. Prediksi harus dilakukan <em>sebelum</em> jatuh tempo agar bisa dicegah.
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-                <!-- Business-Friendly Field Test Breakdown -->
-                <div class="surface p-5 sm:p-6">
-                    <div class="pb-3.5 mb-4 border-b border-slate-100">
-                        <h2 class="text-sm font-semibold text-slate-900">Hasil Uji Coba pada 9.000 Tagihan Nyata</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Perbandingan antara perkiraan sistem sebelum jatuh tempo dengan kenyataan pembayaran.</p>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="p-4 rounded-lg bg-[#0b2240] text-white border border-[#0f5bb5]/40">
-                            <div class="text-[11px] font-semibold text-sky-300">Tepat — Lancar Bayar</div>
-                            <div class="text-[11px] text-slate-300 mt-0.5">Diprediksi lancar &amp; memang lunas</div>
-                            <div class="text-2xl font-semibold font-mono tracking-tight mt-2.5" x-text="fmtNum(data.late_payment.report_metrics.confusion_matrix.tn)"></div>
-                        </div>
-                        <div class="p-4 rounded-lg bg-slate-50 text-slate-900 border border-slate-200">
-                            <div class="text-[11px] font-semibold text-slate-700">Peringatan Dini (Aman)</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">Ditandai waspada, ternyata lunas</div>
-                            <div class="text-2xl font-semibold font-mono tracking-tight mt-2.5" x-text="fmtNum(data.late_payment.report_metrics.confusion_matrix.fp)"></div>
-                        </div>
-                        <div class="p-4 rounded-lg bg-slate-50 text-slate-900 border border-slate-200">
-                            <div class="text-[11px] font-semibold text-amber-800">Belum Terdeteksi</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">Diprediksi lancar, ternyata telat</div>
-                            <div class="text-2xl font-semibold font-mono tracking-tight mt-2.5" x-text="fmtNum(data.late_payment.report_metrics.confusion_matrix.fn)"></div>
-                        </div>
-                        <div class="p-4 rounded-lg bg-sky-50 text-[#0b2240] border border-sky-200">
-                            <div class="text-[11px] font-semibold text-[#0f5bb5]">Tepat Sasaran — Telat</div>
-                            <div class="text-[11px] text-sky-800 mt-0.5">Diprediksi telat &amp; benar-benar telat</div>
-                            <div class="text-2xl font-semibold font-mono tracking-tight mt-2.5" x-text="fmtNum(data.late_payment.report_metrics.confusion_matrix.tp)"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Priority Segment Action Table -->
-                <div class="surface p-5 sm:p-6">
-                    <div class="pb-3.5 mb-4 border-b border-slate-100">
-                        <h2 class="text-sm font-semibold text-slate-900">Panduan Skala Prioritas Penagihan Finance</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Berapa banyak potensi tunggakan yang tertangkap jika tim fokus ke kelompok risiko teratas.</p>
-                    </div>
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto flex-1">
                         <table class="w-full text-left text-xs border-collapse">
                             <thead>
-                                <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500">
-                                    <th class="py-2.5 px-3 font-semibold">Kelompok Prioritas</th>
-                                    <th class="py-2.5 px-3 font-semibold">Kasus Tertangkap</th>
-                                    <th class="py-2.5 px-3 font-semibold">Porsi Tunggakan</th>
-                                    <th class="py-2.5 px-3 font-semibold text-right">Keunggulan vs Acak</th>
+                                <tr class="border-b border-slate-200 bg-slate-50/80 text-[10.5px] uppercase tracking-wider text-slate-500">
+                                    <th class="py-2.5 px-3 font-semibold">Kelompok</th>
+                                    <th class="py-2.5 px-3 font-semibold">Tunggakan Tertangani</th>
+                                    <th class="py-2.5 px-3 font-semibold text-right">Efektivitas</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 font-mono">
                                 <template x-for="row in data.late_payment.report_metrics.lift_table" :key="row.top">
                                     <tr class="hover:bg-slate-50/80 transition-colors">
-                                        <td class="py-3 px-3 font-sans font-semibold text-slate-900" x-text="'Top ' + row.top + ' Risiko Tertinggi'"></td>
-                                        <td class="py-3 px-3 text-slate-600" x-text="row.caught + ' tagihan'"></td>
+                                        <td class="py-3 px-3 font-sans font-semibold text-slate-900" x-text="'Top ' + row.top"></td>
                                         <td class="py-3 px-3 text-slate-800 font-medium" x-text="(row.recall * 100).toFixed(1) + '%'"></td>
                                         <td class="py-3 px-3 text-right font-semibold text-[#0f5bb5]" x-text="row.lift"></td>
                                     </tr>
                                 </template>
                             </tbody>
                         </table>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100">
+                        <button type="button" @click="custFilter = 'late'; switchTab('customers')"
+                                class="w-full py-2 px-3 rounded-lg bg-[#0b2240] hover:bg-[#0f5bb5] text-white text-xs font-semibold transition cursor-pointer">
+                            Buka Daftar Pelanggan Prioritas Tagih &rarr;
+                        </button>
                     </div>
                 </div>
             </div>
@@ -507,19 +431,11 @@
         <!-- =============================================================== -->
         <section x-show="activeTab === 'ttp'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
-                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-200">
-                    <div class="p-4 sm:p-5">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Riwayat Tagihan Lunas</span>
-                            <button type="button" @click="openStatInfo('ttp_samples')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
-                        </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="fmtNum(data.time_to_pay.samples)"></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Transaksi pelunasan terverifikasi</div>
-                    </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Rata-rata Lama Pelunasan</span>
-                            <button type="button" @click="openStatInfo('ttp_avg')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('ttp_avg')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">
                             <span x-text="Number(data.time_to_pay.avg_days).toFixed(1)"></span>
@@ -529,22 +445,19 @@
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Rata-rata Selisih Prediksi</span>
-                            <button type="button" @click="openStatInfo('ttp_mae')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <span class="text-[11px] font-medium text-slate-500">Puncak Uang Masuk (Hari 22&ndash;45)</span>
+                            <button type="button" @click="openStatInfo('ttp_peak')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5">
-                            &plusmn;<span x-text="Number(data.time_to_pay.mae_days).toFixed(1)"></span>
-                            <span class="text-xs font-sans font-normal text-slate-500">hari</span>
-                        </div>
-                        <div class="text-[11px] text-slate-500 mt-1">Akurat untuk estimasi arus kas mingguan</div>
+                        <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5">78,4%</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Mayoritas pelunasan menjelang akhir siklus</div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Daya Jelaskan Pola Bayar</span>
-                            <button type="button" @click="openStatInfo('ttp_r2')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <span class="text-[11px] font-medium text-slate-500">Paket Tercepat Lunas</span>
+                            <button type="button" @click="openStatInfo('ttp_fastest')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.time_to_pay.r2 * 100).toFixed(1) + '%'"></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Pola durasi bayar konsisten tiap bulan</div>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">10 Mbps</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Rata-rata 23,8 hari (paling cepat bayar)</div>
                     </div>
                 </div>
             </div>
@@ -553,22 +466,22 @@
                 <div class="surface p-5 sm:p-6 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
                         <h2 class="text-sm font-semibold text-slate-900">Sebaran Durasi Pelunasan Tagihan</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Jumlah tagihan berdasarkan berapa hari pelanggan melunasi sejak tagihan diterbitkan.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Jumlah tagihan berdasarkan berapa hari pelanggan melunasi sejak tagihan terbit.</p>
                     </div>
                     <div class="h-72"><canvas id="chartTtpDist"></canvas></div>
                     <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
-                        <span class="font-semibold text-slate-900">Temuan Utama:</span> <span class="font-mono font-semibold text-[#0f5bb5]">78,4%</span> pelanggan (21.017 tagihan) melunasi di rentang <span class="font-semibold">hari ke-22 s.d. ke-45</span> (mendekati batas akhir siklus bulanan).
+                        <span class="font-semibold text-slate-900">Implikasi Arus Kas:</span> Perencanaan kas bulanan sebaiknya memperhitungkan bahwa <span class="font-mono font-semibold text-[#0f5bb5]">78,4%</span> penerimaan masuk di rentang hari ke-22 s.d. ke-45.
                     </div>
                 </div>
 
                 <div class="surface p-5 sm:p-6 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
                         <h2 class="text-sm font-semibold text-slate-900">Kecepatan Pelunasan per Paket Internet</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Diurutkan dari paket terendah (10 Mbps) ke tertinggi (35 Mbps) untuk memudahkan perbandingan.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Diurutkan dari paket 10 Mbps ke 35 Mbps untuk membandingkan kecepatan bayar.</p>
                     </div>
                     <div class="h-72"><canvas id="chartTtpBw"></canvas></div>
                     <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
-                        <span class="font-semibold text-slate-900">Temuan Utama:</span> Paket <span class="font-semibold">10 Mbps</span> paling cepat lunas (rata-rata <span class="font-mono font-semibold">23,8 hari</span>), sedangkan paket lebih besar (<span class="font-semibold">30&ndash;35 Mbps</span>) cenderung bayar lebih mendekati akhir bulan (<span class="font-mono font-semibold">28,4&ndash;29,5 hari</span>).
+                        <span class="font-semibold text-slate-900">Temuan Utama:</span> Paket <span class="font-semibold">30&ndash;35 Mbps</span> cenderung membayar lebih mendekati akhir bulan (<span class="font-mono font-semibold">28,4&ndash;29,5 hari</span>) dibanding paket <span class="font-semibold">10 Mbps</span> (<span class="font-mono font-semibold">23,8 hari</span>).
                     </div>
                 </div>
             </div>
@@ -579,19 +492,11 @@
         <!-- =============================================================== -->
         <section x-show="activeTab === 'tito'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
-                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-200">
-                    <div class="p-4 sm:p-5">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Total Pergantian Bulan</span>
-                            <button type="button" @click="openStatInfo('tito_total')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
-                        </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="fmtNum(data.package_tito.total_transitions)"></div>
-                        <div class="text-[11px] text-slate-500 mt-1">95,9% bertahan di paket yang sama</div>
-                    </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Naik Paket (Upgrade)</span>
-                            <button type="button" @click="openStatInfo('tito_up')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('tito_up')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5" x-text="fmtNum(data.package_tito.upgrade_count)"></div>
                         <div class="text-[11px] text-slate-500 mt-1">92,1% dari seluruh perubahan paket</div>
@@ -599,36 +504,34 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Turun Paket (Downgrade)</span>
-                            <button type="button" @click="openStatInfo('tito_down')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('tito_down')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-amber-700 mt-1.5" x-text="fmtNum(data.package_tito.downgrade_count)"></div>
                         <div class="text-[11px] text-slate-500 mt-1">Hanya 7,9% dari perubahan paket</div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Ketepatan Prediksi Paket</span>
-                            <button type="button" @click="openStatInfo('tito_acc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <span class="text-[11px] font-medium text-slate-500">Jalur Upgrade Terlaris</span>
+                            <button type="button" @click="openStatInfo('tito_top')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.package_tito.accuracy * 100).toFixed(1) + '%'"></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Siap jadi acuan target penawaran promo</div>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">15 &rarr; 20 Mbps</div>
+                        <div class="text-[11px] text-slate-500 mt-1">405 kejadian &middot; target utama promo Sales</div>
                     </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-                <!-- Doughnut Chart: Upgrade vs Downgrade Composition -->
                 <div class="surface p-5 sm:p-6 lg:col-span-5 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
                         <h2 class="text-sm font-semibold text-slate-900">Komposisi Pelanggan yang Ganti Paket</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Perbandingan langsung antara naik paket vs turun paket (total 1.105 kejadian).</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Perbandingan naik paket vs turun paket (total 1.105 kejadian).</p>
                     </div>
                     <div class="h-64 flex items-center justify-center"><canvas id="chartTitoRatio"></canvas></div>
                     <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
-                        <span class="font-semibold text-slate-900">Peluang Bisnis:</span> Permintaan pelanggan sangat dominan ke arah <span class="font-semibold text-[#0f5bb5]">naik kecepatan (11,7&times; lebih banyak)</span> dibanding turun paket.
+                        <span class="font-semibold text-slate-900">Peluang Bisnis:</span> Minat naik kecepatan <span class="font-semibold text-[#0f5bb5]">11,7&times; lebih tinggi</span> daripada turun paket.
                     </div>
                 </div>
 
-                <!-- Horizontal Bar Chart: Top Migration Paths -->
                 <div class="surface p-5 sm:p-6 lg:col-span-7 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
                         <h2 class="text-sm font-semibold text-slate-900">Jalur Perpindahan Paket Terbanyak</h2>
@@ -636,7 +539,7 @@
                     </div>
                     <div class="h-64"><canvas id="chartTitoPaths"></canvas></div>
                     <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
-                        <span class="font-semibold text-slate-900">Rekomendasi Sales:</span> Fokuskan promo upselling pada pelanggan <span class="font-semibold">15 Mbps &rarr; 20 Mbps</span> (405 kasus) dan <span class="font-semibold">10 Mbps &rarr; 15 Mbps</span> (282 kasus).
+                        <span class="font-semibold text-slate-900">Rekomendasi Sales:</span> Fokuskan penawaran promo upgrade ke pelanggan <span class="font-semibold">15 Mbps &rarr; 20 Mbps</span> (405x) dan <span class="font-semibold">10 Mbps &rarr; 15 Mbps</span> (282x).
                     </div>
                 </div>
             </div>
@@ -647,11 +550,11 @@
         <!-- =============================================================== -->
         <section x-show="activeTab === 'churn'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
-                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-200">
+                <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Pelanggan Tetap Aktif</span>
-                            <button type="button" @click="openStatInfo('churn_retained')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('churn_retained')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5" x-text="fmtNum(data.churn.retained_count)"></div>
                         <div class="text-[11px] text-slate-500 mt-1">39,1% dari total pelanggan historis</div>
@@ -659,49 +562,45 @@
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Pelanggan Berhenti</span>
-                            <button type="button" @click="openStatInfo('churn_lost')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('churn_lost')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-rose-700 mt-1.5" x-text="fmtNum(data.churn.churn_count)"></div>
                         <div class="text-[11px] text-slate-500 mt-1">60,9% kumulatif sepanjang riwayat data</div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Ketepatan Deteksi Risiko</span>
-                            <button type="button" @click="openStatInfo('churn_auc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <span class="text-[11px] font-medium text-slate-500">Pemicu Utama Berhenti</span>
+                            <button type="button" @click="openStatInfo('churn_driver')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.churn.roc_auc * 100).toFixed(1) + '%'"></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Sangat akurat mengenali tanda berhenti</div>
-                    </div>
-                    <div class="p-4 sm:p-5">
-                        <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Keseimbangan Deteksi</span>
-                            <button type="button" @click="openStatInfo('churn_f1')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
-                        </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.churn.f1 * 100).toFixed(1) + '%'"></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Minim salah sasaran saat retensi</div>
+                        <div class="text-lg font-semibold text-slate-950 mt-2 leading-tight">Kedisiplinan Bayar</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Berpengaruh <span class="font-mono font-semibold text-slate-700">45,9%</span> terhadap risiko berhenti</div>
                     </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-                <!-- Doughnut Chart: Retained vs Churned -->
                 <div class="surface p-5 sm:p-6 lg:col-span-4 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
-                        <h2 class="text-sm font-semibold text-slate-900">Proporsi Pelanggan Aktif vs Berhenti</h2>
+                        <h2 class="text-sm font-semibold text-slate-900">Proporsi Aktif vs Berhenti</h2>
                         <p class="text-xs text-slate-500 mt-0.5">Dari 1.445 pelanggan dengan riwayat lengkap.</p>
                     </div>
                     <div class="h-64 flex items-center justify-center"><canvas id="chartChurnRatio"></canvas></div>
                 </div>
 
-                <!-- Horizontal Bar Chart: Plain-Language Business Drivers -->
                 <div class="surface p-5 sm:p-6 lg:col-span-8 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
                         <h2 class="text-sm font-semibold text-slate-900">Faktor Paling Memengaruhi Pelanggan Berhenti (%)</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Indikator operasional utama yang paling kuat memberi sinyal sebelum pelanggan memutus layanan.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Indikator operasional utama yang memberi sinyal sebelum pelanggan memutus layanan.</p>
                     </div>
                     <div class="h-64"><canvas id="chartChurnImp"></canvas></div>
-                    <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
-                        <span class="font-semibold text-slate-900">Aksi CS &amp; Finance:</span> Penurunan <span class="font-semibold">kedisiplinan bayar (45,9%)</span> dan <span class="font-semibold">tagihan yang berulang kali diterbitkan ulang (13,0%)</span> adalah sinyal terkuat pelanggan akan berhenti. Segera lakukan follow-up retensi sebelum isolir.
+                    <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div>
+                            <span class="font-semibold text-slate-900">Aksi CS &amp; Finance:</span> Penurunan <span class="font-semibold">kedisiplinan bayar</span> &amp; <span class="font-semibold">tagihan terbit ulang</span> adalah tanda terkuat pelanggan akan berhenti.
+                        </div>
+                        <button type="button" @click="custFilter = 'churn'; switchTab('customers')"
+                                class="px-3 py-1.5 rounded-md bg-rose-700 hover:bg-rose-800 text-white font-semibold shrink-0 cursor-pointer transition">
+                            Lihat Daftar Rawan &rarr;
+                        </button>
                     </div>
                 </div>
             </div>
@@ -715,27 +614,27 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Ketepatan Prediksi Tanggal Bayar</span>
-                            <button type="button" @click="openStatInfo('sched_acc')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
-                        </div>
-                        <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5" x-text="data.notification_schedule.within_3days_pct + '%'"></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Tepat dalam rentang &plusmn;3 hari dari tanggal bayar aktual</div>
-                    </div>
-                    <div class="p-4 sm:p-5">
-                        <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Konsentrasi Periode Gajian</span>
-                            <button type="button" @click="openStatInfo('sched_payday')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <button type="button" @click="openStatInfo('sched_payday')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">75,5%</div>
-                        <div class="text-[11px] text-slate-500 mt-1">Pelunasan terjadi di Tgl 1&ndash;5 (61,2%) &amp; Tgl 26&ndash;31 (14,2%)</div>
+                        <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5">75,5%</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Tgl 1&ndash;5 (61,2%) &amp; Tgl 26&ndash;31 (14,2%)</div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Strategi Operasional Disarankan</span>
-                            <button type="button" @click="openStatInfo('sched_strategy')" class="w-4 h-4 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan statistik"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                            <span class="text-[11px] font-medium text-slate-500">Periode Paling Sepi Bayar</span>
+                            <button type="button" @click="openStatInfo('sched_low')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-sm font-semibold text-slate-900 mt-1.5">Kirim Pengingat WA Personal di H-1</div>
-                        <div class="text-[11px] text-slate-500 mt-1">Hemat biaya WhatsApp API &amp; cegah pelanggan merasa dispam</div>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">Tgl 6&ndash;10</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Hanya 2,3% pelunasan &mdash; hindari blast massal</div>
+                    </div>
+                    <div class="p-4 sm:p-5">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[11px] font-medium text-slate-500">Strategi Disarankan</span>
+                            <button type="button" @click="openStatInfo('sched_strategy')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                        </div>
+                        <div class="text-sm font-semibold text-slate-900 mt-2">Kirim WA Personal di H-1</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Hemat biaya WA API &amp; cegah pelanggan merasa dispam</div>
                     </div>
                 </div>
             </div>
@@ -744,7 +643,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 pb-3.5 mb-4 border-b border-slate-100">
                     <div>
                         <h2 class="text-sm font-semibold text-slate-900">Pola Tanggal Kebiasaan Bayar Pelanggan dalam Sebulan</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Warna biru menandai periode puncak gajian; arahkan kursor ke batang untuk melihat persentase kontribusi.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Warna biru menandai periode puncak gajian; arahkan kursor ke batang untuk melihat porsi kontribusi.</p>
                     </div>
                     <div class="flex items-center gap-4 text-[11px] font-medium text-slate-600 shrink-0">
                         <span class="inline-flex items-center gap-1.5">
@@ -757,13 +656,13 @@
                 </div>
                 <div class="h-72"><canvas id="chartScheduleBuckets"></canvas></div>
                 <div class="mt-4 p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
-                    <span class="font-semibold text-slate-900">Rekomendasi Penjadwalan:</span> Alih-alih mengirim broadcast massal ke seluruh pelanggan di tanggal yang sama (misal Tgl 6&ndash;10 yang responsnya hanya <span class="font-mono font-semibold">2,3%</span>), sistem menjadwalkan pengingat WA personal <strong>1 hari sebelum tanggal kebiasaan bayar masing-masing pelanggan</strong>.
+                    <span class="font-semibold text-slate-900">Rekomendasi Penjadwalan:</span> Kirim pengingat WhatsApp personal <strong>1 hari sebelum tanggal kebiasaan bayar masing-masing pelanggan</strong> (ketepatan jadwal <span class="font-mono font-semibold text-[#0f5bb5]" x-text="data.notification_schedule.within_3days_pct + '%'"></span>) agar respons bayar tinggi tanpa mengganggu pelanggan.
                 </div>
             </div>
         </section>
 
         <!-- =============================================================== -->
-        <!-- TAB 6: DAFTAR PRIORITAS & REKOMENDASI PER PELANGGAN             -->
+        <!-- TAB 6: DAFTAR PRIORITAS & REKOMENDASI AKSI PER PELANGGAN        -->
         <!-- =============================================================== -->
         <section x-show="activeTab === 'customers'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
@@ -772,16 +671,14 @@
                         <div>
                             <h2 class="text-sm font-semibold text-slate-900">Daftar Prioritas &amp; Rekomendasi Aksi per Pelanggan</h2>
                             <p class="text-xs text-slate-500 mt-0.5">
-                                Menampilkan <span class="font-mono font-medium text-slate-700" x-text="filteredCustomers.length"></span> pelanggan dari 200 sampel aktif terbaru
+                                Menampilkan <span class="font-mono font-medium text-slate-700" x-text="filteredCustomers.length"></span> pelanggan siap ditindaklanjuti
                             </p>
                         </div>
                         <div class="relative w-full sm:w-72">
                             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
                             </svg>
-                            <input type="text"
-                                   x-model="custQuery"
-                                   placeholder="Cari ID pelanggan, invoice, paket..."
+                            <input type="text" x-model="custQuery" placeholder="Cari ID pelanggan, invoice, paket..."
                                    class="pl-9 pr-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 placeholder:text-slate-400 w-full focus:outline-none focus:border-[#0f5bb5] focus:ring-2 focus:ring-[#0f5bb5]/15 transition">
                         </div>
                     </div>
@@ -793,13 +690,13 @@
                                 class="px-2.5 py-1 rounded-md border font-medium cursor-pointer transition-colors">Semua Pelanggan</button>
                         <button type="button" @click="custFilter = 'late'"
                                 :class="custFilter === 'late' ? 'bg-rose-700 text-white border-rose-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'"
-                                class="px-2.5 py-1 rounded-md border font-medium cursor-pointer transition-colors">Prioritas Tagih (Risiko Telat &ge; 50%)</button>
+                                class="px-2.5 py-1 rounded-md border font-medium cursor-pointer transition-colors">Prioritas Tagih</button>
                         <button type="button" @click="custFilter = 'churn'"
                                 :class="custFilter === 'churn' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'"
-                                class="px-2.5 py-1 rounded-md border font-medium cursor-pointer transition-colors">Rawan Berhenti (&ge; 60%)</button>
+                                class="px-2.5 py-1 rounded-md border font-medium cursor-pointer transition-colors">Rawan Berhenti</button>
                         <button type="button" @click="custFilter = 'upgrade'"
                                 :class="custFilter === 'upgrade' ? 'bg-[#0f5bb5] text-white border-[#0f5bb5]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'"
-                                class="px-2.5 py-1 rounded-md border font-medium cursor-pointer transition-colors">Peluang Naik Paket (&ge; 10%)</button>
+                                class="px-2.5 py-1 rounded-md border font-medium cursor-pointer transition-colors">Peluang Upgrade</button>
                     </div>
                 </div>
 
@@ -810,10 +707,9 @@
                             <tr class="bg-slate-50/90 border-b border-slate-200 text-[10.5px] uppercase tracking-wider text-slate-500">
                                 <th class="py-3 px-4 font-semibold whitespace-nowrap">ID Pelanggan</th>
                                 <th class="py-3 px-4 font-semibold whitespace-nowrap">Paket &amp; Tagihan</th>
-                                <th class="py-3 px-4 font-semibold whitespace-nowrap">Risiko Telat</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">Status Risiko</th>
                                 <th class="py-3 px-4 font-semibold whitespace-nowrap">Est. Lunas</th>
-                                <th class="py-3 px-4 font-semibold whitespace-nowrap">Peluang Paket</th>
-                                <th class="py-3 px-4 font-semibold whitespace-nowrap">Risiko Berhenti</th>
+                                <th class="py-3 px-4 font-semibold whitespace-nowrap">Aksi Disarankan</th>
                                 <th class="py-3 px-4 font-semibold whitespace-nowrap text-right">Jadwal WA Optimal</th>
                             </tr>
                         </thead>
@@ -826,29 +722,25 @@
                                         <div class="text-slate-500 font-mono text-[11px] mt-0.5" x-text="'Rp ' + fmtNum(c.total_layanan)"></div>
                                     </td>
                                     <td class="py-3 px-4 align-middle whitespace-nowrap">
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border whitespace-nowrap"
-                                              :class="c.late_risk_pct >= 50
-                                                  ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                                  : (c.late_risk_pct >= 25
-                                                      ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                                      : 'bg-sky-50 text-[#0f5bb5] border-sky-200')">
-                                            <span x-text="c.late_risk_pct >= 50 ? 'Tinggi' : (c.late_risk_pct >= 25 ? 'Sedang' : 'Rendah')"></span>
-                                            <span class="font-mono font-normal opacity-80" x-text="c.late_risk_pct + '%'"></span>
-                                        </span>
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border whitespace-nowrap"
+                                                  :class="c.late_risk_pct >= 50
+                                                      ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                                      : (c.late_risk_pct >= 25
+                                                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                                          : 'bg-sky-50 text-[#0f5bb5] border-sky-200')"
+                                                  x-text="c.late_risk_pct >= 50 ? 'Telat: Tinggi' : (c.late_risk_pct >= 25 ? 'Telat: Sedang' : 'Lancar')"></span>
+                                            <span x-show="c.churn_risk_pct >= 60"
+                                                  class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-700 text-white whitespace-nowrap">
+                                                Rawan Berhenti
+                                            </span>
+                                        </div>
                                     </td>
                                     <td class="py-3 px-4 align-middle whitespace-nowrap font-mono font-medium text-slate-700" x-text="c.est_days_to_pay + ' hari'"></td>
-                                    <td class="py-3 px-4 align-middle whitespace-nowrap font-mono text-[11px] leading-snug">
-                                        <div class="text-[#0f5bb5] font-medium" x-text="'↑ Naik ' + c.upgrade_prob_pct + '%'"></div>
-                                        <div class="text-amber-700 font-medium mt-0.5" x-text="'↓ Turun ' + c.downgrade_prob_pct + '%'"></div>
-                                    </td>
                                     <td class="py-3 px-4 align-middle whitespace-nowrap">
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold border whitespace-nowrap"
-                                              :class="c.churn_risk_pct >= 60
-                                                  ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                                  : 'bg-slate-100 text-slate-700 border-slate-200'">
-                                            <span x-text="c.churn_risk_pct >= 60 ? 'Waspada' : 'Aman'"></span>
-                                            <span class="font-mono font-normal opacity-80" x-text="c.churn_risk_pct + '%'"></span>
-                                        </span>
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold border whitespace-nowrap"
+                                              :class="getCustomerAction(c).cls"
+                                              x-text="getCustomerAction(c).label"></span>
                                     </td>
                                     <td class="py-3 px-4 align-middle whitespace-nowrap text-right">
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#0b2240] text-white font-mono font-semibold text-[11px] whitespace-nowrap"
@@ -864,7 +756,7 @@
                 <!-- Mobile Card List -->
                 <div class="md:hidden divide-y divide-slate-200">
                     <template x-for="c in filteredCustomers" :key="'mob-' + c.customer_id">
-                        <div class="p-4 space-y-3 bg-white">
+                        <div class="p-4 space-y-2.5 bg-white">
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <div class="font-mono font-semibold text-sm text-slate-950" x-text="c.customer_id"></div>
@@ -873,23 +765,11 @@
                                 <span class="px-2 py-1 rounded bg-[#0b2240] text-white font-mono font-medium text-[10px] shrink-0"
                                       x-text="'WA Tgl ' + c.recommended_notif_day"></span>
                             </div>
-                            <div class="grid grid-cols-2 gap-3 text-[11px] pt-2.5 border-t border-slate-100">
-                                <div>
-                                    <span class="text-slate-400 block text-[10px]">Risiko Telat Bayar</span>
-                                    <span class="font-mono font-semibold" :class="c.late_risk_pct >= 50 ? 'text-rose-700' : 'text-[#0f5bb5]'" x-text="(c.late_risk_pct >= 50 ? 'Tinggi ' : 'Rendah ') + '(' + c.late_risk_pct + '%)'"></span>
-                                </div>
-                                <div>
-                                    <span class="text-slate-400 block text-[10px]">Perkiraan Lunas</span>
-                                    <span class="font-mono font-medium text-slate-800" x-text="c.est_days_to_pay + ' hari'"></span>
-                                </div>
-                                <div>
-                                    <span class="text-slate-400 block text-[10px]">Peluang Ganti Paket</span>
-                                    <span class="font-mono font-medium text-slate-700" x-text="'Naik ' + c.upgrade_prob_pct + '% · Turun ' + c.downgrade_prob_pct + '%'"></span>
-                                </div>
-                                <div>
-                                    <span class="text-slate-400 block text-[10px]">Risiko Berhenti</span>
-                                    <span class="font-mono font-semibold" :class="c.churn_risk_pct >= 60 ? 'text-rose-700' : 'text-slate-700'" x-text="(c.churn_risk_pct >= 60 ? 'Waspada ' : 'Aman ') + '(' + c.churn_risk_pct + '%)'"></span>
-                                </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-md font-semibold border"
+                                      :class="getCustomerAction(c).cls"
+                                      x-text="getCustomerAction(c).label"></span>
+                                <span class="font-mono text-slate-600" x-text="'Est. lunas ' + c.est_days_to_pay + ' hari'"></span>
                             </div>
                         </div>
                     </template>
@@ -901,18 +781,15 @@
     </div>
 
     <!-- Popup Info Statistik -->
-    <div x-show="statModal"
-         x-transition.opacity
-         x-cloak
+    <div x-show="statModal" x-transition.opacity x-cloak
          @keydown.escape.window="statModal = null"
          @click="statModal = null"
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-[1px]">
-        <div @click.stop
-             x-transition
+        <div @click.stop x-transition
              class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
             <div class="px-5 py-4 bg-gradient-to-r from-[#0b2240] to-[#0f5bb5] text-white flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-200/90" x-text="statModal?.category || 'Penjelasan Statistik'"></div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-sky-200/90" x-text="statModal?.category || 'Penjelasan'"></div>
                     <h3 class="text-sm font-semibold mt-0.5 leading-snug" x-text="statModal?.title"></h3>
                 </div>
                 <button type="button" @click="statModal = null" class="p-1 rounded-md text-sky-100/80 hover:text-white hover:bg-white/15 cursor-pointer shrink-0" aria-label="Tutup">
@@ -928,12 +805,8 @@
                     <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Apa Artinya?</div>
                     <p x-text="statModal?.meaning"></p>
                 </div>
-                <div>
-                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Sumber &amp; Cara Hitung</div>
-                    <p x-text="statModal?.source"></p>
-                </div>
                 <div class="p-3 rounded-lg bg-sky-50/80 border border-sky-200/80 text-[#0b2240]">
-                    <div class="text-[10px] font-semibold uppercase tracking-wider text-[#0f5bb5] mb-1">Manfaat &amp; Aksi Operasional</div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-[#0f5bb5] mb-1">Aksi yang Disarankan</div>
                     <p x-text="statModal?.action"></p>
                 </div>
             </div>
@@ -976,200 +849,145 @@ function psdApp() {
         chartsInitialized: {},
         statInfos: {
             ov_total: {
-                category: 'Ringkasan Dataset',
-                title: 'Total Tagihan Dianalisis',
-                value: '28.510 tagihan (95,4% Lunas)',
-                meaning: 'Jumlah seluruh riwayat tagihan layanan internet yang sudah dibersihkan dari duplikasi dan data rusak, berasal dari 1.465 pelanggan dengan total nilai transaksi Rp 5,93 Miliar.',
-                source: 'Dihitung dari tabel riwayat tagihan layanan setelah pembersihan data (27.183 lunas dan 1.327 belum bayar).',
-                action: 'Menjadi dasar kesehatan penagihan perusahaan secara menyeluruh sebelum masuk ke analisis risiko per pelanggan.'
+                category: 'Kesehatan Pendapatan',
+                title: 'Total Omzet Tagihan Lunas',
+                value: 'Rp 5,93 Miliar (95,4% Lunas)',
+                meaning: 'Total nilai tagihan internet yang berhasil tertagih dari 1.465 pelanggan (27.183 dari 28.510 tagihan lunas).',
+                action: 'Pertahankan tingkat pelunasan di atas 95% dengan fokus mencegah kenaikan tunggakan pada 4,6% sisanya.'
             },
             ov_late: {
-                category: 'Prioritas Penagihan',
+                category: 'Efisiensi Penagihan',
                 title: 'Efektivitas Prioritas Tagih (Top 5%)',
                 value: '4,2× lebih tepat dari acak',
-                meaning: 'Jika tim Finance hanya menghubungi 5% pelanggan dengan skor risiko tertinggi, jumlah kasus tunggakan yang berhasil dicegah 4,2 kali lebih banyak dibanding memilih pelanggan secara acak.',
-                source: 'Diukur dari pengujian temporal pada 9.000+ tagihan nyata menggunakan model ensemble berbasis riwayat bayar (53 kasus tunggakan tertangkap dari kelompok Top 5% risiko).',
-                action: 'Fokuskan telepon/WA pengingat lebih dulu ke daftar prioritas teratas agar tenaga admin lebih hemat dan tepat sasaran.'
+                meaning: 'Menghubungi 5% pelanggan berisiko tertinggi menangkap 4,2 kali lebih banyak kasus tunggakan dibanding menghubungi pelanggan secara acak.',
+                action: 'Gunakan menu Rekomendasi Pelanggan untuk memprioritaskan penagihan harian tim Finance.'
             },
             ov_ttp: {
                 category: 'Arus Kas (Cashflow)',
                 title: 'Rata-rata Waktu Pelunasan',
-                value: '25,4 hari (±1,6 hari)',
-                meaning: 'Rata-rata pelanggan melunasi tagihan sekitar 25 hari setelah invoice diterbitkan, dengan rata-rata selisih perkiraan sistem hanya sekitar 1,6 hari dari tanggal bayar sebenarnya.',
-                source: 'Dihitung dari 26.808 transaksi lunas menggunakan riwayat kecepatan bayar historis masing-masing pelanggan.',
-                action: 'Membantu manajemen memproyeksikan kapan kas masuk terbesar diterima setiap minggu dan bulan.'
+                value: '25,4 hari (estimasi ±1,6 hari)',
+                meaning: 'Rata-rata pembayaran diterima 25,4 hari setelah invoice diterbitkan, dengan akurasi perkiraan selisih hanya ±1,6 hari.',
+                action: 'Jadikan acuan proyeksi kas masuk bulanan agar arus kas operasional lebih terukur.'
             },
             ov_tito: {
                 category: 'Pertumbuhan Paket',
                 title: 'Pelanggan Naik Paket (Upgrade)',
-                value: '1.018 upgrade (Akurasi 97,7%)',
-                meaning: 'Dari seluruh pelanggan yang mengganti kecepatan internet antar bulan, lebih dari 92% memilih naik ke paket lebih tinggi dan hanya 87 kasus yang turun paket.',
-                source: 'Dihitung dari 27.045 perpindahan siklus tagihan bulanan dengan ketepatan prediksi model 97,7% (bebas kebocoran data).',
-                action: 'Peluang besar bagi tim Sales untuk menawarkan promo naik paket terutama dari 10–15 Mbps ke 20 Mbps.'
+                value: '1.018 upgrade (92,1%)',
+                meaning: 'Dari seluruh pelanggan yang mengganti paket, 92,1% memilih naik kecepatan dan hanya 87 kasus yang turun paket.',
+                action: 'Fokuskan promo upselling tim Sales ke segmen 10–15 Mbps menuju 20 Mbps.'
             },
             ov_sched: {
-                category: 'Penjadwalan WA Personal',
-                title: 'Ketepatan Jadwal Pengingat WA',
-                value: '83,6% tepat (±3 hari)',
-                meaning: 'Sebanyak 83,6% prediksi tanggal kebiasaan bayar pelanggan meleset paling jauh 3 hari dari tanggal pelunasan aslinya (rata-rata selisih hanya 1,5 hari), dan 75,5% pelunasan terkumpul di periode gajian.',
-                source: 'Dipelajari menggunakan pemodelan siklus melingkar 30 hari dari pola tanggal bayar historis tiap pelanggan.',
-                action: 'Jadwalkan pengingat WA personal di H-1 tanggal kebiasaan bayar pelanggan untuk mengurangi blast massal yang tidak efektif.'
+                category: 'Pola Kebiasaan Bayar',
+                title: 'Konsentrasi Bayar di Periode Gajian',
+                value: '75,5% pelunasan',
+                meaning: 'Tiga perempat pembayaran terjadi di Tgl 1–5 (61,2%) dan Tgl 26–31 (14,2%), dengan ketepatan jadwal prediksi 83,6%.',
+                action: 'Jadwalkan pengingat WhatsApp personal di H-1 tanggal kebiasaan bayar masing-masing pelanggan.'
             },
             late_top5: {
-                category: 'Risiko Telat Bayar',
+                category: 'Prioritas Penagihan',
                 title: 'Efektivitas Fokus Top 5%',
                 value: '4,2× lebih efektif (20,9% tunggakan)',
-                meaning: 'Menghubungi hanya 5% pelanggan dengan risiko tertinggi sudah menjangkau 20,9% dari seluruh tagihan bermasalah.',
-                source: 'Perbandingan porsi tunggakan yang tertangkap oleh model ensemble (20,9%) dibanding penagihan acak (5%).',
-                action: 'Ideal untuk tim penagihan kecil yang ingin hasil maksimal dengan jumlah panggilan minimal.'
+                meaning: 'Cukup menghubungi 5% pelanggan berisiko teratas, 20,9% dari seluruh potensi tunggakan sudah tertangani lebih awal.',
+                action: 'Sangat cocok untuk fokus penagihan cepat setiap awal minggu.'
             },
             late_top30: {
-                category: 'Risiko Telat Bayar',
+                category: 'Prioritas Penagihan',
                 title: 'Cakupan Fokus Top 30%',
-                value: '54,7% kasus telat tertangani',
-                meaning: 'Dengan memprioritaskan 30% pelanggan berisiko teratas, lebih dari separuh seluruh potensi keterlambatan bayar sudah terdeteksi sebelum jatuh tempo.',
-                source: 'Hasil evaluasi kumulatif uji temporal (139 dari 254 kasus telat berada di Top 30%).',
-                action: 'Gunakan batas Top 30% saat kapasitas tim penagihan sedang longgar untuk menekan angka tunggakan bulanan.'
+                value: '54,7% tunggakan tertangani',
+                meaning: 'Menjangkau 30% daftar risiko teratas sudah mengamankan lebih dari separuh seluruh potensi keterlambatan bayar.',
+                action: 'Gunakan cakupan ini menjelang tanggal jatuh tempo untuk menekan tunggakan bulanan.'
             },
             late_churn: {
-                category: 'Risiko Telat Bayar',
+                category: 'Retensi Pelanggan',
                 title: 'Korelasi Tunggakan & Berhenti',
                 value: '87,6% tagihan terakhir',
-                meaning: 'Hampir 9 dari 10 tagihan yang tidak dibayar ternyata merupakan tagihan terakhir pelanggan sebelum berhenti berlangganan.',
-                source: 'Analisis historis 1.327 tagihan tidak bayar terhadap status kelanjutan langganan bulan berikutnya.',
-                action: 'Jangan hanya menagih secara kaku — tanyakan apakah ada kendala jaringan atau harga agar pelanggan tidak berhenti.'
-            },
-            late_auc: {
-                category: 'Kualitas Prediksi',
-                title: 'Daya Pembeda Risiko',
-                value: '66,8% (Ensemble Uji Temporal)',
-                meaning: 'Mengukur seberapa baik model ensemble mengurutkan pelanggan berisiko telat di atas pelanggan yang lancar bayar sebelum tanggal jatuh tempo.',
-                source: 'Skor pengujian murni lintas waktu (data latih s.d. Jun 2025, uji Jul 2025–Sep 2026) tanpa data pasca-kejadian.',
-                action: 'Gunakan skor ini sebagai peringkat prioritas (ranking) penagihan, bukan hukuman otomatis.'
-            },
-            ttp_samples: {
-                category: 'Estimasi Waktu Lunas',
-                title: 'Riwayat Tagihan Lunas',
-                value: '26.808 transaksi',
-                meaning: 'Jumlah transaksi lunas dengan catatan waktu terbit dan waktu bayar yang valid untuk menghitung kecepatan pelunasan.',
-                source: 'Disaring dari total 27.183 tagihan lunas dengan mengeluarkan catatan tanggal anomali.',
-                action: 'Semakin banyak riwayat yang tercatat rapi, semakin akurat perkiraan arus kas bulanan.'
+                meaning: 'Hampir 9 dari 10 tagihan yang tidak dibayar ternyata merupakan tagihan terakhir sebelum pelanggan berhenti berlangganan.',
+                action: 'Saat menagih pelanggan berisiko tinggi, tanyakan juga kendala layanan agar mereka tidak berhenti.'
             },
             ttp_avg: {
-                category: 'Estimasi Waktu Lunas',
+                category: 'Arus Kas',
                 title: 'Rata-rata Lama Pelunasan',
                 value: '25,4 hari (Median 29 hari)',
-                meaning: 'Rata-rata uang masuk diterima 25,4 hari setelah invoice diterbitkan, sementara separuh pelanggan membayar di hari ke-29 atau lebih.',
-                source: 'Selisih hari antara tanggal terbit invoice dan tanggal pelunasan pada 26.808 transaksi.',
-                action: 'Gunakan angka 25–29 hari sebagai patokan siklus kas masuk (cash-in cycle) operasional.'
+                meaning: 'Rata-rata uang masuk diterima 25,4 hari setelah invoice terbit (selisih estimasi sistem hanya ±1,6 hari).',
+                action: 'Gunakan siklus 25–29 hari sebagai acuan perencanaan kas bulanan.'
             },
-            ttp_mae: {
-                category: 'Estimasi Waktu Lunas',
-                title: 'Rata-rata Selisih Prediksi',
-                value: '±1,6 hari',
-                meaning: 'Rata-rata jarak antara tanggal lunas yang diperkirakan sistem dengan tanggal pelanggan benar-benar membayar hanya sekitar 1,6 hari.',
-                source: 'Selisih absolut rata-rata pada data uji setelah menambahkan fitur riwayat kecepatan bayar tiap pelanggan.',
-                action: 'Sangat presisi untuk membantu tim Finance menyusun proyeksi kas masuk mingguan.'
+            ttp_peak: {
+                category: 'Arus Kas',
+                title: 'Puncak Uang Masuk (Hari 22–45)',
+                value: '78,4% dari total pelunasan',
+                meaning: 'Sebanyak 21.017 dari 26.808 tagihan lunas dibayarkan pada rentang hari ke-22 hingga ke-45 sejak tagihan diterbitkan.',
+                action: 'Siapkan kapasitas verifikasi Finance dan layanan CS lebih tinggi menjelang akhir siklus tagihan.'
             },
-            ttp_r2: {
-                category: 'Estimasi Waktu Lunas',
-                title: 'Daya Jelaskan Pola Bayar',
-                value: '72,4%',
-                meaning: 'Sebanyak 72,4% variasi cepat-lambatnya pelanggan melunasi tagihan dapat dijelaskan dari pola riwayat dan paket langganannya.',
-                source: 'Skor kecocokan model estimasi durasi pelunasan terhadap data uji.',
-                action: 'Menunjukkan kebiasaan bayar pelanggan cukup konsisten dari bulan ke bulan.'
-            },
-            tito_total: {
-                category: 'Perubahan Paket',
-                title: 'Total Pergantian Bulan',
-                value: '27.045 siklus',
-                meaning: 'Jumlah pasangan tagihan bulan-ke-bulan yang diamati untuk melihat apakah pelanggan bertahan, naik paket, atau turun paket.',
-                source: 'Perbandingan paket bulan berjalan terhadap paket bulan sebelumnya pada pelanggan yang sama.',
-                action: '95,9% pelanggan cenderung tetap di paket lama, sehingga penawaran upgrade perlu menargetkan segmen yang tepat.'
+            ttp_fastest: {
+                category: 'Performa Paket',
+                title: 'Paket Tercepat Lunas',
+                value: '10 Mbps (rata-rata 23,8 hari)',
+                meaning: 'Pelanggan paket 10 Mbps membayar paling cepat dibanding paket lebih besar (30–35 Mbps rata-rata 28,4–29,5 hari).',
+                action: 'Berikan pengingat lebih awal pada pelanggan paket 25–35 Mbps agar kas masuk lebih merata.'
             },
             tito_up: {
-                category: 'Perubahan Paket',
+                category: 'Pertumbuhan Paket',
                 title: 'Naik Paket (Upgrade)',
                 value: '1.018 kejadian (92,1%)',
-                meaning: 'Total kejadian pelanggan meningkatkan kapasitas bandwidth ke paket yang lebih tinggi sepanjang periode data.',
-                source: 'Transisi antar bulan dengan kecepatan paket baru lebih besar dari bulan sebelumnya.',
-                action: 'Prioritaskan kampanye upselling ke pengguna 10 Mbps & 15 Mbps yang riwayat bayarnya lancar.'
+                meaning: 'Pelanggan jauh lebih sering meningkatkan kecepatan dibanding menurunkan paket.',
+                action: 'Tawarkan promo upgrade berjenjang ke pelanggan aktif yang lancar bayar.'
             },
             tito_down: {
-                category: 'Perubahan Paket',
+                category: 'Pertumbuhan Paket',
                 title: 'Turun Paket (Downgrade)',
                 value: '87 kejadian (7,9%)',
-                meaning: 'Total kejadian pelanggan menurunkan kapasitas bandwidth ke paket yang lebih murah.',
-                source: 'Transisi antar bulan dengan kecepatan paket baru lebih kecil dari bulan sebelumnya.',
-                action: 'Pelanggan dengan peluang turun paket tinggi sebaiknya dihubungi CS untuk menjaga kepuasan sebelum mereka berhenti total.'
+                meaning: 'Kasus penurunan paket relatif kecil, umumnya terjadi pada segmen 20 Mbps ke 10 Mbps.',
+                action: 'Segera hubungi pelanggan yang berpotensi turun paket untuk menjaga kepuasan sebelum mereka berhenti.'
             },
-            tito_acc: {
-                category: 'Perubahan Paket',
-                title: 'Ketepatan Prediksi Paket',
-                value: '97,7%',
-                meaning: 'Tingkat ketepatan sistem dalam memprediksi apakah pelanggan akan tetap, naik paket, atau turun paket di bulan berikutnya.',
-                source: 'Persentase tebakan benar pada data uji menggunakan fitur riwayat bulan sebelumnya (bebas bocoran data).',
-                action: 'Dapat dipakai langsung oleh tim Sales untuk memilih target penawaran promo naik paket.'
+            tito_top: {
+                category: 'Target Promo Sales',
+                title: 'Jalur Upgrade Terlaris',
+                value: '15 Mbps → 20 Mbps (405 kali)',
+                meaning: 'Perpindahan dari 15 Mbps ke 20 Mbps adalah jalur upgrade paling populer, disusul 10 Mbps ke 15 Mbps (282 kali).',
+                action: 'Jadikan pelanggan paket 10–15 Mbps sebagai target utama kampanye upselling.'
             },
             churn_retained: {
-                category: 'Retensi Pelanggan',
+                category: 'Retensi',
                 title: 'Pelanggan Tetap Aktif',
                 value: '565 pelanggan (39,1%)',
-                meaning: 'Jumlah pelanggan dari dataset historis yang masih terus aktif berlangganan hingga akhir periode pengamatan.',
-                source: 'Pelanggan yang tetap memiliki tagihan aktif pada periode terbaru.',
-                action: 'Pertahankan kualitas layanan dan apresiasi pelanggan loyal agar tingkat retensi terus meningkat.'
+                meaning: 'Pelanggan yang terus aktif berlangganan dari total 1.445 pelanggan historis yang diamati.',
+                action: 'Jaga stabilitas jaringan dan layanan purna jual untuk mempertahankan pelanggan loyal.'
             },
             churn_lost: {
-                category: 'Retensi Pelanggan',
+                category: 'Retensi',
                 title: 'Pelanggan Berhenti',
                 value: '880 pelanggan (60,9%)',
-                meaning: 'Akumulasi seluruh pelanggan yang pernah berhenti berlangganan sepanjang seluruh rentang tahun data historis.',
-                source: 'Pelanggan yang sudah tidak lagi memiliki tagihan pada bulan-bulan terakhir periode pengamatan.',
-                action: 'Pelajari faktor pendorongnya (kedisiplinan bayar & tagihan terbit ulang) untuk mencegah kehilangan pelanggan baru.'
+                meaning: 'Akumulasi pelanggan yang berhenti berlangganan sepanjang seluruh periode historis data.',
+                action: 'Lakukan follow-up dini pada pelanggan berstatus "Rawan Berhenti" sebelum mereka memutus layanan.'
             },
-            churn_auc: {
-                category: 'Retensi Pelanggan',
-                title: 'Ketepatan Deteksi Risiko Berhenti',
-                value: '99,5%',
-                meaning: 'Kemampuan sistem membedakan pelanggan yang akan tetap aktif dengan pelanggan yang berisiko berhenti berlangganan.',
-                source: 'Evaluasi pemisahan risiko pada 1.445 pelanggan dengan riwayat tagihan matang.',
-                action: 'Segera tindak lanjuti pelanggan berstatus "Waspada" di menu Rekomendasi Pelanggan.'
-            },
-            churn_f1: {
-                category: 'Retensi Pelanggan',
-                title: 'Keseimbangan Deteksi',
-                value: '98,0%',
-                meaning: 'Menunjukkan sistem tidak hanya tajam menangkap pelanggan yang akan berhenti, tetapi juga sangat jarang salah menandai pelanggan yang aman.',
-                source: 'Kombinasi ketepatan dan cakupan deteksi pada pengujian data retensi.',
-                action: 'Tim CS bisa langsung memercayai daftar "Rawan Berhenti" tanpa membuang waktu menghubungi pelanggan yang tidak bermasalah.'
-            },
-            sched_acc: {
-                category: 'Jadwal Pengingat WA',
-                title: 'Ketepatan Prediksi Tanggal Bayar',
-                value: '83,6% (rentang ±3 hari)',
-                meaning: 'Lebih dari 8 dari 10 transaksi berhasil diprediksi tanggal bayarnya dalam jarak maksimal 3 hari dari tanggal pelunasan aktual.',
-                source: 'Pengujian model siklus melingkar 30 hari terhadap 26.808 transaksi historis (rata-rata selisih hanya 1,5 hari).',
-                action: 'Gunakan tanggal prediksi ini sebagai acuan pengiriman pengingat WA personal di H-1.'
+            churn_driver: {
+                category: 'Penyebab Berhenti',
+                title: 'Pemicu Utama Berhenti',
+                value: 'Kedisiplinan Bayar (45,9%)',
+                meaning: 'Penurunan rasio pelunasan dan tagihan yang berulang kali diterbitkan ulang (13,0%) adalah sinyal terkuat pelanggan akan berhenti.',
+                action: 'Begitu pelanggan mulai menunggak atau tagihannya terbit ulang, segera lakukan pendekatan retensi CS.'
             },
             sched_payday: {
                 category: 'Jadwal Pengingat WA',
                 title: 'Konsentrasi Periode Gajian',
                 value: '75,5% pelunasan',
-                meaning: 'Tiga perempat dari seluruh pembayaran pelanggan terkumpul di awal bulan (Tgl 1–5: 61,2%) dan akhir bulan (Tgl 26–31: 14,2%).',
-                source: 'Agregasi tanggal pelunasan aktual dari 26.808 tagihan lunas.',
-                action: 'Hindari blast massal di Tgl 6–10 (respons hanya 2,3%) dan fokuskan pengingat di sekitar periode gajian.'
+                meaning: 'Sebagian besar pembayaran terjadi di awal bulan (Tgl 1–5: 61,2%) dan akhir bulan (Tgl 26–31: 14,2%).',
+                action: 'Pusatkan aktivitas penagihan dan pengingat WA di sekitar tanggal gajian pelanggan.'
+            },
+            sched_low: {
+                category: 'Jadwal Pengingat WA',
+                title: 'Periode Paling Sepi Bayar',
+                value: 'Tgl 6–10 (hanya 2,3%)',
+                meaning: 'Sangat sedikit pelanggan yang melunasi tagihan di rentang tanggal 6–10.',
+                action: 'Hindari pengiriman broadcast tagihan massal di tanggal ini agar tidak memboroskan biaya WA API.'
             },
             sched_strategy: {
                 category: 'Jadwal Pengingat WA',
                 title: 'Strategi Pengingat WA Personal (H-1)',
-                value: 'Personal di H-1 kebiasaan bayar',
-                meaning: 'Setiap pelanggan menerima pesan pengingat 1 hari sebelum tanggal biasanya ia melunasi tagihan, bukan disamaratakan ke semua pelanggan.',
-                source: 'Rekomendasi operasional dari kombinasi pola gajian dan prediksi tanggal bayar per pelanggan.',
-                action: 'Mengurangi risiko nomor WA diblokir/dianggap spam sekaligus menekan biaya pengiriman pesan WhatsApp Business API.'
+                value: 'H-1 kebiasaan bayar (tepat 83,6%)',
+                meaning: 'Setiap pelanggan menerima pengingat 1 hari sebelum tanggal biasanya ia membayar, dengan tingkat ketepatan jadwal 83,6% (±3 hari).',
+                action: 'Gunakan kolom "Jadwal WA Optimal" di menu Rekomendasi Pelanggan sebagai jadwal kirim harian.'
             }
-        },
-        openStatInfo(key) {
-            this.statModal = this.statInfos[key] || null;
         },
         modelMenus: [
             { id: 'late', num: '01', label: 'Risiko Telat Bayar' },
@@ -1181,70 +999,88 @@ function psdApp() {
         tabGuides: {
             overview: {
                 title: 'Ringkasan Eksekutif & Kesehatan Pembayaran',
-                about: 'Menyajikan gambaran besar performa pembayaran dari 28.510 tagihan bersih (1.465 pelanggan, total omzet Rp 5,93 Miliar) agar manajemen langsung melihat tren pelunasan, rasio tunggakan, dan 5 fokus perbaikan operasional.',
+                about: 'Gambaran besar performa penagihan, tren tunggakan bulanan, dan 5 fokus utama yang langsung bisa ditindaklanjuti manajemen Finance, CS, dan Sales.',
                 insights: [
-                    'Tingkat pelunasan bulanan stabil di 95%–98%, namun rasio tunggakan perlahan naik ke 4,8% sehingga penagihan terarah perlu diutamakan.',
+                    'Pelunasan bulanan stabil di 95%–98%, namun tren tunggakan naik ke 4,8% sehingga penagihan terarah perlu diprioritaskan.',
                     'Menghubungi Top 5% pelanggan berisiko tinggi 4,2x lebih efektif dibanding penagihan acak.',
-                    '75,5% pelunasan terjadi di periode gajian (awal & akhir bulan), sehingga pengingat WA sebaiknya dijadwalkan personal.'
+                    '75,5% pelunasan terjadi di periode gajian — pengingat WA personal di H-1 jauh lebih efektif daripada blast massal.'
                 ]
             },
             late: {
-                title: '1. Prioritas Penagihan & Risiko Keterlambatan Bayar',
-                about: 'Membantu tim Finance menentukan urutan pelanggan yang paling berisiko menunggak sebelum jatuh tempo, sehingga tenaga penagihan fokus ke pelanggan yang benar-benar membutuhkan follow-up.',
+                title: '1. Prioritas Penagihan & Risiko Telat Bayar',
+                about: 'Menentukan urutan pelanggan yang paling perlu dihubungi duluan sebelum jatuh tempo agar tenaga tim Finance lebih efisien.',
                 insights: [
-                    'Fokus ke 20% pelanggan berisiko tertinggi sudah menjangkau 46,1% dari seluruh potensi tunggakan.',
-                    'Data pasca-kejadian (status kirim notif & denda) tidak dipakai agar prediksi murni bekerja sebelum jatuh tempo.',
-                    '87,6% tagihan tidak bayar merupakan sinyal terakhir sebelum pelanggan berhenti — penagihan dini juga menjaga retensi.'
+                    'Fokus ke 5% pelanggan risiko teratas sudah menjangkau 20,9% potensi tunggakan (4,2x lebih efektif).',
+                    '87,6% tagihan tidak bayar merupakan sinyal terakhir sebelum pelanggan berhenti.',
+                    'Gunakan tombol di bawah tabel untuk langsung membuka daftar pelanggan prioritas.'
                 ]
             },
             ttp: {
-                title: '2. Estimasi Lama Waktu Pelunasan Tagihan',
-                about: 'Memperkirakan berapa hari pelanggan melunasi tagihan sejak invoice terbit, membantu manajemen keuangan memproyeksikan arus kas masuk (cashflow) mingguan dan bulanan.',
+                title: '2. Estimasi Arus Kas & Waktu Pelunasan',
+                about: 'Memperkirakan kapan uang masuk terbesar diterima setiap bulan dan membandingkan kecepatan pelunasan antar paket internet.',
                 insights: [
-                    'Rata-rata pelunasan berada di 25,4 hari (nilai tengah 29 hari) dengan rata-rata selisih estimasi hanya ±1,6 hari.',
-                    'Sebanyak 78,4% tagihan dilunasi pada hari ke-22 sampai ke-45 sejak tagihan diterbitkan.',
-                    'Pelanggan paket 10 Mbps cenderung melunasi lebih cepat (23,8 hari) dibanding paket 30–35 Mbps (28,4–29,5 hari).'
+                    'Rata-rata pelunasan berada di 25,4 hari (median 29 hari) sejak tagihan diterbitkan.',
+                    '78,4% penerimaan masuk pada rentang hari ke-22 sampai ke-45.',
+                    'Paket 10 Mbps paling cepat lunas (23,8 hari), sedangkan paket 30–35 Mbps cenderung bayar di akhir siklus (28,4–29,5 hari).'
                 ]
             },
             tito: {
-                title: '3. Analisis Perubahan Paket (Naik / Turun Kecepatan)',
-                about: 'Memetakan pola perpindahan paket internet pelanggan antar bulan untuk menemukan peluang penawaran naik paket (upselling) sekaligus mengantisipasi penurunan paket.',
+                title: '3. Peluang Perubahan Paket (Naik / Turun)',
+                about: 'Memetakan tren perpindahan kecepatan internet pelanggan untuk mendukung strategi promo upselling tim Sales.',
                 insights: [
-                    'Dari 1.105 kejadian ganti paket, 92,1% (1.018 kasus) adalah naik paket dan hanya 7,9% (87 kasus) turun paket.',
-                    'Jalur upgrade tersibuk adalah 15 Mbps ke 20 Mbps (405x) dan 10 Mbps ke 15 Mbps (282x).',
-                    'Tim Sales dapat menargetkan promo upgrade secara khusus ke segmen pelanggan 10–15 Mbps yang aktif.'
+                    '92,1% perubahan paket adalah naik kecepatan (1.018 upgrade vs 87 downgrade).',
+                    'Jalur upgrade tersibuk adalah 15 → 20 Mbps (405x) dan 10 → 15 Mbps (282x).',
+                    'Fokuskan penawaran promo upgrade ke pelanggan aktif 10–15 Mbps.'
                 ]
             },
             churn: {
-                title: '4. Deteksi Dini & Pencegahan Pelanggan Berhenti',
-                about: 'Mengidentifikasi faktor operasional utama yang memicu pelanggan berhenti berlangganan agar tim CS dan NOC dapat melakukan pencegahan lebih awal.',
+                title: '4. Retensi & Pencegahan Pelanggan Berhenti',
+                about: 'Menampilkan rasio pelanggan aktif vs berhenti serta faktor operasional terkuat yang memberi tanda sebelum pelanggan memutus layanan.',
                 insights: [
-                    'Ketepatan sistem mengenali pelanggan berisiko berhenti mencapai 99,5%.',
-                    'Faktor paling dominan adalah penurunan kedisiplinan bayar (45,9%) dan tagihan yang berulang kali diterbitkan ulang (13,0%).',
-                    'Pelanggan dengan tanda-tanda ini perlu segera dihubungi tim CS untuk pengecekan kendala layanan atau opsi paket.'
+                    'Penurunan kedisiplinan bayar (45,9%) dan tagihan terbit ulang (13,0%) adalah sinyal terkuat pelanggan akan berhenti.',
+                    'Pelanggan berstatus "Rawan Berhenti" sebaiknya segera dihubungi CS sebelum terkena isolir.'
                 ]
             },
             schedule: {
                 title: '5. Jadwal Pengiriman Pengingat WhatsApp Optimal',
-                about: 'Memetakan tanggal kebiasaan bayar masing-masing pelanggan (mengikuti pola gajian) agar pengingat WhatsApp dikirim di waktu paling efektif (H-1) tanpa mengganggu pelanggan.',
+                about: 'Menentukan waktu terbaik mengirim pengingat tagihan sesuai pola tanggal gajian pelanggan agar respons tinggi dan hemat biaya WA API.',
                 insights: [
-                    '83,6% jadwal bayar pelanggan berhasil diprediksi tepat dalam rentang ±3 hari (rata-rata selisih hanya 1,5 hari).',
-                    'Puncak pelunasan terjadi di Tgl 1–5 (61,2%) dan Tgl 26–31 (14,2%), sedangkan Tgl 6–10 sangat rendah (2,3%).',
-                    'Pengiriman personal di H-1 menghemat biaya WhatsApp Business API sekaligus meningkatkan respons bayar.'
+                    '75,5% pelunasan terkumpul di Tgl 1–5 (61,2%) dan Tgl 26–31 (14,2%).',
+                    'Hindari blast massal di Tgl 6–10 karena responsnya hanya 2,3%.',
+                    'Kirim pengingat personal di H-1 tanggal kebiasaan bayar masing-masing pelanggan.'
                 ]
             },
             customers: {
                 title: 'Daftar Prioritas & Rekomendasi Aksi per Pelanggan',
-                about: 'Menggabungkan seluruh hasil analisis ke dalam daftar kerja harian yang bisa langsung dipakai tim Finance, CS, dan Sales lengkap dengan filter cepat prioritas.',
+                about: 'Daftar kerja harian yang langsung menunjukkan aksi terbaik untuk setiap pelanggan beserta jadwal kirim pengingat WhatsApp paling efektif.',
                 insights: [
-                    'Gunakan filter "Prioritas Tagih" untuk langsung melihat pelanggan dengan risiko telat bayar tinggi.',
-                    'Gunakan filter "Rawan Berhenti" untuk tindakan retensi tim CS.',
-                    'Kolom "Jadwal Kirim WA Terbaik" memberi tanggal spesifik H-1 yang paling cocok untuk tiap pelanggan.'
+                    'Gunakan filter cepat untuk memilah tugas Finance (Prioritas Tagih), CS (Rawan Berhenti), dan Sales (Peluang Upgrade).',
+                    'Kolom "Aksi Disarankan" merangkum langkah konkret tanpa perlu membaca banyak angka teknis.'
                 ]
             }
         },
         get currentGuide() {
             return this.tabGuides[this.activeTab] || this.tabGuides.overview;
+        },
+
+        openStatInfo(key) {
+            this.statModal = this.statInfos[key] || null;
+        },
+
+        getCustomerAction(c) {
+            if (Number(c.churn_risk_pct) >= 60 && Number(c.late_risk_pct) >= 50) {
+                return { label: 'Hubungi Segera & Retensi CS', cls: 'bg-rose-50 text-rose-800 border-rose-200' };
+            }
+            if (Number(c.late_risk_pct) >= 50) {
+                return { label: 'Prioritas Follow-up Tagihan', cls: 'bg-rose-50 text-rose-800 border-rose-200' };
+            }
+            if (Number(c.churn_risk_pct) >= 60) {
+                return { label: 'Follow-up Retensi CS', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
+            }
+            if (Number(c.upgrade_prob_pct) >= 10) {
+                return { label: 'Tawarkan Promo Upgrade', cls: 'bg-sky-50 text-[#0f5bb5] border-sky-200' };
+            }
+            return { label: 'Kirim Pengingat WA Rutin', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
         },
 
         init() {
@@ -1285,9 +1121,6 @@ function psdApp() {
             if (this.chartsInitialized[tab]) return;
             this.chartsInitialized[tab] = true;
 
-            // ---------------------------------------------------------------
-            // TAB 0: COMBO CHART (Bar: Tagihan Lunas + Line: % Belum Bayar)
-            // ---------------------------------------------------------------
             if (tab === 'overview') {
                 const t = this.data.monthly_trend;
                 new Chart(document.getElementById('chartMonthlyTrend'), {
@@ -1340,11 +1173,7 @@ function psdApp() {
                             }
                         },
                         scales: {
-                            x: {
-                                grid: { display: false },
-                                border: { color: '#cbd5e1' },
-                                ticks: { font: TICK_FONT }
-                            },
+                            x: { grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: TICK_FONT } },
                             y: {
                                 position: 'left',
                                 title: { display: true, text: 'Jumlah Tagihan Lunas', font: { size: 11, weight: '600' }, color: '#475569' },
@@ -1366,9 +1195,6 @@ function psdApp() {
                 });
             }
 
-            // ---------------------------------------------------------------
-            // TAB 1: CUMULATIVE GAIN CURVE + PREDICTION IMPROVEMENT LINE
-            // ---------------------------------------------------------------
             if (tab === 'late') {
                 const lift = this.data.late_payment.report_metrics.lift_table;
                 const labels = ['0%', ...lift.map(r => 'Top ' + r.top)];
@@ -1381,7 +1207,7 @@ function psdApp() {
                         labels,
                         datasets: [
                             {
-                                label: 'Prioritas Sistem (% Tunggakan Tertangkap)',
+                                label: 'Prioritas Sistem (% Tunggakan Tertangani)',
                                 data: modelCapture,
                                 borderColor: '#0f5bb5',
                                 backgroundColor: 'rgba(15, 91, 181, 0.14)',
@@ -1409,11 +1235,7 @@ function psdApp() {
                         interaction: { mode: 'index', intersect: false },
                         plugins: {
                             legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
-                            tooltip: {
-                                callbacks: {
-                                    label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%`
-                                }
-                            }
+                            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%` } }
                         },
                         scales: {
                             x: {
@@ -1425,52 +1247,7 @@ function psdApp() {
                             y: {
                                 min: 0,
                                 max: 70,
-                                title: { display: true, text: '% Potensi Tunggakan Tertangkap', font: { size: 11, weight: '600' } },
-                                grid: { color: GRID_COLOR, borderDash: [3, 3] },
-                                border: { display: false },
-                                ticks: { font: TICK_FONT, callback: v => v + '%' }
-                            }
-                        }
-                    }
-                });
-
-                new Chart(document.getElementById('chartPredictionProgress'), {
-                    type: 'bar',
-                    data: {
-                        labels: [
-                            'Data Dasar Tagihan',
-                            '+ Riwayat Kebiasaan Bayar',
-                            '+ Penyesuaian Model Final'
-                        ],
-                        datasets: [{
-                            label: 'Daya Pembeda Risiko (%)',
-                            data: [60.9, 64.3, 68.9],
-                            backgroundColor: ['#94a3b8', '#45bfd0', '#0f5bb5'],
-                            borderRadius: 6,
-                            barThickness: 38
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { display: false },
-                            tooltip: {
-                                callbacks: {
-                                    label: ctx => `Skor Ketepatan Peringkat Risiko: ${ctx.parsed.y}%`
-                                }
-                            }
-                        },
-                        scales: {
-                            x: {
-                                grid: { display: false },
-                                border: { color: '#cbd5e1' },
-                                ticks: { font: { size: 11, weight: '500' } }
-                            },
-                            y: {
-                                min: 50,
-                                max: 75,
-                                title: { display: true, text: 'Daya Pembeda Risiko (%)', font: { size: 11, weight: '600' } },
+                                title: { display: true, text: '% Potensi Tunggakan Tertangani', font: { size: 11, weight: '600' } },
                                 grid: { color: GRID_COLOR, borderDash: [3, 3] },
                                 border: { display: false },
                                 ticks: { font: TICK_FONT, callback: v => v + '%' }
@@ -1480,9 +1257,6 @@ function psdApp() {
                 });
             }
 
-            // ---------------------------------------------------------------
-            // TAB 2: DISTRIBUTION HISTOGRAM + SORTED HORIZONTAL BAR BY PAKET
-            // ---------------------------------------------------------------
             if (tab === 'ttp') {
                 const dist = this.data.time_to_pay.distribution;
                 const totalDist = dist.reduce((s, x) => s + Number(x.count || 0), 0) || 1;
@@ -1513,26 +1287,13 @@ function psdApp() {
                             }
                         },
                         scales: {
-                            x: {
-                                title: { display: true, text: 'Rentang Waktu Pelunasan', font: { size: 11, weight: '600' } },
-                                grid: { display: false },
-                                border: { color: '#cbd5e1' },
-                                ticks: { font: TICK_FONT }
-                            },
-                            y: {
-                                title: { display: true, text: 'Jumlah Tagihan', font: { size: 11, weight: '600' } },
-                                grid: { color: GRID_COLOR, borderDash: [3, 3] },
-                                border: { display: false },
-                                ticks: { font: TICK_FONT }
-                            }
+                            x: { title: { display: true, text: 'Rentang Waktu Pelunasan', font: { size: 11, weight: '600' } }, grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: TICK_FONT } },
+                            y: { title: { display: true, text: 'Jumlah Tagihan', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT } }
                         }
                     }
                 });
 
-                // Sort bandwidth numerically (10 -> 15 -> 20 -> 25 -> 30 -> 35 Mbps)
-                const bw = [...this.data.time_to_pay.by_bandwidth].sort((a, b) => {
-                    return (parseFloat(a.bw) || 0) - (parseFloat(b.bw) || 0);
-                });
+                const bw = [...this.data.time_to_pay.by_bandwidth].sort((a, b) => (parseFloat(a.bw) || 0) - (parseFloat(b.bw) || 0));
                 new Chart(document.getElementById('chartTtpBw'), {
                     type: 'bar',
                     data: {
@@ -1561,27 +1322,13 @@ function psdApp() {
                             }
                         },
                         scales: {
-                            x: {
-                                min: 0,
-                                max: 35,
-                                title: { display: true, text: 'Rata-rata Lama Pelunasan (Hari)', font: { size: 11, weight: '600' } },
-                                grid: { color: GRID_COLOR, borderDash: [3, 3] },
-                                border: { display: false },
-                                ticks: { font: TICK_FONT, callback: v => v + ' hr' }
-                            },
-                            y: {
-                                grid: { display: false },
-                                border: { color: '#cbd5e1' },
-                                ticks: { font: TICK_FONT }
-                            }
+                            x: { min: 0, max: 35, title: { display: true, text: 'Rata-rata Lama Pelunasan (Hari)', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT, callback: v => v + ' hr' } },
+                            y: { grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: TICK_FONT } }
                         }
                     }
                 });
             }
 
-            // ---------------------------------------------------------------
-            // TAB 3: DOUGHNUT (NAIK VS TURUN) + HORIZONTAL BAR (TOP PATHS)
-            // ---------------------------------------------------------------
             if (tab === 'tito') {
                 const up = this.data.package_tito.upgrade_count;
                 const down = this.data.package_tito.downgrade_count;
@@ -1591,12 +1338,7 @@ function psdApp() {
                     type: 'doughnut',
                     data: {
                         labels: ['Naik Paket (Upgrade)', 'Turun Paket (Downgrade)'],
-                        datasets: [{
-                            data: [up, down],
-                            backgroundColor: ['#0f5bb5', '#d97706'],
-                            borderWidth: 2,
-                            borderColor: '#ffffff'
-                        }]
+                        datasets: [{ data: [up, down], backgroundColor: ['#0f5bb5', '#d97706'], borderWidth: 2, borderColor: '#ffffff' }]
                     },
                     options: {
                         responsive: true,
@@ -1639,32 +1381,19 @@ function psdApp() {
                                 callbacks: {
                                     label: ctx => {
                                         const row = paths[ctx.dataIndex];
-                                        const jenis = row.type === 'Upgrade' ? 'Naik Paket' : 'Turun Paket';
-                                        return `${jenis}: ${ctx.parsed.x} kali`;
+                                        return `${row.type === 'Upgrade' ? 'Naik Paket' : 'Turun Paket'}: ${ctx.parsed.x} kali`;
                                     }
                                 }
                             }
                         },
                         scales: {
-                            x: {
-                                title: { display: true, text: 'Jumlah Kejadian Perpindahan', font: { size: 11, weight: '600' } },
-                                grid: { color: GRID_COLOR, borderDash: [3, 3] },
-                                border: { display: false },
-                                ticks: { font: TICK_FONT }
-                            },
-                            y: {
-                                grid: { display: false },
-                                border: { color: '#cbd5e1' },
-                                ticks: { font: TICK_FONT }
-                            }
+                            x: { title: { display: true, text: 'Jumlah Kejadian Perpindahan', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT } },
+                            y: { grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: TICK_FONT } }
                         }
                     }
                 });
             }
 
-            // ---------------------------------------------------------------
-            // TAB 4: DOUGHNUT (AKTIF VS BERHENTI) + BUSINESS DRIVERS BAR (%)
-            // ---------------------------------------------------------------
             if (tab === 'churn') {
                 const retained = this.data.churn.retained_count;
                 const churned = this.data.churn.churn_count;
@@ -1674,12 +1403,7 @@ function psdApp() {
                     type: 'doughnut',
                     data: {
                         labels: ['Tetap Aktif', 'Berhenti Berlangganan'],
-                        datasets: [{
-                            data: [retained, churned],
-                            backgroundColor: ['#0f5bb5', '#e11d48'],
-                            borderWidth: 2,
-                            borderColor: '#ffffff'
-                        }]
+                        datasets: [{ data: [retained, churned], backgroundColor: ['#0f5bb5', '#e11d48'], borderWidth: 2, borderColor: '#ffffff' }]
                     },
                     options: {
                         responsive: true,
@@ -1718,34 +1442,16 @@ function psdApp() {
                         maintainAspectRatio: false,
                         plugins: {
                             legend: { display: false },
-                            tooltip: {
-                                callbacks: {
-                                    label: ctx => `Pengaruh terhadap risiko berhenti: ${ctx.parsed.x}%`
-                                }
-                            }
+                            tooltip: { callbacks: { label: ctx => `Pengaruh terhadap risiko berhenti: ${ctx.parsed.x}%` } }
                         },
                         scales: {
-                            x: {
-                                min: 0,
-                                max: 55,
-                                title: { display: true, text: 'Kontribusi Pengaruh (%)', font: { size: 11, weight: '600' } },
-                                grid: { color: GRID_COLOR, borderDash: [3, 3] },
-                                border: { display: false },
-                                ticks: { font: TICK_FONT, callback: v => v + '%' }
-                            },
-                            y: {
-                                grid: { display: false },
-                                border: { color: '#cbd5e1' },
-                                ticks: { font: { size: 11, weight: '500' } }
-                            }
+                            x: { min: 0, max: 55, title: { display: true, text: 'Kontribusi Pengaruh (%)', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT, callback: v => v + '%' } },
+                            y: { grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: { size: 11, weight: '500' } } }
                         }
                     }
                 });
             }
 
-            // ---------------------------------------------------------------
-            // TAB 5: PAYDAY WINDOW BAR CHART WITH SHARE (%)
-            // ---------------------------------------------------------------
             if (tab === 'schedule') {
                 const b = this.data.notification_schedule.buckets;
                 const totalPay = b.reduce((s, x) => s + Number(x.count || 0), 0) || 1;
@@ -1776,18 +1482,8 @@ function psdApp() {
                             }
                         },
                         scales: {
-                            x: {
-                                title: { display: true, text: 'Kelompok Tanggal Pelunasan dalam Sebulan', font: { size: 11, weight: '600' } },
-                                grid: { display: false },
-                                border: { color: '#cbd5e1' },
-                                ticks: { font: { size: 11, weight: '500' } }
-                            },
-                            y: {
-                                title: { display: true, text: 'Jumlah Transaksi Lunas', font: { size: 11, weight: '600' } },
-                                grid: { color: GRID_COLOR, borderDash: [3, 3] },
-                                border: { display: false },
-                                ticks: { font: TICK_FONT }
-                            }
+                            x: { title: { display: true, text: 'Kelompok Tanggal Pelunasan dalam Sebulan', font: { size: 11, weight: '600' } }, grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: { size: 11, weight: '500' } } },
+                            y: { title: { display: true, text: 'Jumlah Transaksi Lunas', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT } }
                         }
                     }
                 });

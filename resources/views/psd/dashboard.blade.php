@@ -590,10 +590,31 @@
                 <div class="surface p-5 sm:p-6 lg:col-span-8 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
                         <h2 class="text-sm font-semibold text-slate-900">Faktor Paling Memengaruhi Pelanggan Berhenti (%)</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Indikator operasional utama yang memberi sinyal sebelum pelanggan memutus layanan.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Urutan indikator operasional terkuat yang memberi sinyal sebelum pelanggan memutus layanan.</p>
                     </div>
-                    <div class="h-64"><canvas id="chartChurnImp"></canvas></div>
-                    <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div class="space-y-3.5 flex-1 flex flex-col justify-center">
+                        <template x-for="(item, idx) in data.churn.feature_importance" :key="item.feature">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between gap-2 text-xs">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0"
+                                              :class="idx === 0 ? 'bg-[#0b2240] text-white' : (idx === 1 ? 'bg-sky-100 text-[#0f5bb5]' : 'bg-slate-100 text-slate-600')"
+                                              x-text="'#' + (idx + 1)"></span>
+                                        <span class="font-medium text-slate-800 truncate" x-text="featureLabelId(item.feature)"></span>
+                                    </div>
+                                    <span class="font-mono font-semibold shrink-0"
+                                          :class="idx === 0 ? 'text-[#0b2240]' : (idx === 1 ? 'text-[#0f5bb5]' : 'text-slate-700')"
+                                          x-text="(item.importance * 100).toFixed(1) + '%'"></span>
+                                </div>
+                                <div class="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-500"
+                                         :class="idx === 0 ? 'bg-[#0b2240]' : (idx === 1 ? 'bg-[#0f5bb5]' : (idx === 2 ? 'bg-[#45bfd0]' : 'bg-slate-400'))"
+                                         :style="'width: ' + Math.min(100, Math.round(item.importance * 100 / 0.55)) + '%'"></div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="mt-4 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
                             <span class="font-semibold text-slate-900">Aksi CS &amp; Finance:</span> Penurunan <span class="font-semibold">kedisiplinan bayar</span> &amp; <span class="font-semibold">tagihan terbit ulang</span> adalah tanda terkuat pelanggan akan berhenti.
                         </div>
@@ -1101,6 +1122,10 @@ function psdApp() {
             return Number(n || 0).toLocaleString('id-ID');
         },
 
+        featureLabelId(key) {
+            return FEATURE_LABELS_ID[key] || key;
+        },
+
         get filteredCustomers() {
             const q = this.custQuery.trim().toLowerCase();
             let list = this.data.customers || [];
@@ -1355,19 +1380,28 @@ function psdApp() {
                     type: 'doughnut',
                     data: {
                         labels: ['Naik Paket (Upgrade)', 'Turun Paket (Downgrade)'],
-                        datasets: [{ data: [up, down], backgroundColor: ['#0f5bb5', '#d97706'], borderWidth: 2, borderColor: '#ffffff' }]
+                        datasets: [{
+                            data: [up, down],
+                            backgroundColor: ['#0f5bb5', '#d97706'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                            hoverOffset: 8
+                        }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        cutout: '62%',
+                        cutout: '64%',
+                        layout: { padding: 10 },
                         plugins: {
-                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 11 } } },
                             tooltip: {
+                                displayColors: false,
                                 callbacks: {
+                                    title: items => items[0]?.label || '',
                                     label: ctx => {
                                         const pct = ((ctx.parsed / totalChg) * 100).toFixed(1);
-                                        return `${ctx.label}: ${Number(ctx.parsed).toLocaleString('id-ID')} kasus (${pct}%)`;
+                                        return `${Number(ctx.parsed).toLocaleString('id-ID')} kasus (${pct}%)`;
                                     }
                                 }
                             }
@@ -1420,57 +1454,30 @@ function psdApp() {
                     type: 'doughnut',
                     data: {
                         labels: ['Tetap Aktif', 'Berhenti Berlangganan'],
-                        datasets: [{ data: [retained, churned], backgroundColor: ['#0f5bb5', '#e11d48'], borderWidth: 2, borderColor: '#ffffff' }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        cutout: '62%',
-                        plugins: {
-                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
-                            tooltip: {
-                                callbacks: {
-                                    label: ctx => {
-                                        const pct = ((ctx.parsed / totalCust) * 100).toFixed(1);
-                                        return `${ctx.label}: ${Number(ctx.parsed).toLocaleString('id-ID')} pelanggan (${pct}%)`;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                });
-
-                const imp = this.data.churn.feature_importance;
-                new Chart(document.getElementById('chartChurnImp'), {
-                    type: 'polarArea',
-                    data: {
-                        labels: imp.map(x => FEATURE_LABELS_ID[x.feature] || x.feature),
                         datasets: [{
-                            label: 'Bobot Pengaruh (%)',
-                            data: imp.map(x => Number((x.importance * 100).toFixed(1))),
-                            backgroundColor: [
-                                'rgba(11, 34, 64, 0.88)',
-                                'rgba(15, 91, 181, 0.82)',
-                                'rgba(69, 191, 208, 0.80)',
-                                'rgba(56, 189, 248, 0.72)',
-                                'rgba(100, 116, 139, 0.65)',
-                                'rgba(148, 163, 184, 0.60)'
-                            ],
+                            data: [retained, churned],
+                            backgroundColor: ['#0f5bb5', '#e11d48'],
+                            borderWidth: 2,
                             borderColor: '#ffffff',
-                            borderWidth: 2
+                            hoverOffset: 8
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        cutout: '64%',
+                        layout: { padding: 10 },
                         plugins: {
-                            legend: { position: 'right', labels: { boxWidth: 11, font: { size: 11 }, padding: 10 } },
-                            tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed.r}%` } }
-                        },
-                        scales: {
-                            r: {
-                                ticks: { display: false },
-                                grid: { color: GRID_COLOR }
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 11 } } },
+                            tooltip: {
+                                displayColors: false,
+                                callbacks: {
+                                    title: items => items[0]?.label || '',
+                                    label: ctx => {
+                                        const pct = ((ctx.parsed / totalCust) * 100).toFixed(1);
+                                        return `${Number(ctx.parsed).toLocaleString('id-ID')} pelanggan (${pct}%)`;
+                                    }
+                                }
                             }
                         }
                     }

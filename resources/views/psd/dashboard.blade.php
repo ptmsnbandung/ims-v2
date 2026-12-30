@@ -115,7 +115,7 @@
             <div class="text-sky-100 font-medium">Pembayaran Layanan Internet</div>
             <div class="text-sky-200/80">
                 <span class="font-mono text-white" x-text="fmtNum(data.dataset.unique_customers)"></span> pelanggan &middot;
-                <span class="font-mono text-white">Rp 5,93 M</span>
+                <span class="font-mono text-white select-none" title="Disamarkan sementara">Rp &bull;,&bull;&bull; M</span>
             </div>
             <div class="text-[10px] text-sky-300/60 pt-1">Periode tren: Mei 2025 &ndash; Okt 2026</div>
         </div>
@@ -200,7 +200,7 @@
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
                             </button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none">Rp 5,93 M</div>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none select-none" title="Nominal disamarkan sementara">Rp &bull;,&bull;&bull; M</div>
                         <div class="text-[11px] text-slate-500">95,4% tagihan lunas</div>
                     </div>
 
@@ -877,7 +877,7 @@ function psdApp() {
             ov_total: {
                 category: 'Kesehatan Pendapatan',
                 title: 'Total Omzet Tagihan Lunas',
-                value: 'Rp 5,93 Miliar (95,4% Lunas)',
+                value: 'Rp •,•• Miliar (Disamarkan · 95,4% Lunas)',
                 meaning: 'Total nilai tagihan internet yang berhasil tertagih dari 1.465 pelanggan (27.183 dari 28.510 tagihan lunas).',
                 action: 'Pertahankan tingkat pelunasan di atas 95% dengan fokus mencegah kenaikan tunggakan pada 4,6% sisanya.'
             },

@@ -352,26 +352,32 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Efektivitas Fokus Top 5%</span>
+                            <span class="text-[11px] font-medium text-slate-500">Perlu Ditagih Segera</span>
                             <button type="button" @click="openStatInfo('late_top5')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-[#0f5bb5] mt-1.5"><span x-text="data.late_payment.report_metrics.lift_table[0].lift"></span> <span class="text-xs font-sans font-normal text-slate-500">lebih efektif</span></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Hubungi 5% teratas &rarr; <span class="font-mono text-slate-700" x-text="(data.late_payment.report_metrics.lift_table[0].recall * 100).toFixed(1) + '%'"></span> tunggakan tertangani</div>
+                        <div class="text-2xl font-semibold font-mono text-rose-700 mt-1.5">
+                            <span x-text="fmtNum(data.late_payment.risk_category_distribution['Sangat Tinggi'])"></span>
+                            <span class="text-xs font-sans font-normal text-slate-500">pelanggan</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 mt-1">Risiko Sangat Tinggi (10,2%) &middot; prioritas utama</div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
-                            <span class="text-[11px] font-medium text-slate-500">Cakupan Fokus Top 30%</span>
+                            <span class="text-[11px] font-medium text-slate-500">Perlu Dipantau</span>
                             <button type="button" @click="openStatInfo('late_top30')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="(data.late_payment.report_metrics.lift_table[3].recall * 100).toFixed(1) + '%'"></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Lebih dari separuh tunggakan dicegah sebelum jatuh tempo</div>
+                        <div class="text-2xl font-semibold font-mono text-amber-600 mt-1.5">
+                            <span x-text="fmtNum(data.late_payment.risk_category_distribution['Tinggi'])"></span>
+                            <span class="text-xs font-sans font-normal text-slate-500">pelanggan</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 mt-1">Risiko Tinggi (15,0%) &middot; ingatkan lebih awal</div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Sinyal Berhenti Berlangganan</span>
                             <button type="button" @click="openStatInfo('late_churn')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
-                        <div class="text-2xl font-semibold font-mono text-rose-700 mt-1.5">87,6%</div>
+                        <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">87,6%</div>
                         <div class="text-[11px] text-slate-500 mt-1">Tagihan tidak bayar adalah tagihan terakhir sebelum berhenti</div>
                     </div>
                     <div class="p-4 sm:p-5 bg-slate-50/60">
@@ -380,55 +386,91 @@
                             <button type="button" @click="openStatInfo('late_acc')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-emerald-700 mt-1.5" x-text="(data.late_payment.report_metrics.svm_final_roc_auc * 100).toFixed(1).replace('.', ',') + '%'"></div>
-                        <div class="text-[11px] text-slate-500 mt-1">Skor ROC-AUC pemeringkatan risiko (LightGBM)</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Skor ROC-AUC LightGBM &middot; 4,3&times; lebih tepat dari acak</div>
                     </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-                <!-- Gain Comparison Chart -->
-                <div class="surface p-5 sm:p-6 lg:col-span-7 flex flex-col">
+                <!-- Semi-Doughnut Risk Segmentation -->
+                <div class="surface p-5 sm:p-6 lg:col-span-6 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
-                        <h2 class="text-sm font-semibold text-slate-900">Hasil Penagihan: Pakai Prioritas Sistem vs Hubungi Acak</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Dengan jumlah pelanggan yang dihubungi sama, garis biru menunjukkan jauh lebih banyak tunggakan yang berhasil dicegah.</p>
+                        <h2 class="text-sm font-semibold text-slate-900">Sebaran Tingkat Risiko Telat Bayar Pelanggan</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Pengelompokan 1.465 pelanggan berdasarkan riwayat ketepatan bayar agar tim Finance langsung tahu siapa yang perlu diprioritaskan.</p>
                     </div>
-                    <div class="h-72"><canvas id="chartLiftCurve"></canvas></div>
+                    <div class="relative h-56 flex items-center justify-center">
+                        <canvas id="chartLiftCurve"></canvas>
+                        <div class="absolute bottom-3 inset-x-0 text-center pointer-events-none">
+                            <div class="text-2xl font-bold font-mono text-[#0b2240]" x-text="fmtNum(data.late_payment.risk_category_distribution['Sangat Tinggi'] + data.late_payment.risk_category_distribution['Tinggi'])"></div>
+                            <div class="text-[11px] font-medium text-slate-500">Pelanggan Perlu Perhatian (25,3%)</div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 mt-4">
+                        <div class="rounded-lg border border-rose-200/80 bg-rose-50/60 px-3 py-2 flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-rose-900"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>Sangat Tinggi</span>
+                            <span class="font-mono text-xs font-bold text-rose-700">150 <span class="font-normal text-rose-600/80">(10,2%)</span></span>
+                        </div>
+                        <div class="rounded-lg border border-amber-200/80 bg-amber-50/60 px-3 py-2 flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-900"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Tinggi</span>
+                            <span class="font-mono text-xs font-bold text-amber-700">220 <span class="font-normal text-amber-600/80">(15,0%)</span></span>
+                        </div>
+                        <div class="rounded-lg border border-sky-200/80 bg-sky-50/60 px-3 py-2 flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-sky-900"><span class="w-2.5 h-2.5 rounded-full bg-[#0f5bb5]"></span>Sedang</span>
+                            <span class="font-mono text-xs font-bold text-[#0f5bb5]">424 <span class="font-normal text-sky-700/80">(28,9%)</span></span>
+                        </div>
+                        <div class="rounded-lg border border-emerald-200/80 bg-emerald-50/60 px-3 py-2 flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-900"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Rendah (Aman)</span>
+                            <span class="font-mono text-xs font-bold text-emerald-700">671 <span class="font-normal text-emerald-600/80">(45,8%)</span></span>
+                        </div>
+                    </div>
                     <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 leading-relaxed">
-                        <span class="font-semibold text-slate-900">Contoh Membaca:</span> Cukup hubungi <span class="font-mono font-semibold text-slate-800">~73 pelanggan (5%)</span> teratas, tim sudah mencegah <span class="font-mono font-semibold text-[#0f5bb5]">21,6%</span> potensi tunggakan &mdash; dibanding hanya <span class="font-mono">5%</span> jika menghubungi acak (<span class="font-mono font-semibold text-[#0f5bb5]">4,3&times; lebih hemat tenaga</span>).
+                        <span class="font-semibold text-slate-900">Intinya:</span> Hampir separuh pelanggan (<span class="font-mono font-semibold text-emerald-700">671 orang / 45,8%</span>) rutin bayar aman. Tim Finance cukup memusatkan tenaga ke kelompok <span class="font-semibold text-rose-700">Sangat Tinggi</span> &amp; <span class="font-semibold text-amber-700">Tinggi</span>.
                     </div>
                 </div>
 
-                <!-- Actionable Priority Guide -->
-                <div class="surface p-5 sm:p-6 lg:col-span-5 flex flex-col">
+                <!-- Action Plan by Risk Level -->
+                <div class="surface p-5 sm:p-6 lg:col-span-6 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
-                        <h2 class="text-sm font-semibold text-slate-900">Panduan Target Penagihan Tim Finance</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Pilih jumlah pelanggan yang dihubungi sesuai kapasitas tim hari ini.</p>
+                        <h2 class="text-sm font-semibold text-slate-900">Rencana Aksi Penagihan Tim Finance</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Tindakan yang disarankan untuk setiap kelompok risiko agar tenaga tim lebih efisien.</p>
                     </div>
                     <div class="space-y-2.5 flex-1">
-                        <template x-for="(row, idx) in data.late_payment.report_metrics.lift_table" :key="row.top">
-                            <div class="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3 hover:border-sky-300/80 transition">
-                                <div class="flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0b2240] text-white shrink-0" x-text="'Top ' + row.top"></span>
-                                        <span class="text-xs font-semibold text-slate-900 truncate" x-text="'~' + Math.round(data.dataset.unique_customers * (parseFloat(row.top) / 100)).toLocaleString('id-ID') + ' pelanggan'"></span>
-                                    </div>
-                                    <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-[#0f5bb5] border border-sky-200 shrink-0" x-text="row.lift + ' lebih efektif'"></span>
-                                </div>
-                                <div class="mt-2 flex items-center gap-2.5">
-                                    <div class="flex-1 h-2 rounded-full bg-slate-200/80 overflow-hidden">
-                                        <div class="h-full rounded-full bg-[#0f5bb5]" :style="'width:' + Math.min(100, Math.round(row.recall * 100)) + '%'"></div>
-                                    </div>
-                                    <span class="font-mono text-xs font-bold text-slate-900 shrink-0" x-text="(row.recall * 100).toFixed(1).replace('.', ',') + '% dicegah'"></span>
-                                </div>
-                                <div class="text-[11px] text-slate-500 mt-1.5"
-                                     x-text="idx === 0 ? 'Saran: Hubungi WA/telepon langsung setiap awal minggu.' : (idx === 1 ? 'Saran: Target follow-up rutin mingguan tim Finance.' : (idx === 2 ? 'Saran: Kirim pengingat personal H-3 sebelum jatuh tempo.' : 'Saran: Fokus intensif menjelang isolir tanggal 25.'))"></div>
+                        <div class="rounded-xl border border-rose-200/80 bg-rose-50/30 p-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-rose-800">1. Risiko Sangat Tinggi &middot; 150 pelanggan</span>
+                                <span class="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Prioritas #1</span>
                             </div>
-                        </template>
+                            <p class="text-[11.5px] text-slate-600 mt-1 leading-snug">Hubungi langsung via WA/telepon setiap awal minggu. Fokus ke kelompok ini saja sudah mencegah <strong class="text-slate-900">~28%</strong> potensi tunggakan (<span class="font-mono">2,8&times;</span> lebih efektif dari acak).</p>
+                        </div>
+
+                        <div class="rounded-xl border border-amber-200/80 bg-amber-50/30 p-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-amber-800">2. Risiko Tinggi &middot; 220 pelanggan</span>
+                                <span class="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Prioritas #2</span>
+                            </div>
+                            <p class="text-[11.5px] text-slate-600 mt-1 leading-snug">Kirim pengingat personal H-3 sebelum jatuh tempo &amp; pantau jelang isolir tanggal 25. Gabungan 370 pelanggan teratas mencegah <strong class="text-slate-900">&gt;50%</strong> tunggakan.</p>
+                        </div>
+
+                        <div class="rounded-xl border border-sky-200/80 bg-sky-50/30 p-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-[#0f5bb5]">3. Risiko Sedang &middot; 424 pelanggan</span>
+                                <span class="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-[#0f5bb5]">Otomatis</span>
+                            </div>
+                            <p class="text-[11.5px] text-slate-600 mt-1 leading-snug">Cukup kirim pengingat WA otomatis di H-1 tanggal kebiasaan bayar masing-masing pelanggan, tanpa perlu telepon manual.</p>
+                        </div>
+
+                        <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-emerald-800">4. Risiko Rendah (Aman) &middot; 671 pelanggan</span>
+                                <span class="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Aman</span>
+                            </div>
+                            <p class="text-[11.5px] text-slate-600 mt-1 leading-snug">Tidak perlu penagihan manual &mdash; cukup kirim invoice bulanan rutin agar hemat tenaga tim dan biaya WA API.</p>
+                        </div>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100">
                         <button type="button" @click="custFilter = 'late'; switchTab('customers')"
                                 class="w-full py-2 px-3 rounded-lg bg-[#0b2240] hover:bg-[#0f5bb5] text-white text-xs font-semibold transition cursor-pointer">
-                            Buka Daftar Pelanggan Prioritas Tagih &rarr;
+                            Buka Daftar 150 Pelanggan Prioritas Tagih &rarr;
                         </button>
                     </div>
                 </div>
@@ -952,17 +994,17 @@ function psdApp() {
             },
             late_top5: {
                 category: 'Prioritas Penagihan',
-                title: 'Efektivitas Fokus Top 5%',
-                value: '4,33× lebih efektif (21,6% tunggakan)',
-                meaning: 'Cukup menghubungi 5% pelanggan berisiko teratas (150 pelanggan kategori Sangat Tinggi), 21,6% dari seluruh potensi tunggakan sudah tertangani lebih awal.',
-                action: 'Sangat cocok untuk fokus penagihan cepat setiap awal minggu.'
+                title: 'Pelanggan Perlu Ditagih Segera (Risiko Sangat Tinggi)',
+                value: '150 pelanggan (10,2% dari total)',
+                meaning: 'Kelompok pelanggan dengan skor risiko telat bayar paling tinggi berdasarkan riwayat tagihan sebelumnya. Menangani kelompok ini 2,8x–4,3x lebih efektif daripada penagihan acak.',
+                action: 'Hubungi langsung via WA atau telepon setiap awal minggu sebelum mendekati tanggal isolir.'
             },
             late_top30: {
                 category: 'Prioritas Penagihan',
-                title: 'Cakupan Fokus Top 30%',
-                value: '56,7% tunggakan tertangani',
-                meaning: 'Menjangkau 30% daftar risiko teratas sudah mengamankan 56,7% dari seluruh potensi keterlambatan bayar.',
-                action: 'Gunakan cakupan ini menjelang tanggal 25 untuk menekan tunggakan dan isolir bulanan.'
+                title: 'Pelanggan Perlu Dipantau (Risiko Tinggi)',
+                value: '220 pelanggan (15,0% dari total)',
+                meaning: 'Kelompok pelanggan dengan risiko telat bayar cukup tinggi. Bersama kelompok Sangat Tinggi (total 370 pelanggan), penanganannya mencegah lebih dari 50% potensi tunggakan.',
+                action: 'Kirim pengingat personal H-3 sebelum jatuh tempo dan pantau intensif menjelang tanggal 25.'
             },
             late_churn: {
                 category: 'Retensi Pelanggan',
@@ -1302,103 +1344,46 @@ function psdApp() {
             }
 
             if (tab === 'late') {
-                const lift = this.data.late_payment.report_metrics.lift_table;
-                const totalCust = Number(this.data.dataset.unique_customers || 1465);
-                const labels = lift.map(r => {
-                    const n = Math.round(totalCust * (parseFloat(r.top) / 100));
-                    return `${r.top} (~${n} plg)`;
-                });
-                const modelCapture = lift.map(r => Number((r.recall * 100).toFixed(1)));
-                const randomCapture = lift.map(r => parseFloat(r.top));
-                const liftLabelsPlugin = {
-                    id: 'liftPointLabels',
-                    afterDatasetsDraw(chart) {
-                        const { ctx } = chart;
-                        ctx.save();
-                        ctx.font = "600 11px 'JetBrains Mono', monospace";
-                        ctx.textAlign = 'center';
-                        chart.getDatasetMeta(0).data.forEach((pt, i) => {
-                            ctx.fillStyle = '#0b2240';
-                            ctx.fillText(modelCapture[i].toFixed(1).replace('.', ',') + '%', pt.x, pt.y - 12);
-                        });
-                        ctx.font = "500 10px 'JetBrains Mono', monospace";
-                        chart.getDatasetMeta(1).data.forEach((pt, i) => {
-                            ctx.fillStyle = '#64748b';
-                            ctx.fillText(randomCapture[i] + '%', pt.x, pt.y + 16);
-                        });
-                        ctx.restore();
-                    }
-                };
+                const dist = this.data.late_payment.risk_category_distribution;
+                const riskCounts = [
+                    Number(dist['Sangat Tinggi'] || 0),
+                    Number(dist['Tinggi'] || 0),
+                    Number(dist['Sedang'] || 0),
+                    Number(dist['Rendah'] || 0)
+                ];
+                const totalRisk = riskCounts.reduce((a, b) => a + b, 0) || 1;
+                const riskLabels = ['Sangat Tinggi (Tagih Segera)', 'Tinggi (Perlu Dipantau)', 'Sedang (WA Otomatis)', 'Rendah (Aman)'];
 
                 new Chart(document.getElementById('chartLiftCurve'), {
-                    type: 'line',
+                    type: 'doughnut',
                     data: {
-                        labels,
-                        datasets: [
-                            {
-                                label: 'Pakai Prioritas Sistem',
-                                data: modelCapture,
-                                borderColor: '#0f5bb5',
-                                backgroundColor: 'rgba(15, 91, 181, 0.14)',
-                                fill: true,
-                                borderWidth: 2.5,
-                                pointRadius: 5.5,
-                                pointHoverRadius: 7,
-                                pointBackgroundColor: '#0f5bb5',
-                                pointBorderColor: '#ffffff',
-                                pointBorderWidth: 2,
-                                tension: 0.25
-                            },
-                            {
-                                label: 'Hubungi Acak (Tanpa Sistem)',
-                                data: randomCapture,
-                                borderColor: '#94a3b8',
-                                borderDash: [6, 5],
-                                borderWidth: 2,
-                                pointRadius: 4,
-                                pointBackgroundColor: '#94a3b8',
-                                pointBorderColor: '#ffffff',
-                                pointBorderWidth: 1.5,
-                                fill: false
-                            }
-                        ]
+                        labels: riskLabels,
+                        datasets: [{
+                            data: riskCounts,
+                            backgroundColor: ['#e11d48', '#f59e0b', '#0f5bb5', '#059669'],
+                            borderColor: '#ffffff',
+                            borderWidth: 3,
+                            hoverOffset: 8
+                        }]
                     },
-                    plugins: [liftLabelsPlugin],
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
-                        layout: { padding: { top: 20, right: 16 } },
-                        interaction: { mode: 'index', intersect: false },
+                        rotation: -90,
+                        circumference: 180,
+                        cutout: '68%',
+                        layout: { padding: { top: 8, bottom: 4, left: 10, right: 10 } },
                         plugins: {
-                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 11 } } },
+                            legend: { display: false },
                             tooltip: {
                                 displayColors: false,
                                 callbacks: {
-                                    title: items => 'Menghubungi ' + (items[0]?.label || ''),
-                                    label: ctx => ctx.datasetIndex === 0
-                                        ? `Pakai Prioritas Sistem: ${ctx.parsed.y.toFixed(1).replace('.', ',')}% tunggakan dicegah`
-                                        : `Jika Hubungi Acak: hanya ${ctx.parsed.y}% terdeteksi`,
-                                    afterBody: items => {
-                                        const idx = items[0]?.dataIndex;
-                                        return idx !== undefined ? `Hasil: ${lift[idx].lift} lebih hemat tenaga` : '';
+                                    title: items => items[0]?.label || '',
+                                    label: ctx => {
+                                        const pct = ((ctx.parsed / totalRisk) * 100).toFixed(1).replace('.', ',');
+                                        return `${Number(ctx.parsed).toLocaleString('id-ID')} pelanggan (${pct}%)`;
                                     }
                                 }
-                            }
-                        },
-                        scales: {
-                            x: {
-                                title: { display: true, text: 'Jumlah Pelanggan yang Dihubungi', font: { size: 11, weight: '600' } },
-                                grid: { display: false },
-                                border: { color: '#cbd5e1' },
-                                ticks: { font: TICK_FONT }
-                            },
-                            y: {
-                                min: 0,
-                                max: 70,
-                                title: { display: true, text: '% Tunggakan Berhasil Dicegah', font: { size: 11, weight: '600' } },
-                                grid: { color: GRID_COLOR, borderDash: [3, 3] },
-                                border: { display: false },
-                                ticks: { font: TICK_FONT, callback: v => v + '%' }
                             }
                         }
                     }

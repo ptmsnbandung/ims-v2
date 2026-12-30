@@ -117,7 +117,7 @@
                 <span class="font-mono text-white" x-text="fmtNum(data.dataset.unique_customers)"></span> pelanggan &middot;
                 <span class="font-mono text-white select-none" title="Disamarkan sementara">Rp &bull;,&bull;&bull; M</span>
             </div>
-            <div class="text-[10px] text-sky-300/60 pt-1">Periode tren: Mei 2025 &ndash; Sep 2026</div>
+            <div class="text-[10px] text-sky-300/60 pt-1">Periode data: Jun 2022 &ndash; Okt 2026</div>
         </div>
     </aside>
 

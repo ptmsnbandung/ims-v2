@@ -475,13 +475,15 @@
                 </div>
 
                 <div class="surface p-5 sm:p-6 flex flex-col">
-                    <div class="pb-3.5 mb-4 border-b border-slate-100">
-                        <h2 class="text-sm font-semibold text-slate-900">Kecepatan Pelunasan &amp; Volume per Paket</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Posisi vertikal = rata-rata hari lunas &middot; Ukuran gelembung = banyaknya transaksi di paket tersebut.</p>
+                    <div class="pb-3.5 mb-4 border-b border-slate-100 flex items-start justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-semibold text-slate-900">Perbandingan Lama Pelunasan per Paket</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Rata-rata hari lunas tiap paket dibandingkan garis rata-rata keseluruhan (<span class="font-mono font-medium text-slate-700" x-text="Number(data.time_to_pay.avg_days).toFixed(1) + ' hr'"></span>).</p>
+                        </div>
                     </div>
                     <div class="h-72"><canvas id="chartTtpBw"></canvas></div>
                     <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
-                        <span class="font-semibold text-slate-900">Temuan Utama:</span> Paket <span class="font-semibold">10 Mbps</span> paling cepat melunasi (<span class="font-mono font-semibold">17,1 hari</span>), sedangkan paket <span class="font-semibold">30&ndash;35 Mbps</span> rata-rata lunas di <span class="font-mono font-semibold">19,0&ndash;20,1 hari</span>.
+                        <span class="font-semibold text-slate-900">Temuan Utama:</span> Paket <span class="font-semibold">10 Mbps</span> paling cepat melunasi (<span class="font-mono font-semibold text-emerald-700">17,1 hari</span>, lebih cepat 1 hari dari rata-rata), sedangkan paket <span class="font-semibold">30&ndash;35 Mbps</span> paling lambat (<span class="font-mono font-semibold text-rose-700">19,0&ndash;20,1 hari</span>).
                     </div>
                 </div>
             </div>
@@ -1330,58 +1332,109 @@ function psdApp() {
                 });
 
                 const bw = [...this.data.time_to_pay.by_bandwidth].sort((a, b) => (parseFloat(a.bw) || 0) - (parseFloat(b.bw) || 0));
-                const maxBwCount = Math.max(...bw.map(x => Number(x.count || 1)), 1);
-                const bubbleData = bw.map(x => ({
-                    x: parseFloat(x.bw) || 0,
-                    y: Number(Number(x.avg_days).toFixed(1)),
-                    r: Math.max(8, Math.round(Math.sqrt(Number(x.count || 1) / maxBwCount) * 24)),
-                    bwLabel: x.bw,
-                    count: Number(x.count || 0)
-                }));
+                const overallAvg = Number(Number(this.data.time_to_pay.avg_days).toFixed(1));
+                const bwLabels = bw.map(x => x.bw);
+                const bwDays = bw.map(x => Number(Number(x.avg_days).toFixed(1)));
+                const bwColors = bwDays.map(d => d <= overallAvg ? '#059669' : (d >= 19.5 ? '#e11d48' : '#0f5bb5'));
+                const lollipopPlugin = {
+                    id: 'ttpLollipopExtras',
+                    afterDatasetsDraw(chart) {
+                        const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+                        const avgX = x.getPixelForValue(overallAvg);
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.setLineDash([4, 4]);
+                        ctx.strokeStyle = '#64748b';
+                        ctx.lineWidth = 1.5;
+                        ctx.moveTo(avgX, top);
+                        ctx.lineTo(avgX, bottom);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        ctx.font = "600 10px 'JetBrains Mono', monospace";
+                        ctx.fillStyle = '#475569';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`Rata-rata ${overallAvg.toFixed(1).replace('.', ',')} hr`, avgX, top - 6);
+
+                        const meta = chart.getDatasetMeta(1);
+                        ctx.font = "600 11px 'JetBrains Mono', monospace";
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'middle';
+                        meta.data.forEach((pt, idx) => {
+                            ctx.fillStyle = bwColors[idx];
+                            ctx.fillText(`${bwDays[idx].toFixed(1).replace('.', ',')} hr`, pt.x + 11, pt.y);
+                        });
+                        ctx.restore();
+                    }
+                };
+
                 new Chart(document.getElementById('chartTtpBw'), {
-                    type: 'bubble',
+                    type: 'bar',
                     data: {
-                        datasets: [{
-                            label: 'Paket Internet',
-                            data: bubbleData,
-                            backgroundColor: bubbleData.map((d, i) => i === 0 ? 'rgba(15, 91, 181, 0.78)' : (i === bubbleData.length - 1 ? 'rgba(225, 29, 72, 0.72)' : 'rgba(69, 191, 208, 0.75)')),
-                            borderColor: bubbleData.map((d, i) => i === 0 ? '#0b2240' : (i === bubbleData.length - 1 ? '#be123c' : '#0f5bb5')),
-                            borderWidth: 2,
-                            hoverBorderWidth: 3
-                        }]
+                        labels: bwLabels,
+                        datasets: [
+                            {
+                                type: 'bar',
+                                label: 'Garis Durasi',
+                                data: bwDays,
+                                backgroundColor: bwColors.map(c => c + '45'),
+                                barThickness: 4,
+                                borderRadius: 4,
+                                order: 2
+                            },
+                            {
+                                type: 'line',
+                                label: 'Rata-rata Pelunasan',
+                                data: bwDays,
+                                showLine: false,
+                                pointRadius: 7,
+                                pointHoverRadius: 9,
+                                pointBackgroundColor: bwColors,
+                                pointBorderColor: '#ffffff',
+                                pointBorderWidth: 2,
+                                order: 1
+                            }
+                        ]
                     },
+                    plugins: [lollipopPlugin],
                     options: {
+                        indexAxis: 'y',
                         responsive: true,
                         maintainAspectRatio: false,
+                        interaction: { mode: 'index', axis: 'y', intersect: false },
+                        layout: { padding: { top: 20, right: 48 } },
                         plugins: {
                             legend: { display: false },
                             tooltip: {
                                 displayColors: false,
+                                filter: item => item.datasetIndex === 1,
                                 callbacks: {
-                                    title: items => 'Paket ' + (items[0]?.raw?.bwLabel || ''),
-                                    label: ctx => [
-                                        `Rata-rata lunas: ${ctx.raw.y} hari`,
-                                        `Volume: ${ctx.raw.count.toLocaleString('id-ID')} tagihan`
-                                    ]
+                                    title: items => 'Paket ' + (items[0]?.label || ''),
+                                    label: ctx => {
+                                        const row = bw[ctx.dataIndex];
+                                        const diff = Number((ctx.parsed.x - overallAvg).toFixed(1));
+                                        const diffTxt = diff === 0 ? 'tepat di rata-rata' : (diff < 0 ? `${Math.abs(diff).toFixed(1).replace('.', ',')} hr lebih cepat dari rata-rata` : `+${diff.toFixed(1).replace('.', ',')} hr lebih lambat dari rata-rata`);
+                                        return [
+                                            `Rata-rata lunas: ${ctx.parsed.x.toFixed(1).replace('.', ',')} hari (${diffTxt})`,
+                                            `Volume: ${Number(row.count || 0).toLocaleString('id-ID')} tagihan`
+                                        ];
+                                    }
                                 }
                             }
                         },
                         scales: {
                             x: {
-                                min: 5,
-                                max: 40,
-                                title: { display: true, text: 'Kecepatan Paket (Mbps)', font: { size: 11, weight: '600' } },
-                                grid: { color: GRID_COLOR, borderDash: [3, 3] },
-                                border: { color: '#cbd5e1' },
-                                ticks: { stepSize: 5, font: TICK_FONT, callback: v => (v >= 10 && v <= 35) ? (v + ' Mbps') : '' }
-                            },
-                            y: {
-                                min: 15,
-                                max: 22,
+                                min: 14,
+                                max: 21.5,
                                 title: { display: true, text: 'Rata-rata Lama Pelunasan (Hari)', font: { size: 11, weight: '600' } },
                                 grid: { color: GRID_COLOR, borderDash: [3, 3] },
-                                border: { display: false },
-                                ticks: { font: TICK_FONT, callback: v => v + ' hr' }
+                                border: { color: '#cbd5e1' },
+                                ticks: { stepSize: 1, font: TICK_FONT, callback: v => Number.isInteger(v) ? (v + ' hr') : '' }
+                            },
+                            y: {
+                                grid: { display: false },
+                                border: { color: '#cbd5e1' },
+                                ticks: { font: { family: "'JetBrains Mono', monospace", size: 11, weight: '600' }, color: '#0f172a' }
                             }
                         }
                     }

@@ -349,7 +349,7 @@
         <!-- =============================================================== -->
         <section x-show="activeTab === 'late'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
-                <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Efektivitas Fokus Top 5%</span>
@@ -373,6 +373,14 @@
                         </div>
                         <div class="text-2xl font-semibold font-mono text-rose-700 mt-1.5">87,6%</div>
                         <div class="text-[11px] text-slate-500 mt-1">Tagihan tidak bayar adalah tagihan terakhir sebelum berhenti</div>
+                    </div>
+                    <div class="p-4 sm:p-5 bg-slate-50/60">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[11px] font-medium text-slate-500">Akurasi Analisis</span>
+                            <button type="button" @click="openStatInfo('late_acc')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                        </div>
+                        <div class="text-2xl font-semibold font-mono text-emerald-700 mt-1.5" x-text="(data.late_payment.report_metrics.svm_final_roc_auc * 100).toFixed(1).replace('.', ',') + '%'"></div>
+                        <div class="text-[11px] text-slate-500 mt-1">Skor ROC-AUC pemeringkatan risiko (LightGBM)</div>
                     </div>
                 </div>
             </div>
@@ -431,7 +439,7 @@
         <!-- =============================================================== -->
         <section x-show="activeTab === 'ttp'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
-                <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Rata-rata Lama Pelunasan</span>
@@ -458,6 +466,14 @@
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5" x-text="data.time_to_pay.fastest_bw"></div>
                         <div class="text-[11px] text-slate-500 mt-1">Rata-rata <span class="font-mono text-slate-700" x-text="data.time_to_pay.fastest_bw_days"></span> hari (paling cepat bayar)</div>
+                    </div>
+                    <div class="p-4 sm:p-5 bg-slate-50/60">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[11px] font-medium text-slate-500">Akurasi Analisis</span>
+                            <button type="button" @click="openStatInfo('ttp_acc')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                        </div>
+                        <div class="text-2xl font-semibold font-mono text-emerald-700 mt-1.5" x-text="(data.time_to_pay.r2 * 100).toFixed(1).replace('.', ',') + '%'"></div>
+                        <div class="text-[11px] text-slate-500 mt-1">Ketepatan estimasi (R&sup2;) &middot; selisih &plusmn;<span class="font-mono text-slate-700" x-text="Number(data.time_to_pay.mae_days).toFixed(1).replace('.', ',')"></span> hr</div>
                     </div>
                 </div>
             </div>
@@ -494,7 +510,7 @@
         <!-- =============================================================== -->
         <section x-show="activeTab === 'tito'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
-                <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Naik Paket (Upgrade)</span>
@@ -518,6 +534,14 @@
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">15 &rarr; 20 Mbps</div>
                         <div class="text-[11px] text-slate-500 mt-1">405 kejadian &middot; target utama promo Sales</div>
+                    </div>
+                    <div class="p-4 sm:p-5 bg-slate-50/60">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[11px] font-medium text-slate-500">Akurasi Analisis</span>
+                            <button type="button" @click="openStatInfo('tito_acc')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                        </div>
+                        <div class="text-2xl font-semibold font-mono text-emerald-700 mt-1.5" x-text="(data.package_tito.accuracy * 100).toFixed(1).replace('.', ',') + '%'"></div>
+                        <div class="text-[11px] text-slate-500 mt-1">Akurasi prediksi paket &middot; Macro-F1 <span class="font-mono text-slate-700" x-text="(data.package_tito.macro_f1 * 100).toFixed(1).replace('.', ',') + '%'"></span></div>
                     </div>
                 </div>
             </div>
@@ -552,7 +576,7 @@
         <!-- =============================================================== -->
         <section x-show="activeTab === 'churn'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
-                <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Pelanggan Tetap Aktif</span>
@@ -576,6 +600,14 @@
                         </div>
                         <div class="text-lg font-semibold text-slate-950 mt-2 leading-tight">Kedisiplinan Bayar</div>
                         <div class="text-[11px] text-slate-500 mt-1">Berpengaruh <span class="font-mono font-semibold text-slate-700">45,9%</span> terhadap risiko berhenti</div>
+                    </div>
+                    <div class="p-4 sm:p-5 bg-slate-50/60">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[11px] font-medium text-slate-500">Akurasi Analisis</span>
+                            <button type="button" @click="openStatInfo('churn_acc')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                        </div>
+                        <div class="text-2xl font-semibold font-mono text-emerald-700 mt-1.5" x-text="(data.churn.roc_auc * 100).toFixed(1).replace('.', ',') + '%'"></div>
+                        <div class="text-[11px] text-slate-500 mt-1">Daya deteksi (ROC-AUC) &middot; F1 <span class="font-mono text-slate-700" x-text="(data.churn.f1 * 100).toFixed(1).replace('.', ',') + '%'"></span></div>
                     </div>
                 </div>
             </div>
@@ -634,7 +666,7 @@
         <!-- =============================================================== -->
         <section x-show="activeTab === 'schedule'" x-cloak class="space-y-3.5">
             <div class="surface overflow-hidden">
-                <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-medium text-slate-500">Puncak Pelunasan Bulanan</span>
@@ -658,6 +690,14 @@
                         </div>
                         <div class="text-sm font-semibold text-slate-900 mt-2">Kirim WA Personal di H-1</div>
                         <div class="text-[11px] text-slate-500 mt-1">Hemat biaya WA API &amp; cegah pelanggan merasa dispam</div>
+                    </div>
+                    <div class="p-4 sm:p-5 bg-slate-50/60">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[11px] font-medium text-slate-500">Akurasi Analisis</span>
+                            <button type="button" @click="openStatInfo('sched_acc')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+                        </div>
+                        <div class="text-2xl font-semibold font-mono text-emerald-700 mt-1.5" x-text="Number(data.notification_schedule.within_3days_pct).toFixed(1).replace('.', ',') + '%'"></div>
+                        <div class="text-[11px] text-slate-500 mt-1">Tepat dalam &plusmn;3 hari &middot; selisih &plusmn;<span class="font-mono text-slate-700" x-text="Number(data.notification_schedule.mae_days).toFixed(1).replace('.', ',')"></span> hr</div>
                     </div>
                 </div>
             </div>
@@ -1013,6 +1053,41 @@ function psdApp() {
                 value: 'H-1 kebiasaan bayar (tepat 69,0%)',
                 meaning: 'Setiap pelanggan menerima pengingat 1 hari sebelum tanggal biasanya ia membayar, dengan ketepatan 69,0% dalam rentang ±3 hari (rata-rata selisih 2,8 hari).',
                 action: 'Gunakan kolom "Jadwal WA Optimal" di menu Rekomendasi Pelanggan sebagai jadwal kirim harian.'
+            },
+            late_acc: {
+                category: 'Evaluasi Model · Risiko Telat Bayar',
+                title: 'Akurasi Pemeringkatan Risiko (ROC-AUC)',
+                value: '66,9% (LightGBM · PR-AUC 12,0%)',
+                meaning: 'Model LightGBM diuji pada 9.000 tagihan uji terpisah. Karena kasus tunggakan hanya 4,65% (data tidak seimbang), evaluasi utama menggunakan ROC-AUC (66,9%) dan Lift@5% (4,33x lebih tepat dari acak).',
+                action: 'Gunakan hasil pemeringkatan ini sebagai prioritas antrean penagihan harian tim Finance.'
+            },
+            ttp_acc: {
+                category: 'Evaluasi Model · Estimasi Waktu Lunas',
+                title: 'Ketepatan Estimasi Durasi (R²)',
+                value: '55,9% (Selisih rata-rata ±3,1 hari)',
+                meaning: 'Model regresi menjelaskan 55,9% variasi lama pelunasan aktual pelanggan dengan rata-rata selisih prediksi (MAE) hanya 3,1 hari dari tanggal bayar sebenarnya.',
+                action: 'Cukup presisi untuk menyusun proyeksi arus kas mingguan dan penjadwalan kapasitas tim Finance.'
+            },
+            tito_acc: {
+                category: 'Evaluasi Model · Perubahan Paket',
+                title: 'Akurasi Prediksi Perubahan Paket',
+                value: '97,7% (Macro-F1 57,8%)',
+                meaning: 'Diukur pada 27.045 riwayat transisi paket antar bulan (Tetap, Naik Paket, Turun Paket). Akurasi keseluruhan mencapai 97,7% dengan keseimbangan kelas (Macro-F1) sebesar 57,8%.',
+                action: 'Manfaatkan peluang upgrade pada segmen 10–15 Mbps yang paling konsisten naik paket.'
+            },
+            churn_acc: {
+                category: 'Evaluasi Model · Retensi Pelanggan',
+                title: 'Daya Deteksi Pelanggan Berhenti (ROC-AUC)',
+                value: '99,2% (F1-Score 97,7% · Presisi 98,8%)',
+                meaning: 'Model klasifikasi mampu membedakan pelanggan yang akan tetap aktif vs berhenti dengan ROC-AUC 99,2%, Presisi 98,8%, dan Recall 96,6% berdasarkan pola kedisiplinan bayar.',
+                action: 'Prioritaskan pendekatan retensi CS ke pelanggan berstatus Rawan Berhenti di menu Rekomendasi Pelanggan.'
+            },
+            sched_acc: {
+                category: 'Evaluasi Model · Jadwal Pengingat WA',
+                title: 'Ketepatan Prediksi Tanggal Bayar (±3 Hari)',
+                value: '69,0% (Selisih rata-rata ±2,8 hari)',
+                meaning: 'Sebanyak 69,0% pelanggan benar-benar melunasi tagihan dalam rentang ±3 hari dari tanggal yang diprediksi model (MAE 2,8 hari pada 26.625 transaksi aktual).',
+                action: 'Kirim pengingat WA personal di H-1 tanggal kebiasaan bayar masing-masing pelanggan.'
             }
         },
         modelMenus: [

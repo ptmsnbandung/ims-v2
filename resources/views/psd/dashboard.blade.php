@@ -476,8 +476,8 @@
 
                 <div class="surface p-5 sm:p-6 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
-                        <h2 class="text-sm font-semibold text-slate-900">Kecepatan Pelunasan per Paket Internet</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Diurutkan dari paket 10 Mbps ke 35 Mbps berdasarkan tanggal bayar aktual.</p>
+                        <h2 class="text-sm font-semibold text-slate-900">Kecepatan Pelunasan &amp; Volume per Paket</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Posisi vertikal = rata-rata hari lunas &middot; Ukuran gelembung = banyaknya transaksi di paket tersebut.</p>
                     </div>
                     <div class="h-72"><canvas id="chartTtpBw"></canvas></div>
                     <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
@@ -1330,23 +1330,24 @@ function psdApp() {
                 });
 
                 const bw = [...this.data.time_to_pay.by_bandwidth].sort((a, b) => (parseFloat(a.bw) || 0) - (parseFloat(b.bw) || 0));
+                const maxBwCount = Math.max(...bw.map(x => Number(x.count || 1)), 1);
+                const bubbleData = bw.map(x => ({
+                    x: parseFloat(x.bw) || 0,
+                    y: Number(Number(x.avg_days).toFixed(1)),
+                    r: Math.max(8, Math.round(Math.sqrt(Number(x.count || 1) / maxBwCount) * 24)),
+                    bwLabel: x.bw,
+                    count: Number(x.count || 0)
+                }));
                 new Chart(document.getElementById('chartTtpBw'), {
-                    type: 'line',
+                    type: 'bubble',
                     data: {
-                        labels: bw.map(x => x.bw),
                         datasets: [{
-                            label: 'Rata-rata Hari Lunas',
-                            data: bw.map(x => Number(Number(x.avg_days).toFixed(1))),
-                            borderColor: '#0b2240',
-                            backgroundColor: 'rgba(69, 191, 208, 0.16)',
-                            fill: true,
-                            borderWidth: 2.5,
-                            pointRadius: 6,
-                            pointHoverRadius: 8,
-                            pointBackgroundColor: '#45bfd0',
-                            pointBorderColor: '#0b2240',
-                            pointBorderWidth: 2,
-                            tension: 0.25
+                            label: 'Paket Internet',
+                            data: bubbleData,
+                            backgroundColor: bubbleData.map((d, i) => i === 0 ? 'rgba(15, 91, 181, 0.78)' : (i === bubbleData.length - 1 ? 'rgba(225, 29, 72, 0.72)' : 'rgba(69, 191, 208, 0.75)')),
+                            borderColor: bubbleData.map((d, i) => i === 0 ? '#0b2240' : (i === bubbleData.length - 1 ? '#be123c' : '#0f5bb5')),
+                            borderWidth: 2,
+                            hoverBorderWidth: 3
                         }]
                     },
                     options: {
@@ -1355,17 +1356,33 @@ function psdApp() {
                         plugins: {
                             legend: { display: false },
                             tooltip: {
+                                displayColors: false,
                                 callbacks: {
-                                    label: ctx => {
-                                        const row = bw[ctx.dataIndex];
-                                        return `Rata-rata ${ctx.parsed.y} hari (${Number(row.count).toLocaleString('id-ID')} tagihan)`;
-                                    }
+                                    title: items => 'Paket ' + (items[0]?.raw?.bwLabel || ''),
+                                    label: ctx => [
+                                        `Rata-rata lunas: ${ctx.raw.y} hari`,
+                                        `Volume: ${ctx.raw.count.toLocaleString('id-ID')} tagihan`
+                                    ]
                                 }
                             }
                         },
                         scales: {
-                            x: { title: { display: true, text: 'Paket Kecepatan Internet', font: { size: 11, weight: '600' } }, grid: { display: false }, border: { color: '#cbd5e1' }, ticks: { font: TICK_FONT } },
-                            y: { min: 15, max: 22, title: { display: true, text: 'Rata-rata Lama Pelunasan (Hari)', font: { size: 11, weight: '600' } }, grid: { color: GRID_COLOR, borderDash: [3, 3] }, border: { display: false }, ticks: { font: TICK_FONT, callback: v => v + ' hr' } }
+                            x: {
+                                min: 5,
+                                max: 40,
+                                title: { display: true, text: 'Kecepatan Paket (Mbps)', font: { size: 11, weight: '600' } },
+                                grid: { color: GRID_COLOR, borderDash: [3, 3] },
+                                border: { color: '#cbd5e1' },
+                                ticks: { stepSize: 5, font: TICK_FONT, callback: v => (v >= 10 && v <= 35) ? (v + ' Mbps') : '' }
+                            },
+                            y: {
+                                min: 15,
+                                max: 22,
+                                title: { display: true, text: 'Rata-rata Lama Pelunasan (Hari)', font: { size: 11, weight: '600' } },
+                                grid: { color: GRID_COLOR, borderDash: [3, 3] },
+                                border: { display: false },
+                                ticks: { font: TICK_FONT, callback: v => v + ' hr' }
+                            }
                         }
                     }
                 });

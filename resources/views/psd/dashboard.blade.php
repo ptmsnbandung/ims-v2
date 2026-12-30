@@ -386,43 +386,44 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-                <!-- Gain Curve -->
+                <!-- Gain Comparison Chart -->
                 <div class="surface p-5 sm:p-6 lg:col-span-7 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
-                        <h2 class="text-sm font-semibold text-slate-900">Dampak Prioritas Penagihan vs Penagihan Acak</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Semakin jauh kurva biru di atas garis putus-putus, semakin hemat tenaga tim penagihan.</p>
+                        <h2 class="text-sm font-semibold text-slate-900">Hasil Penagihan: Pakai Prioritas Sistem vs Hubungi Acak</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Dengan jumlah pelanggan yang dihubungi sama, garis biru menunjukkan jauh lebih banyak tunggakan yang berhasil dicegah.</p>
                     </div>
                     <div class="h-72"><canvas id="chartLiftCurve"></canvas></div>
-                    <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
-                        <span class="font-semibold text-slate-900">Manfaat Operasional:</span> Tim Finance tidak perlu menghubungi seluruh pelanggan satu per satu — cukup fokus ke <span class="font-mono font-semibold text-[#0f5bb5]">5%&ndash;20%</span> daftar risiko teratas untuk hasil paling efisien.
+                    <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 leading-relaxed">
+                        <span class="font-semibold text-slate-900">Contoh Membaca:</span> Cukup hubungi <span class="font-mono font-semibold text-slate-800">~73 pelanggan (5%)</span> teratas, tim sudah mencegah <span class="font-mono font-semibold text-[#0f5bb5]">21,6%</span> potensi tunggakan &mdash; dibanding hanya <span class="font-mono">5%</span> jika menghubungi acak (<span class="font-mono font-semibold text-[#0f5bb5]">4,3&times; lebih hemat tenaga</span>).
                     </div>
                 </div>
 
-                <!-- Actionable Priority Table -->
+                <!-- Actionable Priority Guide -->
                 <div class="surface p-5 sm:p-6 lg:col-span-5 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
-                        <h2 class="text-sm font-semibold text-slate-900">Panduan Skala Prioritas Tim Finance</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Sesuaikan target follow-up dengan kapasitas tim harian.</p>
+                        <h2 class="text-sm font-semibold text-slate-900">Panduan Target Penagihan Tim Finance</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Pilih jumlah pelanggan yang dihubungi sesuai kapasitas tim hari ini.</p>
                     </div>
-                    <div class="overflow-x-auto flex-1">
-                        <table class="w-full text-left text-xs border-collapse">
-                            <thead>
-                                <tr class="border-b border-slate-200 bg-slate-50/80 text-[10.5px] uppercase tracking-wider text-slate-500">
-                                    <th class="py-2.5 px-3 font-semibold">Kelompok</th>
-                                    <th class="py-2.5 px-3 font-semibold">Tunggakan Tertangani</th>
-                                    <th class="py-2.5 px-3 font-semibold text-right">Efektivitas</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 font-mono">
-                                <template x-for="row in data.late_payment.report_metrics.lift_table" :key="row.top">
-                                    <tr class="hover:bg-slate-50/80 transition-colors">
-                                        <td class="py-3 px-3 font-sans font-semibold text-slate-900" x-text="'Top ' + row.top"></td>
-                                        <td class="py-3 px-3 text-slate-800 font-medium" x-text="(row.recall * 100).toFixed(1) + '%'"></td>
-                                        <td class="py-3 px-3 text-right font-semibold text-[#0f5bb5]" x-text="row.lift"></td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
+                    <div class="space-y-2.5 flex-1">
+                        <template x-for="(row, idx) in data.late_payment.report_metrics.lift_table" :key="row.top">
+                            <div class="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3 hover:border-sky-300/80 transition">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0b2240] text-white shrink-0" x-text="'Top ' + row.top"></span>
+                                        <span class="text-xs font-semibold text-slate-900 truncate" x-text="'~' + Math.round(data.dataset.unique_customers * (parseFloat(row.top) / 100)).toLocaleString('id-ID') + ' pelanggan'"></span>
+                                    </div>
+                                    <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-[#0f5bb5] border border-sky-200 shrink-0" x-text="row.lift + ' lebih efektif'"></span>
+                                </div>
+                                <div class="mt-2 flex items-center gap-2.5">
+                                    <div class="flex-1 h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                                        <div class="h-full rounded-full bg-[#0f5bb5]" :style="'width:' + Math.min(100, Math.round(row.recall * 100)) + '%'"></div>
+                                    </div>
+                                    <span class="font-mono text-xs font-bold text-slate-900 shrink-0" x-text="(row.recall * 100).toFixed(1).replace('.', ',') + '% dicegah'"></span>
+                                </div>
+                                <div class="text-[11px] text-slate-500 mt-1.5"
+                                     x-text="idx === 0 ? 'Saran: Hubungi WA/telepon langsung setiap awal minggu.' : (idx === 1 ? 'Saran: Target follow-up rutin mingguan tim Finance.' : (idx === 2 ? 'Saran: Kirim pengingat personal H-3 sebelum jatuh tempo.' : 'Saran: Fokus intensif menjelang isolir tanggal 25.'))"></div>
+                            </div>
+                        </template>
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100">
                         <button type="button" @click="custFilter = 'late'; switchTab('customers')"
@@ -1302,9 +1303,32 @@ function psdApp() {
 
             if (tab === 'late') {
                 const lift = this.data.late_payment.report_metrics.lift_table;
-                const labels = ['0%', ...lift.map(r => 'Top ' + r.top)];
-                const modelCapture = [0, ...lift.map(r => Number((r.recall * 100).toFixed(1)))];
-                const randomCapture = [0, ...lift.map(r => parseFloat(r.top))];
+                const totalCust = Number(this.data.dataset.unique_customers || 1465);
+                const labels = lift.map(r => {
+                    const n = Math.round(totalCust * (parseFloat(r.top) / 100));
+                    return `${r.top} (~${n} plg)`;
+                });
+                const modelCapture = lift.map(r => Number((r.recall * 100).toFixed(1)));
+                const randomCapture = lift.map(r => parseFloat(r.top));
+                const liftLabelsPlugin = {
+                    id: 'liftPointLabels',
+                    afterDatasetsDraw(chart) {
+                        const { ctx } = chart;
+                        ctx.save();
+                        ctx.font = "600 11px 'JetBrains Mono', monospace";
+                        ctx.textAlign = 'center';
+                        chart.getDatasetMeta(0).data.forEach((pt, i) => {
+                            ctx.fillStyle = '#0b2240';
+                            ctx.fillText(modelCapture[i].toFixed(1).replace('.', ',') + '%', pt.x, pt.y - 12);
+                        });
+                        ctx.font = "500 10px 'JetBrains Mono', monospace";
+                        chart.getDatasetMeta(1).data.forEach((pt, i) => {
+                            ctx.fillStyle = '#64748b';
+                            ctx.fillText(randomCapture[i] + '%', pt.x, pt.y + 16);
+                        });
+                        ctx.restore();
+                    }
+                };
 
                 new Chart(document.getElementById('chartLiftCurve'), {
                     type: 'line',
@@ -1312,39 +1336,58 @@ function psdApp() {
                         labels,
                         datasets: [
                             {
-                                label: 'Prioritas Sistem (% Tunggakan Tertangani)',
+                                label: 'Pakai Prioritas Sistem',
                                 data: modelCapture,
                                 borderColor: '#0f5bb5',
                                 backgroundColor: 'rgba(15, 91, 181, 0.14)',
                                 fill: true,
                                 borderWidth: 2.5,
-                                pointRadius: 4.5,
+                                pointRadius: 5.5,
+                                pointHoverRadius: 7,
                                 pointBackgroundColor: '#0f5bb5',
+                                pointBorderColor: '#ffffff',
+                                pointBorderWidth: 2,
                                 tension: 0.25
                             },
                             {
-                                label: 'Penagihan Acak (Tanpa Prioritas)',
+                                label: 'Hubungi Acak (Tanpa Sistem)',
                                 data: randomCapture,
                                 borderColor: '#94a3b8',
                                 borderDash: [6, 5],
                                 borderWidth: 2,
-                                pointRadius: 3,
+                                pointRadius: 4,
                                 pointBackgroundColor: '#94a3b8',
+                                pointBorderColor: '#ffffff',
+                                pointBorderWidth: 1.5,
                                 fill: false
                             }
                         ]
                     },
+                    plugins: [liftLabelsPlugin],
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: { padding: { top: 20, right: 16 } },
                         interaction: { mode: 'index', intersect: false },
                         plugins: {
-                            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
-                            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%` } }
+                            legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 11 } } },
+                            tooltip: {
+                                displayColors: false,
+                                callbacks: {
+                                    title: items => 'Menghubungi ' + (items[0]?.label || ''),
+                                    label: ctx => ctx.datasetIndex === 0
+                                        ? `Pakai Prioritas Sistem: ${ctx.parsed.y.toFixed(1).replace('.', ',')}% tunggakan dicegah`
+                                        : `Jika Hubungi Acak: hanya ${ctx.parsed.y}% terdeteksi`,
+                                    afterBody: items => {
+                                        const idx = items[0]?.dataIndex;
+                                        return idx !== undefined ? `Hasil: ${lift[idx].lift} lebih hemat tenaga` : '';
+                                    }
+                                }
+                            }
                         },
                         scales: {
                             x: {
-                                title: { display: true, text: 'Porsi Pelanggan yang Dihubungi', font: { size: 11, weight: '600' } },
+                                title: { display: true, text: 'Jumlah Pelanggan yang Dihubungi', font: { size: 11, weight: '600' } },
                                 grid: { display: false },
                                 border: { color: '#cbd5e1' },
                                 ticks: { font: TICK_FONT }
@@ -1352,7 +1395,7 @@ function psdApp() {
                             y: {
                                 min: 0,
                                 max: 70,
-                                title: { display: true, text: '% Potensi Tunggakan Tertangani', font: { size: 11, weight: '600' } },
+                                title: { display: true, text: '% Tunggakan Berhasil Dicegah', font: { size: 11, weight: '600' } },
                                 grid: { color: GRID_COLOR, borderDash: [3, 3] },
                                 border: { display: false },
                                 ticks: { font: TICK_FONT, callback: v => v + '%' }

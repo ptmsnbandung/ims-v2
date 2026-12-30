@@ -117,7 +117,7 @@
                 <span class="font-mono text-white" x-text="fmtNum(data.dataset.unique_customers)"></span> pelanggan &middot;
                 <span class="font-mono text-white select-none" title="Disamarkan sementara">Rp &bull;,&bull;&bull; M</span>
             </div>
-            <div class="text-[10px] text-sky-300/60 pt-1">Periode tren: Mei 2025 &ndash; Okt 2026</div>
+            <div class="text-[10px] text-sky-300/60 pt-1">Periode tren: Mei 2025 &ndash; Sep 2026</div>
         </div>
     </aside>
 
@@ -262,7 +262,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
                         <div>
                             <h2 class="text-sm font-semibold text-slate-900">Tren Pelunasan Bulanan &amp; Rasio Tunggakan (%)</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">18 bulan terakhir &middot; Batang = tagihan lunas, Garis = % belum bayar (Okt 2026 masih masa penagihan berjalan)</p>
+                            <p class="text-xs text-slate-500 mt-0.5">17 bulan terakhir &middot; Batang = tagihan lunas, Garis = % belum bayar</p>
                         </div>
                         <div class="flex items-center gap-4 text-[11px] font-medium text-slate-600 shrink-0">
                             <span class="inline-flex items-center gap-1.5">
@@ -1228,7 +1228,7 @@ function psdApp() {
             this.chartsInitialized[tab] = true;
 
             if (tab === 'overview') {
-                const t = this.data.monthly_trend;
+                const t = this.data.monthly_trend.filter(x => x.label !== '10/2026');
                 new Chart(document.getElementById('chartMonthlyTrend'), {
                     type: 'bar',
                     data: {
@@ -1238,7 +1238,7 @@ function psdApp() {
                                 type: 'bar',
                                 label: 'Tagihan Lunas',
                                 data: t.map(x => x.paid),
-                                backgroundColor: t.map((x, idx) => idx === t.length - 1 ? '#94a3b8' : '#0f5bb5'),
+                                backgroundColor: '#0f5bb5',
                                 borderRadius: 4,
                                 barPercentage: 0.68,
                                 yAxisID: 'y',
@@ -1272,8 +1272,7 @@ function psdApp() {
                                         const idx = items[0]?.dataIndex;
                                         if (idx === undefined) return '';
                                         const row = t[idx];
-                                        const note = idx === t.length - 1 ? '\n(Periode berjalan, belum jatuh tempo)' : '';
-                                        return `Belum Bayar: ${row.unpaid} tagihan (${row.unpaid_pct}%)${note}`;
+                                        return `Belum Bayar: ${row.unpaid} tagihan (${row.unpaid_pct}%)`;
                                     }
                                 }
                             }
@@ -1290,7 +1289,7 @@ function psdApp() {
                             y1: {
                                 position: 'right',
                                 min: 0,
-                                max: 100,
+                                max: 10,
                                 title: { display: true, text: 'Belum Bayar (%)', font: { size: 11, weight: '600' }, color: '#be123c' },
                                 grid: { drawOnChartArea: false },
                                 border: { display: false },

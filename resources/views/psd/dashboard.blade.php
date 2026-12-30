@@ -1481,11 +1481,11 @@ function psdApp() {
 
                 const paths = this.data.package_tito.top_paths;
                 const pathReasons = {
-                    '15 Mbps -> 20 Mbps': ['Alasan: Penyesuaian standar paket (harga tetap Rp 200rb)', 'Pola: Lama ~24 bln · Lancar bayar 98,3%'],
-                    '10 Mbps -> 15 Mbps': ['Alasan: Penyesuaian paket (harga tetap) & perangkat bertambah', 'Pola: Lama ~21 bln · Lancar bayar 97,9%'],
-                    '20 Mbps -> 25 Mbps': ['Alasan: Kebutuhan kapasitas lebih lega & penyesuaian paket', 'Pola: Lama ~23 bln · Lancar bayar 99,4%'],
-                    '25 Mbps -> 30 Mbps': ['Alasan: Pemakaian rutin tinggi & penyesuaian kecepatan', 'Pola: Lama ~30 bln · Lancar bayar 97,9%'],
-                    '30 Mbps -> 35 Mbps': ['Alasan: Pemakai intensif (keluarga besar/UMKM)', 'Pola: Lama ~22 bln · Lancar bayar 100%'],
+                    '15 Mbps -> 20 Mbps': ['Alasan: Promo / penurunan harga paket (harga tetap Rp 200rb)', 'Pola: Lama ~24 bln · Lancar bayar 98,3%'],
+                    '10 Mbps -> 15 Mbps': ['Alasan: Promo / penurunan harga paket (harga tetap Rp 200rb)', 'Pola: Lama ~21 bln · Lancar bayar 97,9%'],
+                    '20 Mbps -> 25 Mbps': ['Alasan: Promo / penurunan harga paket (harga tetap Rp 250rb)', 'Pola: Lama ~23 bln · Lancar bayar 99,4%'],
+                    '25 Mbps -> 30 Mbps': ['Alasan: Promo / penurunan harga paket (harga tetap Rp 250rb)', 'Pola: Lama ~30 bln · Lancar bayar 97,9%'],
+                    '30 Mbps -> 35 Mbps': ['Alasan: Promo / penurunan harga paket (harga tetap Rp 300rb)', 'Pola: Lama ~22 bln · Lancar bayar 100%'],
                     '20 Mbps -> 10 Mbps': ['Alasan: Hemat biaya -Rp 50rb/bln & kapasitas awal berlebih', 'Pola: Terjadi lebih awal (~12,5 bln)']
                 };
                 new Chart(document.getElementById('chartTitoPaths'), {

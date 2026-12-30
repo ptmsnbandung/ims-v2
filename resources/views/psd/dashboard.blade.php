@@ -225,7 +225,7 @@
                             </button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 tracking-tight leading-none">
-                            <span x-text="Number(data.time_to_pay.avg_days).toFixed(1)"></span><span class="text-xs font-sans font-normal text-slate-500 ml-1">hari</span>
+                            <span x-text="Math.round(Number(data.time_to_pay.avg_days))"></span><span class="text-xs font-sans font-normal text-slate-500 ml-1">hari</span>
                         </div>
                         <div class="text-[11px] text-slate-500">Rata-rata dari terbit tagihan</div>
                     </div>
@@ -446,10 +446,10 @@
                             <button type="button" @click="openStatInfo('ttp_avg')" class="w-5 h-5 rounded-full text-slate-400 hover:text-[#0f5bb5] hover:bg-sky-50 inline-flex items-center justify-center shrink-0 cursor-pointer transition" title="Lihat penjelasan"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
                         </div>
                         <div class="text-2xl font-semibold font-mono text-slate-950 mt-1.5">
-                            <span x-text="Number(data.time_to_pay.avg_days).toFixed(1)"></span>
+                            <span x-text="Math.round(Number(data.time_to_pay.avg_days))"></span>
                             <span class="text-xs font-sans font-normal text-slate-500">hari</span>
                         </div>
-                        <div class="text-[11px] text-slate-500 mt-1">Nilai tengah (median): <span class="font-mono text-slate-700" x-text="data.time_to_pay.median_days"></span> hari</div>
+                        <div class="text-[11px] text-slate-500 mt-1">Nilai tengah (median): <span class="font-mono text-slate-700" x-text="Math.round(Number(data.time_to_pay.median_days))"></span> hari</div>
                     </div>
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-1.5">
@@ -494,7 +494,7 @@
                     <div class="pb-3.5 mb-4 border-b border-slate-100 flex items-start justify-between gap-2">
                         <div>
                             <h2 class="text-sm font-semibold text-slate-900">Perbandingan Lama Pelunasan per Paket</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Rata-rata hari lunas tiap paket dibandingkan garis rata-rata keseluruhan (<span class="font-mono font-medium text-slate-700" x-text="Number(data.time_to_pay.avg_days).toFixed(1) + ' hr'"></span>).</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Rata-rata hari lunas tiap paket dibandingkan garis rata-rata keseluruhan (<span class="font-mono font-medium text-slate-700" x-text="Math.round(Number(data.time_to_pay.avg_days)) + ' hr'"></span>).</p>
                         </div>
                     </div>
                     <div class="h-72"><canvas id="chartTtpBw"></canvas></div>
@@ -931,8 +931,8 @@ function psdApp() {
             ov_ttp: {
                 category: 'Arus Kas (Cashflow)',
                 title: 'Rata-rata Waktu Pelunasan Aktual',
-                value: '18,1 hari (Median 19,8 hari)',
-                meaning: 'Berdasarkan tanggal bayar aktual, rata-rata pembayaran diterima 18,1 hari setelah tagihan diterbitkan, dengan 74,8% pembayaran masuk mulai hari ke-15 ke atas.',
+                value: '18 hari (Median 20 hari)',
+                meaning: 'Berdasarkan tanggal bayar aktual, rata-rata pembayaran diterima sekitar 18 hari setelah tagihan diterbitkan, dengan 74,8% pembayaran masuk mulai hari ke-15 ke atas.',
                 action: 'Jadikan acuan proyeksi kas masuk bulanan agar arus kas operasional lebih terukur.'
             },
             ov_tito: {
@@ -973,7 +973,7 @@ function psdApp() {
             ttp_avg: {
                 category: 'Arus Kas',
                 title: 'Rata-rata Lama Pelunasan Aktual',
-                value: '18,1 hari (Median 19,8 hari)',
+                value: '18 hari (Median 20 hari)',
                 meaning: 'Dihitung langsung dari selisih tanggal bayar aktual dan tanggal terbit invoice pada 26.625 transaksi lunas.',
                 action: 'Gunakan siklus 18–20 hari sebagai acuan perencanaan kas masuk bulanan.'
             },
@@ -1429,7 +1429,7 @@ function psdApp() {
                         ctx.font = "600 10px 'JetBrains Mono', monospace";
                         ctx.fillStyle = '#475569';
                         ctx.textAlign = 'center';
-                        ctx.fillText(`Rata-rata ${overallAvg.toFixed(1).replace('.', ',')} hr`, avgX, top - 6);
+                        ctx.fillText(`Rata-rata ${Math.round(overallAvg)} hr`, avgX, top - 6);
 
                         const meta = chart.getDatasetMeta(1);
                         ctx.font = "600 11px 'JetBrains Mono', monospace";

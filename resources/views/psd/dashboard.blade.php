@@ -537,135 +537,11 @@
                 <div class="surface p-5 sm:p-6 lg:col-span-7 flex flex-col">
                     <div class="pb-3.5 mb-4 border-b border-slate-100">
                         <h2 class="text-sm font-semibold text-slate-900">Jalur Perpindahan Paket Terbanyak</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Menunjukkan paket mana yang paling sering menjadi tangga upgrade pelanggan.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Arahkan kursor ke tiap jalur untuk melihat indikasi alasan perpindahan paket.</p>
                     </div>
                     <div class="h-64"><canvas id="chartTitoPaths"></canvas></div>
                     <div class="mt-3 text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
                         <span class="font-semibold text-slate-900">Rekomendasi Sales:</span> Fokuskan penawaran promo upgrade ke pelanggan <span class="font-semibold">15 Mbps &rarr; 20 Mbps</span> (405x) dan <span class="font-semibold">10 Mbps &rarr; 15 Mbps</span> (282x).
-                    </div>
-                </div>
-            </div>
-
-            <!-- Alasan Upgrade & Downgrade per Segmen Paket (Mbps) -->
-            <div class="surface p-5 sm:p-6">
-                <div class="pb-3.5 mb-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div>
-                        <h2 class="text-sm font-semibold text-slate-900">Indikasi Alasan Upgrade &amp; Downgrade per Paket (Mbps)</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Disimpulkan dari pola perubahan kecepatan, selisih tagihan, dan masa langganan pada data historis.</p>
-                    </div>
-                    <div class="flex items-center gap-3 text-[11px] shrink-0">
-                        <span class="inline-flex items-center gap-1.5 text-[#0f5bb5] font-medium"><span class="w-2 h-2 rounded-full bg-[#0f5bb5]"></span>Upgrade</span>
-                        <span class="inline-flex items-center gap-1.5 text-amber-700 font-medium"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Downgrade</span>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <!-- 10 Mbps -->
-                    <div class="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5 flex flex-col justify-between gap-2.5">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="font-mono text-sm font-bold text-[#0b2240]">10 Mbps</span>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-[#0f5bb5] border border-sky-200">Dominan Upgrade</span>
-                            </div>
-                            <ul class="space-y-1.5 text-[11.5px] leading-snug text-slate-600">
-                                <li><span class="font-semibold text-[#0f5bb5]">Naik (&rarr;15/20 Mbps):</span> Program penyesuaian paket (harga tetap) &amp; kebutuhan perangkat rumah meningkat.</li>
-                                <li><span class="font-semibold text-amber-700">Turun:</span> Hampir nol (sudah paket terendah).</li>
-                            </ul>
-                        </div>
-                        <div class="text-[10.5px] font-mono text-slate-500 pt-2 border-t border-slate-200/70 flex items-center justify-between">
-                            <span>Lancar bayar: <strong class="text-slate-800">97,9%</strong></span>
-                            <span>Lama: ~21 bln</span>
-                        </div>
-                    </div>
-
-                    <!-- 15 Mbps -->
-                    <div class="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5 flex flex-col justify-between gap-2.5">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="font-mono text-sm font-bold text-[#0b2240]">15 Mbps</span>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-[#0f5bb5] border border-sky-200">Upgrade #1 (405x)</span>
-                            </div>
-                            <ul class="space-y-1.5 text-[11.5px] leading-snug text-slate-600">
-                                <li><span class="font-semibold text-[#0f5bb5]">Naik (&rarr;20 Mbps):</span> Pelanggan loyal memanfaatkan kenaikan standar paket (harga tetap Rp 200rb).</li>
-                                <li><span class="font-semibold text-amber-700">Turun:</span> Sangat jarang, hanya saat pemakaian rumah minim.</li>
-                            </ul>
-                        </div>
-                        <div class="text-[10.5px] font-mono text-slate-500 pt-2 border-t border-slate-200/70 flex items-center justify-between">
-                            <span>Lancar bayar: <strong class="text-slate-800">98,3%</strong></span>
-                            <span>Lama: ~24 bln</span>
-                        </div>
-                    </div>
-
-                    <!-- 20 Mbps -->
-                    <div class="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5 flex flex-col justify-between gap-2.5">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="font-mono text-sm font-bold text-[#0b2240]">20 Mbps</span>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Downgrade Terbanyak</span>
-                            </div>
-                            <ul class="space-y-1.5 text-[11.5px] leading-snug text-slate-600">
-                                <li><span class="font-semibold text-[#0f5bb5]">Naik (&rarr;25 Mbps, 171x):</span> Pelanggan loyal butuh kapasitas lebih lega untuk banyak perangkat.</li>
-                                <li><span class="font-semibold text-amber-700">Turun (&rarr;10/15 Mbps, 33x):</span> Hemat biaya <strong class="text-slate-800">-Rp 35&ndash;50rb/bln</strong> &amp; kapasitas awal terasa berlebih.</li>
-                            </ul>
-                        </div>
-                        <div class="text-[10.5px] font-mono text-slate-500 pt-2 border-t border-slate-200/70 flex items-center justify-between">
-                            <span>Hemat: <strong class="text-amber-700">-Rp 35–50rb</strong></span>
-                            <span>Turun: ~13 bln</span>
-                        </div>
-                    </div>
-
-                    <!-- 25 Mbps -->
-                    <div class="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5 flex flex-col justify-between gap-2.5">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="font-mono text-sm font-bold text-[#0b2240]">25 Mbps</span>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Sensitif Biaya</span>
-                            </div>
-                            <ul class="space-y-1.5 text-[11.5px] leading-snug text-slate-600">
-                                <li><span class="font-semibold text-[#0f5bb5]">Naik (&rarr;30 Mbps, 94x):</span> Pelanggan lama (~30 bln) naik tingkat saat penyesuaian paket.</li>
-                                <li><span class="font-semibold text-amber-700">Turun (&rarr;15/20 Mbps, 26x):</span> Tekanan anggaran bulanan (<strong class="text-slate-800">-Rp 50rb/bln</strong>), ketepatan bayar turun ke 80%.</li>
-                            </ul>
-                        </div>
-                        <div class="text-[10.5px] font-mono text-slate-500 pt-2 border-t border-slate-200/70 flex items-center justify-between">
-                            <span>Hemat: <strong class="text-amber-700">-Rp 50rb</strong></span>
-                            <span>Turun: ~11,5 bln</span>
-                        </div>
-                    </div>
-
-                    <!-- 30 Mbps -->
-                    <div class="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5 flex flex-col justify-between gap-2.5">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="font-mono text-sm font-bold text-[#0b2240]">30 Mbps</span>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-[#0f5bb5] border border-sky-200">Pemakai Intensif</span>
-                            </div>
-                            <ul class="space-y-1.5 text-[11.5px] leading-snug text-slate-600">
-                                <li><span class="font-semibold text-[#0f5bb5]">Naik (&rarr;35 Mbps, 21x):</span> Pemakai berat (keluarga besar/UMKM) dengan bayar 100% lancar.</li>
-                                <li><span class="font-semibold text-amber-700">Turun:</span> Penyesuaian biaya saat aktivitas di rumah berkurang.</li>
-                            </ul>
-                        </div>
-                        <div class="text-[10.5px] font-mono text-slate-500 pt-2 border-t border-slate-200/70 flex items-center justify-between">
-                            <span>Lancar bayar: <strong class="text-emerald-700">100%</strong></span>
-                            <span>Lama: ~22 bln</span>
-                        </div>
-                    </div>
-
-                    <!-- 35 Mbps -->
-                    <div class="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5 flex flex-col justify-between gap-2.5">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="font-mono text-sm font-bold text-[#0b2240]">35 Mbps</span>
-                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 border border-slate-300">Segmen Tertinggi</span>
-                            </div>
-                            <ul class="space-y-1.5 text-[11.5px] leading-snug text-slate-600">
-                                <li><span class="font-semibold text-[#0f5bb5]">Naik (&ge;40 Mbps):</span> Khusus kebutuhan usaha/kantor kecil dengan trafik tinggi.</li>
-                                <li><span class="font-semibold text-amber-700">Turun / Retensi:</span> Sensitif tagihan Rp 300rb/bln (lunas paling lama: 20,1 hr); tawarkan turun paket sebelum berhenti.</li>
-                            </ul>
-                        </div>
-                        <div class="text-[10.5px] font-mono text-slate-500 pt-2 border-t border-slate-200/70 flex items-center justify-between">
-                            <span>Rata-rata lunas: <strong class="text-rose-700">20,1 hr</strong></span>
-                            <span>Median: Rp 300rb</span>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -1604,6 +1480,14 @@ function psdApp() {
                 });
 
                 const paths = this.data.package_tito.top_paths;
+                const pathReasons = {
+                    '15 Mbps -> 20 Mbps': ['Alasan: Penyesuaian standar paket (harga tetap Rp 200rb)', 'Pola: Lama ~24 bln · Lancar bayar 98,3%'],
+                    '10 Mbps -> 15 Mbps': ['Alasan: Penyesuaian paket (harga tetap) & perangkat bertambah', 'Pola: Lama ~21 bln · Lancar bayar 97,9%'],
+                    '20 Mbps -> 25 Mbps': ['Alasan: Kebutuhan kapasitas lebih lega & penyesuaian paket', 'Pola: Lama ~23 bln · Lancar bayar 99,4%'],
+                    '25 Mbps -> 30 Mbps': ['Alasan: Pemakaian rutin tinggi & penyesuaian kecepatan', 'Pola: Lama ~30 bln · Lancar bayar 97,9%'],
+                    '30 Mbps -> 35 Mbps': ['Alasan: Pemakai intensif (keluarga besar/UMKM)', 'Pola: Lama ~22 bln · Lancar bayar 100%'],
+                    '20 Mbps -> 10 Mbps': ['Alasan: Hemat biaya -Rp 50rb/bln & kapasitas awal berlebih', 'Pola: Terjadi lebih awal (~12,5 bln)']
+                };
                 new Chart(document.getElementById('chartTitoPaths'), {
                     type: 'bar',
                     data: {
@@ -1620,13 +1504,24 @@ function psdApp() {
                         indexAxis: 'y',
                         responsive: true,
                         maintainAspectRatio: false,
+                        interaction: { mode: 'y', intersect: false },
                         plugins: {
                             legend: { display: false },
                             tooltip: {
+                                displayColors: false,
                                 callbacks: {
+                                    title: items => items[0]?.label || '',
                                     label: ctx => {
                                         const row = paths[ctx.dataIndex];
-                                        return `${row.type === 'Upgrade' ? 'Naik Paket' : 'Turun Paket'}: ${ctx.parsed.x} kali`;
+                                        const extra = pathReasons[row.path] || [
+                                            row.type === 'Upgrade'
+                                                ? 'Alasan: Penyesuaian kapasitas kecepatan sesuai kebutuhan'
+                                                : 'Alasan: Penghematan biaya bulanan & penyesuaian kebutuhan'
+                                        ];
+                                        return [
+                                            `${row.type === 'Upgrade' ? 'Naik Paket' : 'Turun Paket'}: ${ctx.parsed.x} kali`,
+                                            ...extra
+                                        ];
                                     }
                                 }
                             }

@@ -1556,12 +1556,12 @@ function psdApp() {
 
                 const paths = this.data.package_tito.top_paths;
                 const pathReasons = {
-                    '15 Mbps -> 20 Mbps': ['Alasan: Promo / penurunan harga paket (harga tetap Rp 200rb)', 'Pola: Lama ~24 bln · Lancar bayar 98,3%'],
-                    '10 Mbps -> 15 Mbps': ['Alasan: Promo / penurunan harga paket (harga tetap Rp 200rb)', 'Pola: Lama ~21 bln · Lancar bayar 97,9%'],
-                    '20 Mbps -> 25 Mbps': ['Alasan: Promo / penurunan harga paket (harga tetap Rp 250rb)', 'Pola: Lama ~23 bln · Lancar bayar 99,4%'],
-                    '25 Mbps -> 30 Mbps': ['Alasan: Promo / penurunan harga paket (harga tetap Rp 250rb)', 'Pola: Lama ~30 bln · Lancar bayar 97,9%'],
-                    '30 Mbps -> 35 Mbps': ['Alasan: Promo / penurunan harga paket (harga tetap Rp 300rb)', 'Pola: Lama ~22 bln · Lancar bayar 100%'],
-                    '20 Mbps -> 10 Mbps': ['Alasan: Hemat biaya -Rp 50rb/bln & kapasitas awal berlebih', 'Pola: Terjadi lebih awal (~12,5 bln)']
+                    '15 Mbps -> 20 Mbps': ['Alasan: Promo/penurunan harga (97,3%) & butuh bandwidth lebih tinggi (+Rp 25rb)', 'Pola: Lama ~24 bln · Lancar bayar 98,3%'],
+                    '10 Mbps -> 15 Mbps': ['Alasan: Kebutuhan perangkat bertambah & promo/penurunan harga (97,9%)', 'Pola: Lama ~21 bln · Lancar bayar 97,9%'],
+                    '20 Mbps -> 25 Mbps': ['Alasan: Butuh kapasitas lebih lega (WFH/streaming) & promo harga (98,2%)', 'Pola: Lama ~23 bln · Lancar bayar 99,4%'],
+                    '25 Mbps -> 30 Mbps': ['Alasan: Kebutuhan bandwidth tinggi untuk pemakaian rutin & promo paket', 'Pola: Lama ~30 bln · Lancar bayar 97,9%'],
+                    '30 Mbps -> 35 Mbps': ['Alasan: Pemakai intensif (keluarga besar/UMKM) butuh kecepatan tinggi', 'Pola: Lama ~22 bln · Lancar bayar 100%'],
+                    '20 Mbps -> 10 Mbps': ['Alasan: Hemat biaya -Rp 50rb/bln (77,8%) & kapasitas awal berlebih', 'Pola: Terjadi lebih awal (~12,5 bln)']
                 };
                 new Chart(document.getElementById('chartTitoPaths'), {
                     type: 'bar',
